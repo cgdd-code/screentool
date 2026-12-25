@@ -1133,4 +1133,40 @@ let english: [String: String] = [
         "Claude Desktop and others (add to the program's configuration file):",
     "Hinweis: Der Zugang ist noch ausgeschaltet. Einschalten: sti-cli init --mcp on":
         "Note: Access is still turned off. To turn it on: sti-cli init --mcp on",
+    "KI-Programme dürfen in den Screenshots suchen":
+        "AI programs may search the screenshots",
+    "Zugang für KI-Programme einschalten?":
+        "Turn on access for AI programs?",
+    "Einschalten":
+        "Turn On",
+    "Was ein KI-Programm hier liest, schickt es meist an seinen Anbieter, auch private Texte und Bilder. Nur mit einem lokalen KI-Modell bleibt alles auf dem Mac. Du kannst einzelne Inhalte sperren und den Zugang jederzeit ausschalten.":
+        "Whatever an AI program reads here, it usually sends to its provider, including private text and images. Only with a local AI model does everything stay on the Mac. You can withhold individual items and turn off access at any time.",
+    "Erkannten Text freigeben":
+        "Share recognized text",
+    "Bilder freigeben":
+        "Share images",
+    "Dateipfade freigeben":
+        "Share file paths",
+    "Ordner wieder freigeben":
+        "Share this folder again",
+    "Ordner sperren …":
+        "Block Folder …",
+    "Kategorien sperren":
+        "Block Categories",
+    "Gesperrte Kategorien: {0}":
+        "Blocked categories: {0}",
+    "Einrichtung kopieren":
+        "Copy Setup",
+    "Befehl für Claude Code":
+        "Command for Claude Code",
+    "Eintrag für Claude Desktop und andere":
+        "Entry for Claude Desktop and others",
+    "KI-Programme (MCP)":
+        "AI programs (MCP)",
+    "KI-Programme wie Claude können damit Fragen zu deinen Screenshots beantworten. Sie lesen nur und ändern nichts. Kategorien vergibt die KI und irrt sich manchmal; verlässlich gesperrt sind nur Ordner.":
+        "This lets AI programs such as Claude answer questions about your screenshots. They only read and change nothing. Categories are assigned by the AI, which is sometimes wrong; only folders are blocked reliably.",
+    "Bitte sti zuerst in den Ordner „Programme“ ziehen und von dort öffnen.":
+        "Please drag sti to the Applications folder first and open it from there.",
+    "Kopiert. Wie es weitergeht, steht in der Anleitung.":
+        "Copied. The user guide explains the next steps.",
 ]

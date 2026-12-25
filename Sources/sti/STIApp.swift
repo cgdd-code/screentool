@@ -679,6 +679,89 @@ struct AutomationSection: View {
     }
 }
 
+/// Freigaben für KI-Programme, die über MCP in den Screenshots suchen (ADR 0010).
+struct AgentSection: View {
+    @EnvironmentObject var model: IndexerModel
+    @State private var asking = false
+    @State private var note = ""
+
+    /// Aus dem Installationsabbild oder dem Download-Ordner startet macOS die App unter einem wechselnden Pfad.
+    private var program: String? {
+        guard let p = Bundle.main.executablePath, !p.contains("/AppTranslocation/"),
+              (try? Bundle.main.bundleURL.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly != true else { return nil }
+        return p
+    }
+
+    private func bind(_ key: WritableKeyPath<Config, Bool>) -> Binding<Bool> {
+        Binding(get: { model.config[keyPath: key] }, set: { model.config[keyPath: key] = $0; model.saveConfig() })
+    }
+    private func category(_ key: String) -> Binding<Bool> {
+        Binding(get: { model.config.mcpExcludedCategories.contains(key) }, set: { on in
+            model.config.mcpExcludedCategories.removeAll { $0 == key }
+            if on { model.config.mcpExcludedCategories.append(key) }
+            model.saveConfig()
+        })
+    }
+
+    var body: some View {
+        Section {
+            Toggle(tr("KI-Programme dürfen in den Screenshots suchen"), isOn: Binding(get: { model.config.mcpEnabled }, set: { on in
+                if on { asking = true } else { model.config.mcpEnabled = false; model.saveConfig() }
+            }))
+            .alert(tr("Zugang für KI-Programme einschalten?"), isPresented: $asking) {
+                Button(tr("Einschalten")) { model.config.mcpEnabled = true; model.saveConfig() }
+                Button(tr("Abbrechen"), role: .cancel) {}
+            } message: {
+                Text(tr("Was ein KI-Programm hier liest, schickt es meist an seinen Anbieter, auch private Texte und Bilder. Nur mit einem lokalen KI-Modell bleibt alles auf dem Mac. Du kannst einzelne Inhalte sperren und den Zugang jederzeit ausschalten."))
+            }
+            if model.config.mcpEnabled {
+                Toggle(tr("Erkannten Text freigeben"), isOn: bind(\.mcpText))
+                Toggle(tr("Bilder freigeben"), isOn: bind(\.mcpImages))
+                Toggle(tr("Dateipfade freigeben"), isOn: bind(\.mcpPaths))
+                ForEach(model.config.mcpExcludedFolders, id: \.self) { f in
+                    HStack {
+                        Image(systemName: "eye.slash")
+                        Text(f).lineLimit(1).truncationMode(.middle)
+                        Spacer()
+                        Button(role: .destructive) { model.config.mcpExcludedFolders.removeAll { $0 == f }; model.saveConfig() } label: { Image(systemName: "minus.circle") }
+                            .buttonStyle(.borderless).help(tr("Ordner wieder freigeben")).accessibilityLabel(tr("Ordner wieder freigeben"))
+                    }
+                }
+                HStack {
+                    Button(tr("Ordner sperren …"), action: exclude).disabled(model.config.sources.isEmpty)
+                    Menu(model.config.mcpExcludedCategories.isEmpty ? tr("Kategorien sperren") : tr("Gesperrte Kategorien: \(model.config.mcpExcludedCategories.count)")) {
+                        ForEach(Schema.defaultCategories, id: \.key) { c in Toggle(UILanguage.current == .de ? c.de : c.en, isOn: category(c.key)) }
+                    }.fixedSize()
+                    Spacer()
+                    Menu(tr("Einrichtung kopieren")) {
+                        Button(tr("Befehl für Claude Code")) { copy { MCPServer.setupCommand(program: $0) } }
+                        Button(tr("Eintrag für Claude Desktop und andere")) { copy { MCPServer.setupJSON(program: $0) } }
+                    }.fixedSize()
+                }
+                if !note.isEmpty { Text(note).font(.caption).foregroundStyle(.secondary) }
+            }
+        } header: { Text(tr("KI-Programme (MCP)")) } footer: {
+            Text(tr("KI-Programme wie Claude können damit Fragen zu deinen Screenshots beantworten. Sie lesen nur und ändern nichts. Kategorien vergibt die KI und irrt sich manchmal; verlässlich gesperrt sind nur Ordner."))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func exclude() {
+        guard let u = pickFolder() else { return }
+        do {
+            try Archive.validateExcluded(u.path, sources: model.config.sources)
+            if !model.config.mcpExcludedFolders.contains(u.path) { model.config.mcpExcludedFolders.append(u.path); model.saveConfig() }
+        } catch { model.lastError = "\(error)" }
+    }
+
+    private func copy(_ text: (String) -> String) {
+        guard let program else { note = tr("Bitte sti zuerst in den Ordner „Programme“ ziehen und von dort öffnen."); return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text(program), forType: .string)
+        note = tr("Kopiert. Wie es weitergeht, steht in der Anleitung.")
+    }
+}
+
 /// Inhalt des Symbols in der Menüleiste.
 struct MenuBarContent: View {
     @ObservedObject var model: IndexerModel
@@ -780,6 +863,7 @@ struct SettingsView: View {
             Section { LanguagePicker() }
             Group { locations }.disabled(model.running || model.relocating)
             Group { AutomationSection() }.disabled(model.running || model.relocating)
+            AgentSection()   // Ausschalten muss jederzeit gehen
             ModelSection()   // bleibt während eines Laufs bedienbar (Laden anhalten)
             Group { analysis }.disabled(model.running || model.relocating)
         }
@@ -1365,7 +1449,14 @@ struct MenuBarIcon: View {
     }
 }
 
+/// Mit dem Argument „mcp“ ist dasselbe Programm der Zugang für KI-Programme (ADR 0010): ohne Fenster, ohne Symbol im Dock.
 @main
+enum Launcher {
+    @MainActor static func main() {
+        if CommandLine.arguments.dropFirst().first == "mcp" { MCPServer(version: Indexer.appVersion) { try Config.load() }.run() } else { STIApp.main() }
+    }
+}
+
 struct STIApp: App {
     static let mainWindow = "main"
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate

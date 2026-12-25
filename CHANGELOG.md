@@ -5,11 +5,13 @@ Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/relea
 ## 0.10.0 (unveröffentlicht)
 
 ### Neu
-- KI-Programme können auf Wunsch in den Screenshots suchen (`sti-cli mcp`, Model Context Protocol). Der Zugang liest nur und ist ab Werk aus.
+- KI-Programme wie Claude können auf Wunsch in den Screenshots suchen (Model Context Protocol, MCP). Der Zugang liest nur und ist ab Werk aus.
+  Einschalten in sti unter „Quellen & Einstellungen“ oder mit `sti-cli init --mcp on`.
   Text, Bilder, Dateipfade, einzelne Ordner und Kategorien lassen sich sperren.
 
 ### English
-- AI programs can search the screenshots if you allow it (`sti-cli mcp`, Model Context Protocol). Access is read only and off by default.
+- AI programs such as Claude can search the screenshots if you allow it (Model Context Protocol, MCP). Access is read only and off by default.
+  Turn it on in sti under “Sources & Settings” or with `sti-cli init --mcp on`.
   Text, images, file paths, individual folders and categories can be withheld.
 
 ## 0.9.0 (2026-12-25)

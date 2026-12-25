@@ -13,6 +13,7 @@ This guide is for everyone who simply wants to use screentool. You do not need a
 - [sti at a glance](#sti)
 - [Letting it work automatically](#auto)
 - [Searching on other devices](#publish)
+- [Asking Claude and other AI programs](#agents)
 - [Backups](#backup)
 - [Updates](#update)
 - [Privacy and security](#privacy)
@@ -233,6 +234,30 @@ stv then asks whether you want to use Face ID or your fingerprint next time. Tap
 - In the detail view, swipe to move between images and use two fingers to zoom.
 - When there is a new version, stv says: **A new version of stv is available.** Tap **Restart**.
 
+<a id="agents"></a>
+## Asking Claude and other AI programs
+
+You can let an AI program on your Mac search your screenshots. Then you can ask, for example: “According to my screenshots, when is the dentist appointment?” The AI program may only read and cannot change anything. sti does not have to be open for this.
+
+> Important: Whatever the AI program reads, it usually sends over the internet to its provider, including private text and images. Only with an AI model that runs on your Mac does everything stay with you. That is why access is off at first.
+
+1. Open **Sources & Settings** and find the section **AI programs (MCP)**.
+2. Turn on **AI programs may search the screenshots** and confirm with **Turn On**.
+3. Block what the AI program should not see. With **Block Folder …** you exclude a whole folder.
+4. Click **Copy Setup** and choose your AI program:
+   - **Command for Claude Code**: paste it into the terminal and press Return.
+   - **Entry for Claude Desktop and others**: paste it into the program's configuration file. Claude Desktop shows the file in its settings under “Developer”. If there is already something in it, only add the part about “screentool” or ask someone to help you.
+5. Quit the AI program and open it again.
+
+### What you can block
+
+- **Share recognized text**: if this is off, the AI program only sees the description, file name, date and tags. The description can contain private things too.
+- **Share images**: allows it to look at individual screenshots in a reduced size.
+- **Share file paths**: shows which folder an image is in.
+- **Block Categories**: hides all chats, for example. But the AI sometimes puts images in the wrong category. So keep confidential images in a folder of their own and block that folder.
+
+Every change applies at once. What an AI program has already read cannot be taken back.
+
 <a id="backup"></a>
 ## Backups
 
@@ -265,6 +290,7 @@ Sometimes a new version needs a new database format. sti then asks: **Upgrade da
 
 - Text recognition and AI run on your Mac. No image and no text is sent anywhere for this.
 - screentool only uses the internet in these cases: once to download the AI model, and to connect to the server that you enter yourself.
+- Other AI programs only get access if you [turn it on](#agents). They usually send what they read to their provider.
 - Passwords are stored in the keychain of your Mac or, on Windows, in the Windows Credential Manager, not in a file. The web app only stores the password if you set up Face ID or fingerprint, and then encrypted.
 - Only encrypted data goes to S3. With WebDAV, encryption is on by default; for the folder you turn it on yourself.
 
@@ -283,6 +309,7 @@ Sometimes a new version needs a new database format. sti then asks: **Upgrade da
 | The password is not accepted | Mind upper and lower case. After a change, the new one only applies once sti has published again |
 | Face ID or fingerprint does not work | Enter the password. Then turn it off in the **S3 storage …** window and set it up again |
 | The Mac is slow while the AI is working | Choose a smaller number under **AI descriptions per run** or let it run at night |
+| The AI program finds nothing | Check that **AI programs may search the screenshots** is on. If you moved sti, use **Copy Setup** and enter it again |
 | Some errors remain | The **Errors** area shows the reason for each image |
 
 <a id="words"></a>
@@ -294,6 +321,7 @@ Sometimes a new version needs a new database format. sti then asks: **Upgrade da
 | Backup | A safety copy |
 | Indexing | Reading in images and making them searchable |
 | AI model | The part of the program that describes images. It runs on your Mac |
+| MCP | A common way of connecting AI programs with other programs |
 | OCR | Text recognition: the picture of a text becomes real text |
 | Publish folder | The folder where sti puts the copy for other devices |
 | Source folder | A folder with your screenshots |

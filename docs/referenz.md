@@ -110,6 +110,8 @@ sti-cli init --mcp-images off --mcp-paths off  # einzelne Freigaben sperren; ebe
 sti-cli init --mcp-exclude ~/Screenshots/Privat --mcp-exclude-category chat   # „none“ hebt den Ausschluss auf
 ```
 
+Die App bringt denselben Server mit: `sti.app/Contents/MacOS/sti mcp`. Schalter und Einrichtung stehen dort unter „Quellen & Einstellungen → KI-Programme (MCP)“.
+
 | Werkzeug | Liefert |
 |---|---|
 | `search_screenshots` | Treffer zu Stichwörtern (mit ODER verknüpft, passendste zuerst), Zeitraum, Kategorie, Tag |

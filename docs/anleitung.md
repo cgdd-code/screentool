@@ -13,6 +13,7 @@ Diese Anleitung ist für alle gedacht, die screentool einfach benutzen möchten.
 - [sti im Überblick](#sti)
 - [Automatisch arbeiten lassen](#auto)
 - [Auf anderen Geräten suchen](#publish)
+- [Claude und andere KI-Programme fragen](#agents)
 - [Sicherungskopien (Backups)](#backup)
 - [Updates](#update)
 - [Datenschutz und Sicherheit](#privacy)
@@ -233,6 +234,30 @@ Danach fragt stv, ob du beim nächsten Mal Face ID oder Fingerabdruck nutzen mö
 - In der Einzelansicht blätterst du durch Wischen und vergrößerst mit zwei Fingern.
 - Gibt es eine neue Fassung, meldet stv: **Eine neue Version von stv ist da.** Tippe auf **Neu starten**.
 
+<a id="agents"></a>
+## Claude und andere KI-Programme fragen
+
+Du kannst ein KI-Programm auf deinem Mac in deinen Screenshots suchen lassen. Dann fragst du zum Beispiel: „Wann ist laut meinen Screenshots der Zahnarzttermin?“ Das KI-Programm darf nur lesen und kann nichts ändern. sti muss dafür nicht geöffnet sein.
+
+> Wichtig: Was das KI-Programm liest, schickt es meist über das Internet an seinen Anbieter, auch private Texte und Bilder. Nur mit einem KI-Modell, das auf deinem Mac läuft, bleibt alles bei dir. Deshalb ist der Zugang zuerst aus.
+
+1. Öffne **Quellen & Einstellungen** und suche den Abschnitt **KI-Programme (MCP)**.
+2. Schalte **KI-Programme dürfen in den Screenshots suchen** ein und bestätige mit **Einschalten**.
+3. Sperre, was das KI-Programm nicht sehen soll. Mit **Ordner sperren …** schließt du einen ganzen Ordner aus.
+4. Klicke auf **Einrichtung kopieren** und wähle dein KI-Programm:
+   - **Befehl für Claude Code**: im Terminal einfügen und die Eingabetaste drücken.
+   - **Eintrag für Claude Desktop und andere**: in die Konfigurationsdatei des Programms einfügen. Claude Desktop zeigt sie in seinen Einstellungen unter „Entwickler“. Steht dort schon etwas, ergänze nur den Teil zu „screentool“ oder lass dir helfen.
+5. Beende das KI-Programm und öffne es neu.
+
+### Was du sperren kannst
+
+- **Erkannten Text freigeben**: Ist dies aus, sieht das KI-Programm nur Beschreibung, Dateiname, Datum und Tags. Auch in der Beschreibung kann Privates stehen.
+- **Bilder freigeben**: erlaubt es, einzelne Screenshots verkleinert anzusehen.
+- **Dateipfade freigeben**: zeigt, in welchem Ordner ein Bild liegt.
+- **Kategorien sperren**: blendet zum Beispiel alle Chats aus. Die KI ordnet Bilder aber manchmal falsch ein. Lege Vertrauliches deshalb in einen eigenen Ordner und sperre den Ordner.
+
+Jede Änderung gilt sofort. Was ein KI-Programm schon gelesen hat, lässt sich nicht zurückholen.
+
 <a id="backup"></a>
 ## Sicherungskopien (Backups)
 
@@ -265,6 +290,7 @@ Manchmal braucht eine neue Version ein neues Datenbankformat. Dann fragt sti: **
 
 - Texterkennung und KI laufen auf deinem Mac. Kein Bild und kein Text wird dafür verschickt.
 - Ins Internet geht screentool nur in diesen Fällen: einmal zum Laden des KI-Modells und zu dem Server, den du selbst einträgst.
+- Andere KI-Programme bekommen nur Zugang, wenn du ihn [einschaltest](#agents). Sie schicken Gelesenes meist an ihren Anbieter.
 - Passwörter liegen im Schlüsselbund deines Macs, unter Windows in den Windows-Anmeldeinformationen, nicht in einer Datei. Die Web-App speichert das Passwort nur, wenn du Face ID oder Fingerabdruck einrichtest, und dann verschlüsselt.
 - Auf S3 kommt nur Verschlüsseltes. Bei WebDAV ist die Verschlüsselung voreingestellt, beim Ordner schaltest du sie selbst ein.
 
@@ -283,6 +309,7 @@ Manchmal braucht eine neue Version ein neues Datenbankformat. Dann fragt sti: **
 | Das Passwort wird nicht angenommen | Auf Groß- und Kleinschreibung achten. Nach einem Wechsel gilt das neue erst, wenn sti neu veröffentlicht hat |
 | Face ID oder Fingerabdruck geht nicht | Das Passwort eingeben. Danach im Fenster **S3-Speicher …** ausschalten und neu einrichten |
 | Der Mac ist während der KI langsam | Unter **KI-Beschreibungen pro Lauf** eine kleinere Zahl wählen oder nachts laufen lassen |
+| Das KI-Programm findet nichts | Prüfen, ob **KI-Programme dürfen in den Screenshots suchen** an ist. Hast du sti verschoben, die **Einrichtung kopieren** und neu eintragen |
 | Es bleiben Fehler übrig | Im Bereich **Fehler** steht bei jedem Bild der Grund |
 
 <a id="words"></a>
@@ -294,6 +321,7 @@ Manchmal braucht eine neue Version ein neues Datenbankformat. Dann fragt sti: **
 | Backup | Eine Sicherungskopie |
 | Indizieren | Bilder einlesen und durchsuchbar machen |
 | KI-Modell | Das Programmteil, das Bilder beschreibt. Es läuft auf deinem Mac |
+| MCP | Eine verbreitete Art, KI-Programme mit anderen Programmen zu verbinden |
 | OCR | Texterkennung: Aus dem Bild eines Textes wird echter Text |
 | Publish-Ordner | Der Ordner, in den sti die Kopie für andere Geräte legt |
 | Quellordner | Ein Ordner mit deinen Screenshots |

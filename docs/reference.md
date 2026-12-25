@@ -107,6 +107,8 @@ sti-cli init --mcp-images off --mcp-paths off  # withhold individual items; like
 sti-cli init --mcp-exclude ~/Screenshots/Private --mcp-exclude-category chat   # “none” removes the exclusion
 ```
 
+The app contains the same server: `sti.app/Contents/MacOS/sti mcp`. Its switches and setup are under “Sources & Settings → AI programs (MCP)”.
+
 | Tool | Returns |
 |---|---|
 | `search_screenshots` | results for keywords (any of them, best match first), period, category, tag |
