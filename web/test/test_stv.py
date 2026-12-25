@@ -419,7 +419,7 @@ def language_checks(browser, db):
     check(n > 0 and "results" in page.inner_text("#count") and "SHORT DESCRIPTION" in page.inner_text("#d-info").upper() and not left, f"Trefferliste und Details ohne deutsche Reste {left}")
     page.keyboard.press("Escape"); page.click("#columns-btn"); check("File name" in page.inner_text("#columns-menu"), "Spaltenmenü englisch"); page.click("#columns-btn")
     url = page.url; page.click("#help-btn"); page.wait_for_timeout(100); top = page.evaluate("document.querySelector('#help').scrollTop")
-    check("User Guide" in page.inner_text("#help h1") and page.locator("#help h2").count() == 13, "Anleitung öffnet auf Englisch, alle Abschnitte da")
+    check("User Guide" in page.inner_text("#help h1") and page.locator("#help h2").count() == 15, "Anleitung öffnet auf Englisch, alle Abschnitte da")
     page.click("#help a[href='#g-backup']"); page.wait_for_timeout(150)
     box = page.locator("#help h2", has_text="Backups").bounding_box()
     check(page.evaluate("document.querySelector('#help').scrollTop") > top and box and -80 < box["y"] < 300 and page.url == url, "Inhaltsverzeichnis springt zum Abschnitt")
