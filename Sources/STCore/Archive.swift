@@ -15,6 +15,12 @@ public final class Archive {
     /// Bedingung über `i.id`, die ausgeschlossene Bilder entfernt.
     private let visible: (sql: String, params: [SQLBindable])
 
+    /// Für KI-Abfragen in sti selbst: Der Inhalt verlässt den Mac nicht, deshalb gelten die Freigaben für fremde KI-Programme hier nicht.
+    public convenience init(local config: Config) throws {
+        var c = Config(); c.workDatabase = config.workDatabase; c.mcpEnabled = true
+        try self.init(config: c)
+    }
+
     /// Öffnet die vorhandene DB. Legt nichts an und hebt nichts an (ADR 0007), neben einem laufenden sti möglich.
     public init(config: Config) throws {
         guard config.mcpEnabled else { throw LocationError(tr("Der Zugang für KI-Programme ist ausgeschaltet. Einschalten in sti unter „Quellen & Einstellungen“ oder mit „sti-cli init --mcp on“.")) }

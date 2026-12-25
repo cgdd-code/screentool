@@ -99,6 +99,10 @@ Mit „Smart“ (`init --backup-smart on`) verteilt es sie über die Zeit:
 In sti unter „Quellen & Einstellungen → Zeitplan & Hintergrund“: automatisch indizieren und veröffentlichen, in der Menüleiste
 weiterlaufen, bei der Anmeldung starten. Automatische Läufe laden nur hoch, wenn sich etwas geändert hat.
 
+### KI-Abfragen
+`sti-cli ask Wann ist mein Termin beim Zahnarzt?` beantwortet kurze Fragen mit dem lokalen Modell ([ADR 0011](adr/0011-ki-abfragen.md)); `--json` nimmt mehrere Fragen
+in Anführungszeichen und gibt je Zeile ein Ergebnis aus. In sti steht das im Bereich „KI-Abfragen“. Braucht das KI-Modell und rund 4 GB Arbeitsspeicher.
+
 ### Zugang für KI-Programme (MCP)
 `sti-cli mcp` ist ein nur lesender [MCP](https://modelcontextprotocol.io)-Server über stdio ([ADR 0010](adr/0010-mcp-zugang.md)). Das KI-Programm startet ihn selbst;
 sti muss nicht laufen, es gibt keinen offenen Port.

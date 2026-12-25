@@ -123,7 +123,7 @@ final class IndexerModel: ObservableObject {
     }
 
     /// false = Datenbank wartet auf die Aktualisierung; zeigt dann die Rückfrage erneut.
-    private func databaseReady() -> Bool {
+    func databaseReady() -> Bool {
         if pendingUpgrade != nil { showUpgrade = true }
         return pendingUpgrade == nil
     }
@@ -252,8 +252,8 @@ final class IndexerModel: ObservableObject {
         catch { lastError = tr("Duplikatsuche fehlgeschlagen: \(error)") }
     }
 
-    func thumbnail(_ imageID: Int64) async -> NSImage? {
-        guard let store, let data = try? await store.thumbnail(imageID: imageID) else { return nil }
+    func thumbnail(_ imageID: Int64, readable: Bool = false) async -> NSImage? {
+        guard let store, let data = try? await readable ? store.readablePreview(imageID: imageID) : store.thumbnail(imageID: imageID) else { return nil }
         return NSImage(data: data)
     }
 
@@ -276,7 +276,7 @@ final class IndexerModel: ObservableObject {
             do {
                 let s = try openStore()
                 var describer: MLXDescriber?
-                if vlm { do { describer = try MLXDescriber(config: cfg) } catch { appendLog(tr("KI-Beschreibungen übersprungen: \(error)")) } }
+                if vlm { do { describer = try AIQueries.shared.engine(cfg) } catch { appendLog(tr("KI-Beschreibungen übersprungen: \(error)")) } }
                 let indexer = Indexer(config: cfg, store: s, describer: describer) { e in
                     Task { @MainActor in self.apply(e) }
                 }
@@ -329,6 +329,7 @@ final class IndexerModel: ObservableObject {
             cancelling = false
             lastRunEnd = Date()
             if quitting { return }
+            AIQueries.shared.releaseLater()
             phase = ""
             await refresh()
             if !auto || viewerDB != nil { await refreshViewer(report) }
@@ -409,14 +410,14 @@ final class IndexerModel: ObservableObject {
 // MARK: - Ansichten
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, settings, duplicates, errors, viewer
+    case overview, settings, duplicates, errors, viewer, queries
     var id: Self { self }
     var title: String {
-        switch self { case .overview: tr("Übersicht"); case .settings: tr("Quellen & Einstellungen"); case .duplicates: tr("Duplikate"); case .errors: tr("Fehler"); case .viewer: tr("Viewer") }
+        switch self { case .overview: tr("Übersicht"); case .settings: tr("Quellen & Einstellungen"); case .duplicates: tr("Duplikate"); case .errors: tr("Fehler"); case .viewer: tr("Viewer"); case .queries: tr("KI-Abfragen") }
     }
     var icon: String {
         switch self { case .overview: "gauge.with.dots.needle.33percent"; case .settings: "folder.badge.gearshape"
-        case .duplicates: "doc.on.doc"; case .errors: "exclamationmark.triangle"; case .viewer: "magnifyingglass" }
+        case .duplicates: "doc.on.doc"; case .errors: "exclamationmark.triangle"; case .viewer: "magnifyingglass"; case .queries: "text.bubble" }
     }
 }
 
@@ -446,6 +447,7 @@ struct RootView: View {
                     case .duplicates: DuplicatesView()
                     case .errors: ErrorsView()
                     case .viewer: ViewerTab()
+                    case .queries: QueryView(openSettings: { section = .settings })
                     }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             }

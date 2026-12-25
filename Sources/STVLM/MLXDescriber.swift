@@ -18,7 +18,8 @@ public actor MLXDescriber: DescriptionEngine {
     static let maxShort = 240, maxSentence = 260, maxTokens = 900, maxOCR = 1500
 
     private let directory: URL
-    private var loaded: (container: ModelContainer, grammar: GrammarTokenizer)?
+    /// Läuft oder fertig: Indizierung und KI-Abfragen teilen sich das Modell, es darf nur einmal geladen werden.
+    private var loading: Task<(container: ModelContainer, grammar: GrammarTokenizer), Error>?
 
     /// Wirft mit Anleitung, wenn das Modell nicht lokal vorliegt.
     public init(config: Config) throws {
@@ -36,7 +37,14 @@ public actor MLXDescriber: DescriptionEngine {
     public func prepare() async throws { _ = try await load() }
 
     private func load() async throws -> (container: ModelContainer, grammar: GrammarTokenizer) {
-        if let loaded { return loaded }
+        if let loading { return try await loading.value }
+        let directory = directory
+        let t = Task { try await Self.open(directory) }
+        loading = t
+        do { return try await t.value } catch { loading = nil; throw error }
+    }
+
+    private static func open(_ directory: URL) async throws -> (container: ModelContainer, grammar: GrammarTokenizer) {
         Memory.cacheLimit = 256 << 20   // Puffer-Cache klein halten (Zielrechner: 10 GB RAM)
         let container = try await VLMModelFactory.shared.loadContainer(from: directory, using: LocalTokenizerLoader())
         let grammar = try await container.perform { ctx in
@@ -44,7 +52,6 @@ public actor MLXDescriber: DescriptionEngine {
             guard let eos = ctx.tokenizer.eosTokenId else { throw AnalyzerError("Tokenizer ohne EOS-Token") }
             return try GrammarTokenizer(vocab: v.vocab, vocabType: v.vocabType, eosTokenId: Int32(eos))
         }
-        loaded = (container, grammar)
         return (container, grammar)
     }
 
@@ -95,6 +102,18 @@ public actor MLXDescriber: DescriptionEngine {
             try Task.checkCancellation()   // abgeschnittene Ausgabe nicht als Ergebnis werten
             return out
         }
+    }
+
+    /// Gibt den Arbeitsspeicher des Modells frei; die nächste Anfrage lädt es neu.
+    public func unload() {
+        loading = nil
+        Memory.clearCache()
+    }
+
+    /// Reine Textaufgabe mit gebundener JSON-Ausgabe (KI-Abfragen).
+    func complete(_ prompt: String, schema: String, maxTokens: Int) async throws -> String {
+        let (container, grammar) = try await load()
+        return try await Self.generate(container, grammar, prompt: prompt, image: nil, schema: schema, penalized: false, maxTokens: maxTokens)
     }
 
     // MARK: - Betriebssystem

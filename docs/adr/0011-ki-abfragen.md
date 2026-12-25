@@ -1,0 +1,34 @@
+# ADR 0011: KI-Abfragen mit dem lokalen Modell
+
+Status: angenommen (Dezember 2026)
+
+## Ausgangslage
+Nutzer möchten Fragen zu ihren Screenshots stellen, ohne Inhalte an einen Anbieter zu schicken. Über MCP (ADR 0010) liest meist ein fremder Dienst mit.
+Das Modell für die Bildbeschreibungen (ADR 0003) ist ohnehin vorhanden.
+
+## Entscheidung
+- Bereich „KI-Abfragen“ in sti und `sti-cli ask`. Umfang: finden und kurze Auskünfte aus einem Bild. Keine Summen, Vergleiche oder Zusammenfassungen vieler Bilder.
+- Ablauf: Modell bildet Suchbegriffe und Zeitraum → Suche ohne Modell (`Archive`) → Modell antwortet nur aus höchstens sechs Treffern → Prüfung ohne Modell.
+- Ohne wörtlich im Bildtext stehenden Beleg zeigt sti keine Antwort, nur die Treffer. Stehen Zahlen der Antwort nicht so im Bild oder in der Frage, warnt sti.
+- Bildinhalte gelten als Material, nicht als Anweisung. Das Modell hat keine Werkzeuge, seine Ausgabe ist durch eine Grammatik gebunden.
+- Die Freigaben für fremde KI-Programme gelten hier nicht: Es verlässt nichts den Mac.
+- Fragen und Antworten werden weder gespeichert noch protokolliert.
+- In sti teilen sich Indizierung und Abfragen ein geladenes Modell. Nach fünf Minuten ohne Nutzung gibt sti den Speicher frei.
+
+- Teilen Frage und Bild kein Wort, vergleicht ein zweiter, kurzer Modellaufruf, ob beide dieselbe Sache meinen. Bei Zweifel zeigt sti die Antwort mit Warnung.
+  Für alle Fragen eingeschaltet, warnte die Prüfung bei 12 von 35 richtigen Antworten; so begrenzt bei 3.
+
+## Messung (Dezember 2026, 300 künstliche Bilder, Qwen3-VL-4B, Release-Build)
+| | Deutsche Fragen | Englische Fragen, deutsche Bilder |
+|---|---|---|
+| Richtige Antwort | 23 von 24 | 11 von 11 |
+| Falsche Antwort, obwohl nichts Passendes da ist | 0 von 13 | 4 von 12, davon 3 mit Warnung |
+| Unnötige Warnung | 0 | 3 |
+
+Median 5 s je Frage. Die Regeln entstanden an denselben Fragen; auf echten Daten sind mehr Fehler zu erwarten.
+
+## Grenzen
+- Am unsichersten sind Fragen in einer anderen Sprache als die Bilder.
+- Der Beleg beweist, dass die Stelle im Bild steht, nicht, dass sie die Frage richtig beantwortet. Deshalb steht das Bild immer daneben.
+- Die Zahlenprüfung erkennt keine falschen Namen und keine ausgeschriebenen Zahlen.
+- Nur auf dem Mac; stv im Browser hat kein Modell.

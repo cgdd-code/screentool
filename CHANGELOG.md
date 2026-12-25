@@ -5,11 +5,15 @@ Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/relea
 ## 0.10.0 (unveröffentlicht)
 
 ### Neu
+- Neuer Bereich „KI-Abfragen“ in sti: Fragen in ganzen Sätzen stellen, etwa „Wann ist mein Termin beim Zahnarzt?“. Die Antwort kommt mit Beleg und Bild.
+  Alles läuft mit dem vorhandenen KI-Modell auf dem Mac. Auf der Kommandozeile: `sti-cli ask`.
 - KI-Programme wie Claude können auf Wunsch in den Screenshots suchen (Model Context Protocol, MCP). Der Zugang liest nur und ist ab Werk aus.
   Einschalten in sti unter „Quellen & Einstellungen“ oder mit `sti-cli init --mcp on`.
   Text, Bilder, Dateipfade, einzelne Ordner und Kategorien lassen sich sperren.
 
 ### English
+- New “AI Queries” area in sti: ask questions in whole sentences, such as “When is my dentist appointment?”. The answer comes with its source and the image.
+  Everything runs on the Mac with the existing AI model. On the command line: `sti-cli ask`.
 - AI programs such as Claude can search the screenshots if you allow it (Model Context Protocol, MCP). Access is read only and off by default.
   Turn it on in sti under “Sources & Settings” or with `sti-cli init --mcp on`.
   Text, images, file paths, individual folders and categories can be withheld.

@@ -96,6 +96,10 @@ sti deletes surplus backups after the next one. To keep a state permanently, ren
 In sti under “Sources & Settings → Schedule & background”: index and publish automatically, keep running in the menu bar, start at login.
 Automatic runs only upload if something has changed.
 
+### AI queries
+`sti-cli ask When is my dentist appointment?` answers short questions with the local model ([ADR 0011](adr/0011-ki-abfragen.md), in German); `--json` takes several questions
+in quotation marks and prints one result per line. In sti this is the “AI Queries” area. Needs the AI model and about 4 GB of memory.
+
 ### Access for AI programs (MCP)
 `sti-cli mcp` is a read-only [MCP](https://modelcontextprotocol.io) server via stdio ([ADR 0010](adr/0010-mcp-zugang.md), in German). The AI program starts it itself;
 sti does not have to be running, and no port is opened.

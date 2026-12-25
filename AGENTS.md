@@ -22,6 +22,8 @@
   oder S3-Antworten. Face ID/Fingerabdruck nur über WebAuthn „prf“, nie als bloße Abfrage ohne Schlüssel. Prüfung: `web/test/test_webapp.py`.
 - **Zugang für KI-Programme (ADR 0010):** `Sources/STCore/MCPServer.swift` (Protokoll) und `Archive.swift` (Daten). Nur lesend, ohne Port, ab Werk aus. Jede Freigabe gilt in
   `Archive` und auch für die Suche, sonst lässt sich Gesperrtes erraten; jede neue Abfrage braucht `visible`. Kein freies SQL. Auf stdout nur Protokoll. Prüfung: `swift run st-selftest --mcp`.
+- **KI-Abfragen (ADR 0011):** `Sources/STVLM/ArchiveQuestion.swift`, Prüfungen ohne Modell in `Sources/STCore/AnswerCheck.swift`, Oberfläche `Sources/sti/QueryView.swift`. Ohne wörtlichen
+  Beleg keine Antwort. Das Modell gibt es je Prozess nur einmal (`AIQueries.engine`). Änderungen an den Anfragetexten mit Fragen ohne passende Antwort nachmessen, deutsch und englisch. Fragen und Antworten nie speichern oder protokollieren.
 - **Zweisprachig (ADR 0008):** Sichtbare Texte nie direkt schreiben, sondern Swift `tr("Deutscher Text \(x)")`, Viewer ``T`Deutscher Text ${x}` ``; die englische
   Fassung kommt nach `Sources/STCore/English.swift` bzw. `web/stv/src/english.js`. Nie auf übersetzte Meldungen prüfen (`hasPrefix` o. Ä.).
 - **Anleitungen aktuell halten:** `docs/anleitung.md` und `docs/guide.md` (für Laien, in den Apps und in `stv.html` eingebaut) gehören zu jeder Änderung,

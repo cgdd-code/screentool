@@ -1169,4 +1169,52 @@ let english: [String: String] = [
         "Please drag sti to the Applications folder first and open it from there.",
     "Kopiert. Wie es weitergeht, steht in der Anleitung.":
         "Copied. The user guide explains the next steps.",
+    "Bitte eine Frage eingeben.":
+        "Please enter a question.",
+    "Die Frage ist zu lang (höchstens {0} Zeichen).":
+        "The question is too long (at most {0} characters).",
+    "Dazu steht nichts Eindeutiges in deinen Screenshots.":
+        "Your screenshots do not contain a clear answer.",
+    "Achtung: Die Zahlen stehen so nicht im Bild. Bitte dort nachsehen.":
+        "Caution: the image does not show the numbers in this form. Please check the image.",
+    "Weitere Treffer":
+        "More results",
+    "KI-Abfragen":
+        "AI Queries",
+    "Frage zu deinen Screenshots":
+        "Question about your screenshots",
+    "Zum Beispiel: Wann ist mein Termin beim Zahnarzt?":
+        "For example: When is my dentist appointment?",
+    "Fragen":
+        "Ask",
+    "Frage und Bilder bleiben auf diesem Mac. Die KI kann sich irren, vergleiche die Antwort mit dem Bild.":
+        "Your question and images stay on this Mac. The AI can make mistakes, so compare the answer with the image.",
+    "Das KI-Modell fehlt noch":
+        "The AI model is not installed yet",
+    "KI-Abfragen brauchen dasselbe Modell wie die Bildbeschreibungen. Du lädst es einmal in den Einstellungen.":
+        "AI queries need the same model as the image descriptions. You download it once in the settings.",
+    "Zu den Einstellungen":
+        "Go to Settings",
+    "sti sucht. Das dauert länger, weil gerade Bilder verarbeitet werden.":
+        "sti is searching. This takes longer because images are being processed.",
+    "sti sucht und liest die passenden Bilder. Die erste Frage dauert etwas länger.":
+        "sti is searching and reading the matching images. The first question takes a little longer.",
+    "Das hat nicht geklappt":
+        "That did not work",
+    "Stelle eine Frage":
+        "Ask a question",
+    "Gut geht: etwas finden und kurze Auskünfte aus einem Bild. Nicht geeignet sind Summen, Vergleiche und Zusammenfassungen vieler Bilder.":
+        "This works well for finding something and for short facts from one image. It is not suitable for totals, comparisons or summaries of many images.",
+    "Beleg":
+        "Source",
+    "Dazu gibt es keinen passenden Screenshot.":
+        "There is no matching screenshot.",
+    "Vielleicht hilft eines dieser Bilder":
+        "One of these images may help",
+    "Die KI hat keine brauchbare Antwort geliefert. Bitte stelle die Frage anders.":
+        "The AI did not return a usable answer. Please rephrase the question.",
+    "„{0}“":
+        "“{0}”",
+    "Achtung: Das Bild zeigt vielleicht nur etwas Ähnliches. Bitte prüfe, ob es zu deiner Frage passt.":
+        "Caution: the image may only show something similar. Please check that it matches your question.",
 ]

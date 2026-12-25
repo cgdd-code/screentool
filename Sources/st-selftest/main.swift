@@ -1287,6 +1287,18 @@ func mcpTests(base: URL) async throws {
     c.mcpEnabled = true
     do { try Archive.validateExcluded("/anderswo", sources: ["/q"]); check(false, "fremder Ordner") } catch { check((try? Archive.validateExcluded("/q/x", sources: ["/q"])) != nil, "ausschließen lässt sich nur, was in einem Quellordner liegt") }
 
+    // KI-Abfragen in sti: Freigaben für fremde Programme gelten nicht, Belege werden ohne Modell geprüft
+    var closed = c; closed.mcpEnabled = false; closed.mcpText = false; closed.mcpExcludedFolders = ["/q"]
+    check(try Archive(local: closed).search(.init())["total"] as? Int == 4 && !closed.mcpEnabled, "KI-Abfragen lesen lokal alles, ohne den Zugang für andere zu öffnen")
+    check(AnswerCheck.quoted("Termin: Dienstag,\n14.10.", in: "Ihr Termin:  Dienstag, 14.10.2025") && !AnswerCheck.quoted("Mittwoch", in: "Dienstag") && !AnswerCheck.quoted(" – ", in: "a – b"), "Beleg muss wörtlich im Bildtext stehen")
+    let hu = ["Nächste Hauptuntersuchung 06/2026", "Wann muss das Auto zum TÜV?"]
+    check(AnswerCheck.numbersCovered("Im Juni 2026 (6/2026)", by: hu) == false && AnswerCheck.numbersCovered("Im Monat 6/2026.", by: hu) && !AnswerCheck.numbersCovered("Am 06.06.2026.", by: hu)
+          && AnswerCheck.numbersCovered("Am 14. Oktober 2025 um 9:40 Uhr", by: ["14.10.2025, 09:40"]) && AnswerCheck.numbersCovered("Bei Herrn Aydin", by: []), "erfundene Zahlen fallen auf")
+    check(AnswerCheck.words("Wann ist mein Termin beim Zahnarzt?") == ["termin", "zahnarzt"] && AnswerCheck.words("When is my dentist appointment?") == ["dentist", "appointment"], "Füllwörter deutsch und englisch")
+    check(AnswerCheck.sharesWord("Wann ist mein Termin beim Zahnarzt?", "Zahnarztpraxis") && !AnswerCheck.sharesWord("When is my dentist appointment?", "Ihr Termin beim Zahnarzt"), "Frage und Bild in verschiedenen Sprachen erkannt")
+    let haystack = String(repeating: "Zahnarzt Lorem ", count: 300) + "TERMIN beim Zähnärzt am 14.10." + String(repeating: " ipsum", count: 300), cut = AnswerCheck.excerpt(haystack, words: ["termin", "zahnarzt"], length: 200)
+    check(cut.count == 200 && cut.contains("14.10.") && AnswerCheck.excerpt("kurz", words: [], length: 200) == "kurz" && AnswerCheck.excerpt(haystack, words: ["fehlt"], length: 200).count == 200, "Ausschnitt trifft die Stelle mit den meisten Suchwörtern")
+
     // neben dem laufenden sti, ohne Spuren in der Datenbank
     let revision = try await store.revision(), stats = try await store.stats()
     try await withThrowingTaskGroup(of: Void.self) { g in

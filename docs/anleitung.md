@@ -10,10 +10,11 @@ Diese Anleitung ist für alle gedacht, die screentool einfach benutzen möchten.
 - [Installieren und zum ersten Mal öffnen](#install)
 - [In fünf Schritten startklar](#start)
 - [Screenshots suchen und finden](#search)
+- [KI-Abfragen: Fragen stellen](#ask)
 - [sti im Überblick](#sti)
 - [Automatisch arbeiten lassen](#auto)
 - [Auf anderen Geräten suchen](#publish)
-- [Claude und andere KI-Programme fragen](#agents)
+- [Claude und andere KI-Programme anbinden](#agents)
 - [Sicherungskopien (Backups)](#backup)
 - [Updates](#update)
 - [Datenschutz und Sicherheit](#privacy)
@@ -125,6 +126,24 @@ Klicke auf einen Treffer. Du siehst das Bild groß, daneben Beschreibung, erkann
 
 Die beiden letzten Knöpfe gibt es nur in stv für den Mac und in sti. Liegen die Bilder auf diesem Mac an einer anderen Stelle, klicke links unten auf **Originaldateien …** und wähle den Ordner einmal aus.
 
+<a id="ask"></a>
+## KI-Abfragen: Fragen stellen
+
+Im Bereich **KI-Abfragen** von sti fragst du in einem ganzen Satz, zum Beispiel: „Wann ist mein Termin beim Zahnarzt?“ sti sucht die passenden Screenshots und antwortet kurz. Alles läuft auf deinem Mac, nichts wird verschickt.
+
+1. Klicke links auf **KI-Abfragen**.
+2. Tippe deine Frage ein und klicke auf **Fragen**. Das dauert meist einige Sekunden, beim ersten Mal etwas länger.
+3. Vergleiche die Antwort mit dem Bild darunter. Unter **Beleg** steht die Stelle, aus der sie stammt.
+
+Unter **Weitere Treffer** stehen andere Bilder, die passen könnten. Findet sti keine eindeutige Antwort, sagt es das und zeigt nur die Bilder.
+
+- Das geht gut: etwas finden und kurze Auskünfte, die in einem Bild stehen, etwa ein Termin, ein Preis oder eine Nummer.
+- Das geht nicht zuverlässig: Summen, Vergleiche und Zusammenfassungen vieler Bilder.
+
+> Gut zu wissen: Die KI kann sich irren. Steht eine Zahl so nicht im Bild oder passt das Bild vielleicht nicht zur Frage, warnt dich sti. Am besten fragst du in der Sprache, die auf den Bildern steht. Verlass dich bei Wichtigem trotzdem auf das Bild, nicht auf die Antwort.
+
+Für die Abfragen brauchst du das KI-Modell aus den Einstellungen. sti merkt sich deine Fragen nicht.
+
 <a id="sti"></a>
 ## sti im Überblick
 
@@ -137,6 +156,7 @@ Links im Fenster wählst du den Bereich:
 | **Duplikate** | Dateien, die mehrfach vorhanden sind. sti zeigt sie nur an und löscht nichts |
 | **Fehler** | Bilder, mit denen etwas nicht geklappt hat. **Erneut versuchen** startet einen neuen Anlauf |
 | **Viewer** | Die Suche |
+| **KI-Abfragen** | Fragen in ganzen Sätzen stellen |
 
 ### Vollständigkeit
 
@@ -235,9 +255,9 @@ Danach fragt stv, ob du beim nächsten Mal Face ID oder Fingerabdruck nutzen mö
 - Gibt es eine neue Fassung, meldet stv: **Eine neue Version von stv ist da.** Tippe auf **Neu starten**.
 
 <a id="agents"></a>
-## Claude und andere KI-Programme fragen
+## Claude und andere KI-Programme anbinden
 
-Du kannst ein KI-Programm auf deinem Mac in deinen Screenshots suchen lassen. Dann fragst du zum Beispiel: „Wann ist laut meinen Screenshots der Zahnarzttermin?“ Das KI-Programm darf nur lesen und kann nichts ändern. sti muss dafür nicht geöffnet sein.
+Für kurze Fragen genügen die [KI-Abfragen](#ask) in sti, dabei bleibt alles auf dem Mac. Für schwierigere Fragen kannst du ein KI-Programm auf deinem Mac in deinen Screenshots suchen lassen. Dann fragst du zum Beispiel: „Wann ist laut meinen Screenshots der Zahnarzttermin?“ Das KI-Programm darf nur lesen und kann nichts ändern. sti muss dafür nicht geöffnet sein.
 
 > Wichtig: Was das KI-Programm liest, schickt es meist über das Internet an seinen Anbieter, auch private Texte und Bilder. Nur mit einem KI-Modell, das auf deinem Mac läuft, bleibt alles bei dir. Deshalb ist der Zugang zuerst aus.
 
@@ -310,6 +330,7 @@ Manchmal braucht eine neue Version ein neues Datenbankformat. Dann fragt sti: **
 | Face ID oder Fingerabdruck geht nicht | Das Passwort eingeben. Danach im Fenster **S3-Speicher …** ausschalten und neu einrichten |
 | Der Mac ist während der KI langsam | Unter **KI-Beschreibungen pro Lauf** eine kleinere Zahl wählen oder nachts laufen lassen |
 | Das KI-Programm findet nichts | Prüfen, ob **KI-Programme dürfen in den Screenshots suchen** an ist. Hast du sti verschoben, die **Einrichtung kopieren** und neu eintragen |
+| **KI-Abfragen** finden nichts | Andere Wörter probieren, am besten solche, die auf dem Bild stehen. Prüfen, ob das Bild schon indiziert ist |
 | Es bleiben Fehler übrig | Im Bereich **Fehler** steht bei jedem Bild der Grund |
 
 <a id="words"></a>

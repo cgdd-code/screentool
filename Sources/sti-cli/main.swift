@@ -45,6 +45,8 @@ Befehle:
   duplicates [--json]  Byte-identische Dateien in den Quellordnern auflisten (ändert nichts)
   verify               Integritäts- und Konsistenzprüfung
   search TEXT          Testsuche (Volltext + Dateiname)
+  ask [--json] FRAGE …
+                       Fragen zu den Screenshots mit dem lokalen KI-Modell beantworten (alles bleibt auf dem Mac)
   mcp                  MCP-Server für KI-Programme (nur lesend, über stdio; das KI-Programm startet ihn selbst)
   mcp --setup          Angaben zum Einrichten im KI-Programm ausgeben
   reset-stage ocr|labels|os|vlm
@@ -97,6 +99,8 @@ Commands:
   duplicates [--json]  List byte-identical files in the source folders (changes nothing)
   verify               Integrity and consistency check
   search TEXT          Test search (full text + file name)
+  ask [--json] QUESTION …
+                       Answer questions about the screenshots with the local AI model (everything stays on the Mac)
   mcp                  MCP server for AI programs (read only, via stdio; the AI program starts it itself)
   mcp --setup          Print the details for setting it up in the AI program
   reset-stage ocr|labels|os|vlm
@@ -506,6 +510,24 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         guard args.isEmpty else { throw CLIError(description: tr("Unbekannter Befehl: \(args.joined(separator: " "))\n\n\(usage)")) }
         let (path, db) = (configPath, dbOverride)
         MCPServer(version: Indexer.appVersion) { var c = try Config.load(path: path); if let db { c.workDatabase = db }; return c }.run()
+    case "ask":
+        let json = has("--json"), c = try loadConfig()
+        guard !args.isEmpty else { throw CLIError(description: tr("Bitte eine Frage eingeben.")) }
+        let q = ArchiveQuestion(engine: try MLXDescriber(config: c), config: c)
+        for question in json ? args : [args.joined(separator: " ")] {
+            let start = Date(), a = try await q.ask(question)
+            if json {
+                let v: [String: Any] = ["question": question, "answer": a.text ?? "", "source": a.source?.id ?? 0, "evidence": a.evidence, "doubtful": a.doubtful, "unsure": a.unsure, "keywords": a.keywords, "hits": a.hits.map(\.id), "seconds": -start.timeIntervalSinceNow]
+                print(String(decoding: try JSONSerialization.data(withJSONObject: v, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)); fflush(stdout)
+                continue
+            }
+            print(a.text ?? tr("Dazu steht nichts Eindeutiges in deinen Screenshots."))
+            if a.doubtful { print(tr("Achtung: Die Zahlen stehen so nicht im Bild. Bitte dort nachsehen.")) }
+            if a.unsure { print(tr("Achtung: Das Bild zeigt vielleicht nur etwas Ähnliches. Bitte prüfe, ob es zu deiner Frage passt.")) }
+            if let s = a.source { print("\n„\(a.evidence)“\n\(s.path ?? s.filename)") }
+            let rest = a.hits.filter { $0.id != a.source?.id }
+            if !rest.isEmpty { print("\n" + tr("Weitere Treffer") + ":"); rest.forEach { print("  \($0.date.prefix(10))  \($0.path ?? $0.filename)  \($0.description)") } }
+        }
     case "reset-stage":
         guard let s = args.first, let st = Stage(rawValue: s) else { throw CLIError(description: tr("reset-stage ocr|labels|os|vlm")) }
         let store = try openStore(try loadConfig())

@@ -10,10 +10,11 @@ This guide is for everyone who simply wants to use screentool. You do not need a
 - [Installing and opening for the first time](#install)
 - [Ready in five steps](#start)
 - [Searching and finding screenshots](#search)
+- [AI queries: asking questions](#ask)
 - [sti at a glance](#sti)
 - [Letting it work automatically](#auto)
 - [Searching on other devices](#publish)
-- [Asking Claude and other AI programs](#agents)
+- [Connecting Claude and other AI programs](#agents)
 - [Backups](#backup)
 - [Updates](#update)
 - [Privacy and security](#privacy)
@@ -125,6 +126,24 @@ Click a result. You see the image in large, and next to it the description, the 
 
 The last two buttons are only available in stv for the Mac and in sti. If the images are in a different place on this Mac, click **Original files …** at the bottom left and choose the folder once.
 
+<a id="ask"></a>
+## AI queries: asking questions
+
+In the **AI Queries** area of sti you ask in a whole sentence, for example: “When is my dentist appointment?” sti finds the matching screenshots and gives a short answer. Everything runs on your Mac, nothing is sent anywhere.
+
+1. Click **AI Queries** on the left.
+2. Type your question and click **Ask**. This usually takes a few seconds, a little longer the first time.
+3. Compare the answer with the image below it. Under **Source** you see the passage it comes from.
+
+**More results** lists other images that might match. If sti finds no clear answer, it says so and only shows the images.
+
+- Works well: finding something and short facts that are shown in one image, such as an appointment, a price or a number.
+- Does not work reliably: totals, comparisons and summaries of many images.
+
+> Good to know: The AI can make mistakes. If a number is not shown that way in the image, or the image may not match your question, sti warns you. It works best to ask in the language shown in the images. For anything important, still rely on the image, not on the answer.
+
+The queries need the AI model from the settings. sti does not remember your questions.
+
 <a id="sti"></a>
 ## sti at a glance
 
@@ -137,6 +156,7 @@ Choose the area on the left of the window:
 | **Duplicates** | Files that exist more than once. sti only shows them and deletes nothing |
 | **Errors** | Images that caused a problem. **Try Again** starts a new attempt |
 | **Viewer** | The search |
+| **AI Queries** | Ask questions in whole sentences |
 
 ### Completeness
 
@@ -235,9 +255,9 @@ stv then asks whether you want to use Face ID or your fingerprint next time. Tap
 - When there is a new version, stv says: **A new version of stv is available.** Tap **Restart**.
 
 <a id="agents"></a>
-## Asking Claude and other AI programs
+## Connecting Claude and other AI programs
 
-You can let an AI program on your Mac search your screenshots. Then you can ask, for example: “According to my screenshots, when is the dentist appointment?” The AI program may only read and cannot change anything. sti does not have to be open for this.
+For short questions, the [AI queries](#ask) in sti are enough, and everything stays on the Mac. For harder questions, you can let an AI program on your Mac search your screenshots. Then you can ask, for example: “According to my screenshots, when is the dentist appointment?” The AI program may only read and cannot change anything. sti does not have to be open for this.
 
 > Important: Whatever the AI program reads, it usually sends over the internet to its provider, including private text and images. Only with an AI model that runs on your Mac does everything stay with you. That is why access is off at first.
 
@@ -310,6 +330,7 @@ Sometimes a new version needs a new database format. sti then asks: **Upgrade da
 | Face ID or fingerprint does not work | Enter the password. Then turn it off in the **S3 storage …** window and set it up again |
 | The Mac is slow while the AI is working | Choose a smaller number under **AI descriptions per run** or let it run at night |
 | The AI program finds nothing | Check that **AI programs may search the screenshots** is on. If you moved sti, use **Copy Setup** and enter it again |
+| **AI Queries** find nothing | Try other words, ideally ones that appear in the image. Check that the image has already been indexed |
 | Some errors remain | The **Errors** area shows the reason for each image |
 
 <a id="words"></a>

@@ -1,0 +1,57 @@
+import Foundation
+
+/// Prüfungen rund um KI-Abfragen, die kein Modell brauchen (ADR 0011).
+public enum AnswerCheck {
+    /// Steht das Zitat wirklich im Text? Leerzeichen, Zeilenumbrüche und Satzzeichen zählen nicht.
+    public static func quoted(_ quote: String, in text: String) -> Bool {
+        let q = flat(quote)
+        return !q.isEmpty && flat(text).contains(q)
+    }
+    private static func flat(_ s: String) -> String { String(s.lowercased().filter { $0.isLetter || $0.isNumber }) }
+
+    /// Jede Zahl der Antwort muss mindestens so oft in Text oder Frage vorkommen: aus „06/2026“ darf nicht „06.06.2026“ werden.
+    public static func numbersCovered(_ answer: String, by sources: [String]) -> Bool {
+        var left: [String: Int] = [:]
+        for s in sources { for n in numbers(s) { left[n, default: 0] += 1 } }
+        for n in numbers(answer) { guard let c = left[n], c > 0 else { return false }; left[n] = c - 1 }
+        return true
+    }
+    private static func numbers(_ s: String) -> [String] {
+        s.split { !($0.isASCII && $0.isNumber) }.map { let t = $0.drop { $0 == "0" }; return t.isEmpty ? "0" : String(t) }
+    }
+
+    private static let filler = Set("""
+        wann was wer wo wie viel viele hoch lange welche welcher welches welchen welchem warum wem wen ist war sind hat habe hatte hatten wird wurde muss kann soll ich mein meine meinen meiner meinem unser unsere der die das den dem des \
+        ein eine einen einer einem für beim von vom zum zur mit auf im in am an bei und oder es steht lautet kostet kosten laut mir mich \
+        when what who where how much many long which why whom is was are has have had will must can should do does did my our the a an for of to with on in at by and or it i me cost costs
+        """.split(whereSeparator: \.isWhitespace).map(String.init))
+    /// Bedeutungstragende Wörter der Frage.
+    public static func words(_ question: String) -> [String] {
+        question.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count > 1 && !filler.contains($0) }
+    }
+
+    /// Kommt ein bedeutungstragendes Wort der Frage im Text vor? Wenn nicht, sprechen beide vermutlich verschiedene Sprachen.
+    public static func sharesWord(_ question: String, _ text: String) -> Bool {
+        words(question).contains { $0.count > 3 && text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+
+    /// Ausschnitt mit den meisten verschiedenen Suchwörtern, seltene zählen mehr; lange Bildtexte passen nicht vollständig in die Anfrage an das Modell.
+    public static func excerpt(_ text: String, words: [String], length: Int) -> String {
+        guard text.count > length else { return text }
+        let chars = Array(text), plain = chars.map { String($0).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).first ?? $0 }
+        let terms = Set(words.map { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }).filter { $0.count > 2 }.map(Array.init)
+        var found: [(at: Int, term: Int)] = []
+        for (n, t) in terms.enumerated() where t.count <= plain.count {
+            for i in 0...(plain.count - t.count) where plain[i] == t[0] && plain[i..<(i + t.count)].elementsEqual(t) { found.append((i, n)) }
+        }
+        let lead = length / 4
+        let count = Dictionary(grouping: found, by: \.term).mapValues { 1 / Double($0.count) }
+        var best = (start: 0, score: 0.0)
+        for f in found {
+            let start = max(0, min(f.at - lead, chars.count - length))
+            let score = Set(found.filter { $0.at >= start && $0.at < start + length }.map(\.term)).reduce(0) { $0 + count[$1, default: 0] } + count[f.term, default: 0] / 2
+            if score > best.score { best = (start, score) }
+        }
+        return String(chars[best.start..<(best.start + length)])
+    }
+}
