@@ -96,6 +96,27 @@ sti deletes surplus backups after the next one. To keep a state permanently, ren
 In sti under “Sources & Settings → Schedule & background”: index and publish automatically, keep running in the menu bar, start at login.
 Automatic runs only upload if something has changed.
 
+### Access for AI programs (MCP)
+`sti-cli mcp` is a read-only [MCP](https://modelcontextprotocol.io) server via stdio ([ADR 0010](adr/0010-mcp-zugang.md), in German). The AI program starts it itself;
+sti does not have to be running, and no port is opened.
+
+```sh
+sti-cli init --mcp on                          # turn on access (off by default)
+sti-cli mcp --setup                            # print the details for Claude Code, Claude Desktop and others
+sti-cli init --mcp-images off --mcp-paths off  # withhold individual items; likewise --mcp-text
+sti-cli init --mcp-exclude ~/Screenshots/Private --mcp-exclude-category chat   # “none” removes the exclusion
+```
+
+| Tool | Returns |
+|---|---|
+| `search_screenshots` | results for keywords (any of them, best match first), period, category, tag |
+| `get_screenshot` | recognized text, description and locations of one image |
+| `get_screenshot_image` | the stored preview, never the original file |
+| `list_categories_and_tags` | number, period, categories, most frequent tags |
+
+Changes apply from the next call. Whatever the AI program reads, it usually sends to its provider; only with a local model does everything stay on the Mac.
+Categories are assigned by the AI, so excluding them is not a safe protection. Excluding folders is reliable.
+
 ## Viewer for macOS (stv.app)
 Opens a file or connects via “WebDAV” in the toolbar to the folder sti publishes to. Access details are stored in the keychain, the copy of the
 database under `~/Library/Application Support/screentool-viewer`. “Open original” and “Show in Finder” look for the image file on this device; if it is
@@ -131,5 +152,6 @@ in `site/template.html`. It is only published by hand, using the workflow “Pro
 
 ```sh
 swift run st-selftest      # end-to-end self-test with synthetic screenshots
+swift run st-selftest --mcp   # only the access for AI programs
 web/test/run.sh            # self-test plus the viewer in Chromium, Firefox and WebKit
 ```

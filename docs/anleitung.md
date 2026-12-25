@@ -1,6 +1,6 @@
 # Anleitung zu screentool
 
-Stand: Version 0.9.0 · [English version](guide.md)
+Stand: Version 0.10.0 · [English version](guide.md)
 
 Diese Anleitung ist für alle gedacht, die screentool einfach benutzen möchten. Technische Vorkenntnisse brauchst du nicht. Du findest sie jederzeit im Menü „Hilfe“ von sti und stv, über den Knopf „?“ in der Suche und dort auch mit der Taste F1. Fachwörter erklärt das [kleine Wörterbuch](#words) am Ende. Fett gedruckt sind immer Beschriftungen, die du genau so im Programm findest.
 

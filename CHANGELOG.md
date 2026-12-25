@@ -2,6 +2,16 @@
 
 Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/release.sh`.
 
+## 0.10.0 (unveröffentlicht)
+
+### Neu
+- KI-Programme können auf Wunsch in den Screenshots suchen (`sti-cli mcp`, Model Context Protocol). Der Zugang liest nur und ist ab Werk aus.
+  Text, Bilder, Dateipfade, einzelne Ordner und Kategorien lassen sich sperren.
+
+### English
+- AI programs can search the screenshots if you allow it (`sti-cli mcp`, Model Context Protocol). Access is read only and off by default.
+  Text, images, file paths, individual folders and categories can be withheld.
+
 ## 0.9.0 (2026-12-25)
 
 ### Neu

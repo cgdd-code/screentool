@@ -1107,4 +1107,30 @@ let english: [String: String] = [
         "User guide not found",
     "wie das System":
         "same as system",
+    "Der Zugang für KI-Programme ist ausgeschaltet. Einschalten in sti unter „Quellen & Einstellungen“ oder mit „sti-cli init --mcp on“.":
+        "Access for AI programs is turned off. Turn it on in sti under “Sources & Settings” or with “sti-cli init --mcp on”.",
+    "Der Ordner liegt in keinem Quellordner: {0}":
+        "The folder is not inside a source folder: {0}",
+    "Der Suchtext ist zu lang (höchstens {0} Zeichen)":
+        "The search text is too long (at most {0} characters)",
+    "limit muss zwischen 1 und {0} liegen, offset darf nicht negativ sein":
+        "limit must be between 1 and {0}, offset must not be negative",
+    "Unbekannte Kategorie: {0}":
+        "Unknown category: {0}",
+    "Ungültiges Datum: {0} (erwartet JJJJ-MM-TT, JJJJ-MM oder JJJJ)":
+        "Invalid date: {0} (expected YYYY-MM-DD, YYYY-MM or YYYY)",
+    "Kein Screenshot mit der Nummer {0}":
+        "No screenshot with number {0}",
+    "text_offset darf nicht negativ sein":
+        "text_offset must not be negative",
+    "Bilder sind für KI-Programme nicht freigegeben":
+        "Images are not shared with AI programs",
+    "Zu diesem Screenshot gibt es kein Vorschaubild":
+        "There is no preview image for this screenshot",
+    "Claude Code (im Terminal eingeben):":
+        "Claude Code (enter in the terminal):",
+    "Claude Desktop und andere (in die Konfigurationsdatei des Programms einfügen):":
+        "Claude Desktop and others (add to the program's configuration file):",
+    "Hinweis: Der Zugang ist noch ausgeschaltet. Einschalten: sti-cli init --mcp on":
+        "Note: Access is still turned off. To turn it on: sti-cli init --mcp on",
 ]

@@ -58,6 +58,13 @@ public struct Config: Codable, Sendable {
     public var modelDirectory: String?
     /// Höchstzahl KI-Beschreibungen pro Lauf (0 = alle); der Rest folgt beim nächsten Lauf.
     public var vlmLimitPerRun: Int = 0
+    /// Zugang für KI-Programme über MCP (ADR 0010), nur lesend; aus, bis der Nutzer ihn einschaltet. Danach ist alles freigegeben, was hier nicht eingeschränkt ist.
+    public var mcpEnabled: Bool = false
+    public var mcpText: Bool = true
+    public var mcpImages: Bool = true
+    public var mcpPaths: Bool = true
+    public var mcpExcludedFolders: [String] = []
+    public var mcpExcludedCategories: [String] = []
     public var fileExtensions: [String] = ["png", "jpg", "jpeg", "heic", "heif", "tif", "tiff", "gif", "bmp", "webp"]
 
     public init() {}

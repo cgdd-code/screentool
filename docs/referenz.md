@@ -99,6 +99,27 @@ Mit „Smart“ (`init --backup-smart on`) verteilt es sie über die Zeit:
 In sti unter „Quellen & Einstellungen → Zeitplan & Hintergrund“: automatisch indizieren und veröffentlichen, in der Menüleiste
 weiterlaufen, bei der Anmeldung starten. Automatische Läufe laden nur hoch, wenn sich etwas geändert hat.
 
+### Zugang für KI-Programme (MCP)
+`sti-cli mcp` ist ein nur lesender [MCP](https://modelcontextprotocol.io)-Server über stdio ([ADR 0010](adr/0010-mcp-zugang.md)). Das KI-Programm startet ihn selbst;
+sti muss nicht laufen, es gibt keinen offenen Port.
+
+```sh
+sti-cli init --mcp on                          # Zugang einschalten (ab Werk aus)
+sti-cli mcp --setup                            # Angaben für Claude Code, Claude Desktop und andere ausgeben
+sti-cli init --mcp-images off --mcp-paths off  # einzelne Freigaben sperren; ebenso --mcp-text
+sti-cli init --mcp-exclude ~/Screenshots/Privat --mcp-exclude-category chat   # „none“ hebt den Ausschluss auf
+```
+
+| Werkzeug | Liefert |
+|---|---|
+| `search_screenshots` | Treffer zu Stichwörtern (mit ODER verknüpft, passendste zuerst), Zeitraum, Kategorie, Tag |
+| `get_screenshot` | erkannter Text, Beschreibung und Fundorte eines Bildes |
+| `get_screenshot_image` | gespeicherte Vorschau, nie die Originaldatei |
+| `list_categories_and_tags` | Anzahl, Zeitraum, Kategorien, häufigste Tags |
+
+Freigaben gelten ab dem nächsten Aufruf. Was das KI-Programm liest, schickt es in der Regel an seinen Anbieter; nur mit einem lokalen Modell bleibt alles auf dem Mac.
+Kategorien vergibt die KI, ihr Ausschluss ist deshalb kein sicherer Schutz. Verlässlich ist der Ausschluss von Ordnern.
+
 ## Viewer für macOS (stv.app)
 Öffnet eine Datei oder verbindet sich über „WebDAV“ in der Symbolleiste mit dem Ordner, in den sti veröffentlicht. Zugangsdaten
 liegen im Schlüsselbund, die Kopie der Datenbank unter `~/Library/Application Support/screentool-viewer`. „Original öffnen“ und
@@ -135,5 +156,6 @@ in `site/template.html`. Veröffentlicht wird nur von Hand mit dem Workflow „P
 
 ```sh
 swift run st-selftest      # End-to-End-Selbsttest mit synthetischen Screenshots
+swift run st-selftest --mcp   # nur der Zugang für KI-Programme
 web/test/run.sh            # Selbsttest plus Viewer in Chromium, Firefox und WebKit
 ```

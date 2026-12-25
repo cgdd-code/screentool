@@ -12,6 +12,8 @@ Befehle:
   init --source DIR [--source DIR …] [--publish DIR] [--backup DIR] [--keep N] [--backup-smart on|off] [--lang 1|2|3]
        [--publish-encrypt on|off] [--webdav https://SERVER/ORDNER|off] [--webdav-user NAME] [--webdav-encrypt on|off]
        [--s3 https://SERVER|off] [--s3-bucket NAME] [--s3-prefix ORDNER] [--s3-region REGION] [--s3-key SCHLÜSSEL-ID]
+       [--mcp on|off] [--mcp-text on|off] [--mcp-images on|off] [--mcp-paths on|off]
+       [--mcp-exclude ORDNER|none …] [--mcp-exclude-category SCHLÜSSEL|none …]
                        Konfiguration anlegen/ändern (Quellordner werden nur gelesen)
   config               Konfiguration anzeigen
   index [--no-vision] [--no-vlm] [--vlm-limit N] [--retry-errors] [--no-publish] [--no-backup]
@@ -43,6 +45,8 @@ Befehle:
   duplicates [--json]  Byte-identische Dateien in den Quellordnern auflisten (ändert nichts)
   verify               Integritäts- und Konsistenzprüfung
   search TEXT          Testsuche (Volltext + Dateiname)
+  mcp                  MCP-Server für KI-Programme (nur lesend, über stdio; das KI-Programm startet ihn selbst)
+  mcp --setup          Angaben zum Einrichten im KI-Programm ausgeben
   reset-stage ocr|labels|os|vlm
                        Stufe für alle Bilder neu einplanen (z. B. nach Modellwechsel)
   schema               Aktuelles Schema-SQL ausgeben
@@ -59,6 +63,8 @@ Commands:
   init --source DIR [--source DIR …] [--publish DIR] [--backup DIR] [--keep N] [--backup-smart on|off] [--lang 1|2|3]
        [--publish-encrypt on|off] [--webdav https://SERVER/FOLDER|off] [--webdav-user NAME] [--webdav-encrypt on|off]
        [--s3 https://SERVER|off] [--s3-bucket NAME] [--s3-prefix FOLDER] [--s3-region REGION] [--s3-key KEY-ID]
+       [--mcp on|off] [--mcp-text on|off] [--mcp-images on|off] [--mcp-paths on|off]
+       [--mcp-exclude FOLDER|none …] [--mcp-exclude-category KEY|none …]
                        Create/change settings (source folders are only read)
   config               Show settings
   index [--no-vision] [--no-vlm] [--vlm-limit N] [--retry-errors] [--no-publish] [--no-backup]
@@ -91,6 +97,8 @@ Commands:
   duplicates [--json]  List byte-identical files in the source folders (changes nothing)
   verify               Integrity and consistency check
   search TEXT          Test search (full text + file name)
+  mcp                  MCP server for AI programs (read only, via stdio; the AI program starts it itself)
+  mcp --setup          Print the details for setting it up in the AI program
   reset-stage ocr|labels|os|vlm
                        Schedule a step again for all images (e.g. after changing the model)
   schema               Print the current schema SQL
@@ -219,6 +227,17 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         if let v = take("--s3-key") { c.s3KeyID = v }
         if c.s3Active { let l = try c.s3Location(); c.s3Endpoint = l.endpoint; c.s3Bucket = l.bucket; c.s3Prefix = l.prefix; c.s3Region = l.region; c.s3KeyID = l.keyID }
         if let db = dbOverride { c.workDatabase = db }
+        if let v = try onOff("--mcp") { c.mcpEnabled = v }
+        if let v = try onOff("--mcp-text") { c.mcpText = v }
+        if let v = try onOff("--mcp-images") { c.mcpImages = v }
+        if let v = try onOff("--mcp-paths") { c.mcpPaths = v }
+        let folders = takeAll("--mcp-exclude"), categories = takeAll("--mcp-exclude-category")
+        if !folders.isEmpty { 
+            c.mcpExcludedFolders = folders.filter { $0 != "none" }.map(absolute)
+            for f in c.mcpExcludedFolders { try Archive.validateExcluded(f, sources: c.sources) }
+        }
+        if !categories.isEmpty { c.mcpExcludedCategories = categories.filter { $0 != "none" } }
+        for k in c.mcpExcludedCategories where !Schema.defaultCategories.contains(where: { $0.key == k }) { throw CLIError(description: tr("Unbekannte Kategorie: \(k)")) }
         try WorkDatabase.validate(c)
         try FileManager.default.createDirectory(atPath: (c.workDatabase as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         try c.save(path: configPath)
@@ -475,6 +494,18 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         }
         print(tr("\(rows.count) Treffer"))
         await store.close()
+    case "mcp":
+        let program = Bundle.main.executablePath ?? CommandLine.arguments[0]
+        let options = (configPath == Config.defaultPath ? [] : ["--config", configPath]) + (dbOverride.map { ["--db", $0] } ?? [])
+        if has("--setup") {
+            print(tr("Claude Code (im Terminal eingeben):") + "\n\n" + MCPServer.setupCommand(program: program, arguments: ["mcp"] + options))
+            print("\n" + tr("Claude Desktop und andere (in die Konfigurationsdatei des Programms einfügen):") + "\n\n" + MCPServer.setupJSON(program: program, arguments: ["mcp"] + options))
+            if try !loadConfig().mcpEnabled { print("\n" + tr("Hinweis: Der Zugang ist noch ausgeschaltet. Einschalten: sti-cli init --mcp on")) }
+            return
+        }
+        guard args.isEmpty else { throw CLIError(description: tr("Unbekannter Befehl: \(args.joined(separator: " "))\n\n\(usage)")) }
+        let (path, db) = (configPath, dbOverride)
+        MCPServer(version: Indexer.appVersion) { var c = try Config.load(path: path); if let db { c.workDatabase = db }; return c }.run()
     case "reset-stage":
         guard let s = args.first, let st = Stage(rawValue: s) else { throw CLIError(description: tr("reset-stage ocr|labels|os|vlm")) }
         let store = try openStore(try loadConfig())

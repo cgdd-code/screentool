@@ -494,6 +494,7 @@ func main() async throws {
     try await originalsTests(base: base)
     try await s3Tests(base: base)
     try await upgradeTests(base: base)
+    try await mcpTests(base: base)
     let bks = try fm.contentsOfDirectory(atPath: backups.path).filter { $0.hasSuffix(".sqlite.gz") }
     check(bks.count == 2, "Backup-Rotation behält 2 (\(bks.count))")
     try smartBackupTests(base.appendingPathComponent("smart").path)
@@ -1181,13 +1182,133 @@ func s3Tests(base: URL) async throws {
 func quickTests() async throws {
     let base = FileManager.default.temporaryDirectory.appendingPathComponent("st-selftest-modell-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: base) }
+    if CommandLine.arguments.contains("--mcp") { try await mcpTests(base: base); print("\(passes) bestanden, \(failures) fehlgeschlagen"); exit(failures > 0 ? 1 : 0) }
     try await modelTests(base: base)
     try await remoteTests(base: base)
     try await originalsTests(base: base)
     try await s3Tests(base: base)
     try await upgradeTests(base: base)
+    try await mcpTests(base: base)
     print("\(passes) bestanden, \(failures) fehlgeschlagen")
     if failures > 0 { exit(1) }
+}
+
+/// MCP-Server und Freigaben (ADR 0010).
+func mcpTests(base: URL) async throws {
+    print("15) Zugang für KI-Programme (MCP)")
+    let fm = FileManager.default, dir = base.appendingPathComponent("mcp").path, path = dir + "/work.sqlite"
+    try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    let store = try IndexStore(path: path), jpeg = Data([0xFF, 0xD8, 0xFF, 1, 2, 3])
+    func add(_ n: Int, _ folder: String, _ name: String, day: String, text: String, desc: String?, category: String?, tags: [String] = []) async throws {
+        let id = try await store.insert(image: NewImage(sha256: String(format: "%064x", n), byteSize: 1, uti: "public.png", width: 100, height: 50, dhash: nil, capturedAt: day, capturedAtSource: "exif", meta: [],
+                                                        previews: [PreviewImage(kind: "thumb", mime: "image/jpeg", width: 1, height: 1, data: Data([9])), PreviewImage(kind: "readable", mime: "image/jpeg", width: 1, height: 1, data: jpeg)]),
+                                        location: FileLocationInfo(sourceRoot: "/q", relPath: name, absPath: folder + "/" + name, filename: name, fileExtension: "png", createdAt: nil, modifiedAt: nil, size: 1, fileID: Int64(n)), at: "2026-01-01T00:00:00Z").id
+        try await store.saveOCR(OCRResult(engine: "t", engineVersion: "1", languages: ["de"], text: text, meanConfidence: 1, blocksJSON: nil, durationMs: 1), imageID: id)
+        if let desc { try await store.saveVLM([VLMResult(model: "m", modelVersion: "1", promptVersion: "1", language: "de", shortDesc: desc, longDesc: desc + " ausführlich", categoryKey: category, tags: tags, rawJSON: "{}", durationMs: 1)], imageID: id) }
+    }
+    let keys = Schema.defaultCategories.map(\.key), chat = "chat", other = keys.first { $0 != chat }!
+    try await add(1, "/q", "rechnung.png", day: "2025-03-10T10:00:00Z", text: "Rechnung Zahnarzt Dr. Beispiel 129,95 EUR", desc: "Rechnung einer Praxis", category: other, tags: ["Rechnung"])
+    try await add(2, "/q/Privat\u{e4}r", "tagebuch.png", day: "2025-04-10T10:00:00Z", text: "Quittenbaum geheim", desc: "Ein Tagebuch", category: other, tags: ["nurprivat"])
+    try await add(3, "/q", "plausch.png", day: "2025-05-10T10:00:00Z", text: "Zahnarzt morgen um zehn", desc: "Ein Chat", category: chat, tags: ["Termin"])
+    try await add(4, "/q", "roh.png", day: "2025-06-10T10:00:00Z", text: String(repeating: "ä€", count: 15_000), desc: nil, category: nil)
+    var c = Config(); c.workDatabase = path; c.sources = ["/q"]; c.mcpEnabled = true
+    var calls = 0
+    let server = MCPServer(version: "9.9") { calls += 1; return c }
+    func send(_ s: String) throws -> [String: Any]? {
+        guard let d = server.handle(s) else { return nil }
+        if d.contains(10) { check(false, "Antwort enthält einen Zeilenumbruch") }
+        return try JSONSerialization.jsonObject(with: d) as? [String: Any]
+    }
+    func code(_ s: String) throws -> Int? { (try send(s)?["error"] as? [String: Any])?["code"] as? Int }
+    func tool(_ name: String, _ a: [String: Any] = [:]) throws -> (ok: Bool, text: String, content: [String: Any]) {
+        let m = try JSONSerialization.data(withJSONObject: ["jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": ["name": name, "arguments": a]])
+        let r = try send(String(decoding: m, as: UTF8.self))?["result"] as? [String: Any], one = (r?["content"] as? [[String: Any]])?.first ?? [:]
+        return (r?["isError"] as? Bool == false, one["text"] as? String ?? "", one)
+    }
+    func object(_ s: String) -> [String: Any] { (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [String: Any] ?? [:] }
+    func ids(_ a: [String: Any]) throws -> [Int] { (object(try tool("search_screenshots", a).text)["results"] as? [[String: Any]] ?? []).compactMap { $0["id"] as? Int } }
+
+    // Protokoll, neue Fassung ohne Handshake
+    let meta = #""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}"#
+    let d = try send(#"{"jsonrpc":"2.0","id":"a","method":"server/discover","params":{\#(meta)}}"#)?["result"] as? [String: Any]
+    check(d?["resultType"] as? String == "complete" && d?["supportedVersions"] as? [String] == ["2026-07-28"] && d?["ttlMs"] is Int && d?["cacheScope"] is String, "server/discover vollständig")
+    let l = try send(#"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{\#(meta)}}"#)?["result"] as? [String: Any], listed = l?["tools"] as? [[String: Any]] ?? []
+    check(l?["resultType"] as? String == "complete" && l?["ttlMs"] is Int && listed.count == 4 && listed.allSatisfy { ($0["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool == true }, "vier Werkzeuge, alle als nur lesend gekennzeichnet")
+    let m = try send(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_categories_and_tags",\#(meta)}}"#)?["result"] as? [String: Any]
+    check(m?["resultType"] as? String == "complete" && m?["isError"] as? Bool == false, "Aufruf ohne Handshake")
+    check(try code(#"{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"1900-01-01","io.modelcontextprotocol/clientCapabilities":{}}}}"#) == -32022, "unbekannte Fassung abgelehnt")
+    check(try code(#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#) == -32602, "ohne Handshake und ohne Angaben abgelehnt")
+    // ältere Fassungen
+    let i = try send(#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}"#)?["result"] as? [String: Any]
+    check(try i?["protocolVersion"] as? String == "2025-06-18" && (i?["serverInfo"] as? [String: Any])?["version"] as? String == "9.9" && send(#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#) == nil, "initialize für ältere KI-Programme")
+    check(try (send(#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#)?["result"] as? [String: Any])?.keys.sorted() == ["tools"] && send(#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#)?["result"] != nil, "tools/list und ping in älterer Form")
+    check(try code("kein json") == -32700 && code("[]") == -32600 && code("3") == -32600 && code(#"{"jsonrpc":"2.0","id":true,"method":"ping"}"#) == -32600 && code(#"{"jsonrpc":"2.0","id":1,"method":"x"}"#) == -32601
+          && code(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"x"}}"#) == -32602 && code(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":[1]}"#) == -32602 && send("  ") == nil, "ungültige Anfragen: passende Fehlernummern")
+
+    // Suche und Inhalte
+    check(try ids(["query": "zahnarzt rechnung"]) == [1, 3], "Begriffe mit ODER, bester Treffer zuerst")
+    check(try ids([:]) == [4, 3, 2, 1] && ids(["limit": 2, "offset": 1]) == [3, 2] && object(tool("search_screenshots", ["limit": 2]).text)["next_offset"] as? Int == 2, "ohne Suchtext: neueste zuerst, blättern")
+    check(try ids(["from": "2025-04", "to": "2025-05"]) == [3, 2] && ids(["from": "2025-05-10", "to": "2025-05-10"]) == [3] && ids(["to": "2024"]) == [], "Zeitraum einschließlich des letzten Tages")
+    check(try ids(["category": chat]) == [3] && ids(["tag": "rechnung"]) == [1] && ids(["query": "chnun"]) == [1] && ids(["query": "€ !"]) == [], "Kategorie, Tag, Wortteil im Dateinamen, nur Satzzeichen")
+    for q in ["\"", "a\" OR *", "NEAR(", "{ocr} : x", "-", "'; DROP TABLE image; --", "x\0y"] { check(try tool("search_screenshots", ["query": q]).ok, "Sonderzeichen stören die Suche nicht: \(q.debugDescription)") }
+    let bad: [(String, [String: Any])] = [("search_screenshots", ["limit": 51]), ("search_screenshots", ["limit": 1.5]), ("search_screenshots", ["limit": true]), ("search_screenshots", ["offset": -1]), ("search_screenshots", ["query": 3]), ("search_screenshots", ["sql": "x"]),
+        ("search_screenshots", ["from": "2025-02-30"]), ("search_screenshots", ["from": "gestern"]), ("search_screenshots", ["category": "gibtsnicht"]), ("search_screenshots", ["query": String(repeating: "x", count: 501)]),
+        ("get_screenshot", [:]), ("get_screenshot", ["id": 99]), ("get_screenshot", ["id": 1, "text_offset": -1]), ("get_screenshot", ["id": 1e300]), ("get_screenshot_image", ["id": 99])]
+    check(try bad.allSatisfy { let r = try tool($0.0, $0.1); return !r.ok && !r.text.isEmpty }, "falsche Angaben: verständliche Meldung statt Abbruch")
+    let one = object(try tool("get_screenshot", ["id": 1]).text)
+    check((one["text"] as? String)?.contains("129,95") == true && one["long_description"] != nil && (one["paths"] as? [[String: Any]])?.first?["path"] as? String == "/q/rechnung.png" && one["next_text_offset"] == nil, "Einzelansicht mit Text und Pfad")
+    let long = object(try tool("get_screenshot", ["id": 4]).text), rest = object(try tool("get_screenshot", ["id": 4, "text_offset": long["next_text_offset"] as? Int ?? 0]).text)
+    check((long["text"] as! String) + (rest["text"] as! String) == String(repeating: "ä€", count: 15_000) && rest["next_text_offset"] == nil, "langer Text kommt vollständig in Teilen")
+    let picture = try tool("get_screenshot_image", ["id": 1]).content
+    check(picture["type"] as? String == "image" && picture["mimeType"] as? String == "image/jpeg" && Data(base64Encoded: picture["data"] as? String ?? "") == jpeg, "Bild kommt aus der gespeicherten Vorschau")
+
+    // Freigaben
+    c.mcpText = false
+    check(try ids(["query": "129"]) == [] && ids(["query": "praxis"]) == [1] && !tool("get_screenshot", ["id": 1]).text.contains("129"), "Text gesperrt: weder lesbar noch über die Suche zu erraten")
+    c.mcpText = true; c.mcpPaths = false
+    check(try !tool("get_screenshot", ["id": 2]).text.contains("Privat") && ids(["query": "privat"]) == [] && ids(["query": "rivat"]) == [] && ids(["query": "tagebuch"]) == [2], "Pfade gesperrt: Ordnernamen bleiben verborgen")
+    c.mcpPaths = true; c.mcpImages = false
+    check(try !tool("get_screenshot_image", ["id": 1]).ok && tool("get_screenshot", ["id": 1]).ok, "Bilder gesperrt")
+    c.mcpImages = true; c.mcpExcludedFolders = ["/Q/Privata\u{308}r/"]   // andere Schreibweise desselben Ordners
+    let over = object(try tool("list_categories_and_tags").text)
+    check(try ids([:]) == [4, 3, 1] && ids(["query": "quittenbaum"]) == [] && ids(["tag": "nurprivat"]) == [] && !tool("get_screenshot", ["id": 2]).ok && !tool("get_screenshot_image", ["id": 2]).ok
+          && over["screenshots"] as? Int == 3 && !tool("list_categories_and_tags").text.contains("nurprivat"), "ausgeschlossener Ordner: nirgends sichtbar, auch nicht in Zahlen und Tags")
+    c.mcpExcludedFolders = ["/q/Privat"]
+    check(try ids([:]).count == 4, "ähnlicher Ordnername schließt nichts anderes aus")
+    // Kopie eines sonst sichtbaren Bildes im ausgeschlossenen Ordner
+    _ = try await store.attach(location: FileLocationInfo(sourceRoot: "/q", relPath: "Privat/kopie.png", absPath: "/q/Privat/kopie.png", filename: "kopie.png", fileExtension: "png", createdAt: nil, modifiedAt: nil, size: 1, fileID: 77), to: 1, at: "2026-01-02T00:00:00Z")
+    check(try ids([:]) == [4, 3, 2], "liegt eine Kopie im ausgeschlossenen Ordner, ist das Bild ausgeschlossen")
+    c.mcpExcludedFolders = []; c.mcpExcludedCategories = [chat]
+    check(try ids([:]) == [2, 1] && !tool("get_screenshot", ["id": 3]).ok && !tool("get_screenshot", ["id": 4]).ok, "ausgeschlossene Kategorie, auch Bilder ohne bekannte Kategorie")
+    c.mcpExcludedCategories = []; c.mcpEnabled = false
+    let off = try tool("search_screenshots"), before = calls
+    check(!off.ok && off.text.contains("ausgeschaltet"), "ausgeschaltet: sofort kein Zugriff mehr"); _ = try tool("search_screenshots"); check(calls == before + 1, "Freigaben werden bei jedem Aufruf neu gelesen")
+    check(!Config().mcpEnabled, "Zugang ist ab Werk aus")
+    c.mcpEnabled = true
+    do { try Archive.validateExcluded("/anderswo", sources: ["/q"]); check(false, "fremder Ordner") } catch { check((try? Archive.validateExcluded("/q/x", sources: ["/q"])) != nil, "ausschließen lässt sich nur, was in einem Quellordner liegt") }
+
+    // neben dem laufenden sti, ohne Spuren in der Datenbank
+    let revision = try await store.revision(), stats = try await store.stats()
+    try await withThrowingTaskGroup(of: Void.self) { g in
+        g.addTask { for n in 0..<60 { try await store.setMeta("mcp_probe", "\(n)") } }
+        let fixed = c
+        g.addTask { for _ in 0..<60 { guard try Archive(config: fixed).search(.init())["total"] as? Int == 4 else { throw LocationError("falsche Zahl") } } }
+        try await g.waitForAll()
+    }
+    let revisionNow = try await store.revision(), statsNow = try await store.stats()
+    check(revisionNow == revision && statsNow == stats, "Lesen während sti schreibt")
+    try await store.checkpoint(); await store.close()
+    let print1 = try Data(contentsOf: URL(fileURLWithPath: path)); _ = try tool("search_screenshots", ["query": "zahnarzt"])
+    check(try tool("list_categories_and_tags").ok && Data(contentsOf: URL(fileURLWithPath: path)) == print1, "ohne laufendes sti nutzbar, Datenbankdatei bleibt unverändert")
+
+    // alte, fehlende Datenbank
+    let old = dir + "/alt.sqlite"
+    do { let db = try Database(path: old); try db.execute(Schema.migrations[0]); try db.execute("INSERT INTO meta VALUES('format','screentool-db'),('schema_version','1')"); db.close() }
+    c.workDatabase = old; let r = try tool("search_screenshots"); let still = try Database(path: old, mode: .readOnly)
+    check(try !r.ok && r.text.contains("aktualisiert werden") && Schema.version(still) == 1, "alte Datenbank: Hinweis statt stillem Upgrade"); still.close()
+    c.workDatabase = dir + "/fehlt.sqlite"
+    check(try !tool("search_screenshots").ok && !fm.fileExists(atPath: c.workDatabase), "fehlende Datenbank wird nicht angelegt")
+    check(MCPServer.setupCommand(program: "/A b/it's/sti").hasSuffix("-- '/A b/it'\\''s/sti' 'mcp'") && object(MCPServer.setupJSON(program: "/A b/sti"))["mcpServers"] != nil, "Einrichtungstexte")
 }
 
 /// Upgrade vorhandener Datenbanken (ADR 0007). Läuft für jede frühere Version automatisch mit, auch für künftige Migrationen.
@@ -1441,4 +1562,4 @@ func largeTest(_ dir: String) async throws {
 
 do {
     if let i = CommandLine.arguments.firstIndex(of: "--gross"), CommandLine.arguments.count > i + 1 { try await largeTest(CommandLine.arguments[i + 1]); exit(0) }
-    try await CommandLine.arguments.contains("--schnell") ? quickTests() : main() } catch { print("ABBRUCH: \(error)"); exit(1) }
+    try await !Set(CommandLine.arguments).isDisjoint(with: ["--schnell", "--mcp"]) ? quickTests() : main() } catch { print("ABBRUCH: \(error)"); exit(1) }

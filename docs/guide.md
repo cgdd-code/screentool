@@ -1,6 +1,6 @@
 # screentool User Guide
 
-As of version 0.9.0 · [Deutsche Fassung](anleitung.md)
+As of version 0.10.0 · [Deutsche Fassung](anleitung.md)
 
 This guide is for everyone who simply wants to use screentool. You do not need any technical knowledge. You can open it at any time from the “Help” menu of sti and stv, with the “?” button in the search, and there also with the F1 key. The [short glossary](#words) at the end explains special terms. Words in bold are always labels that you will find in the program exactly as written.
 
