@@ -1,0 +1,34 @@
+# Baut screentool-viewer (stv) für Windows und bedient das fertige Programm auf einem Windows-Rechner von GitHub. Startet nur von Hand:
+# Actions > Windows > Run workflow. Es wird nichts veröffentlicht; Bildschirmfotos (künstliche Daten) stehen als BILD-Zeilen im Protokoll.
+name: Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: windows
+defaults:
+  run:
+    shell: bash
+jobs:
+  core:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: dotnet run --project windows/stv-test
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - run: git config --global core.autocrlf false   # Prüfsummen gelten für die Originalzeilenenden
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: PATH="$PATH:/usr/bin/core_perl" web/build.sh   # dort liegt shasum
+      - run: |
+          pip install --disable-pip-version-check -q playwright pywinauto cryptography pillow psutil &
+          dotnet publish windows/stv-win -c Release -r win-x64 --self-contained false -p:DefineConstants=E2E -o "$RUNNER_TEMP/stv"
+          wait $!
+      - run: python windows/stv-test/e2e.py "$RUNNER_TEMP/stv"

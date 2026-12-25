@@ -1,0 +1,23 @@
+screentool-viewer (stv) @VERSION@ für Windows / for Windows
+========================================================
+
+Voraussetzung: Windows 10 oder 11, 64 Bit (x64).
+
+1. Alles entpacken. Die Dateien müssen zusammenbleiben.
+2. stv.exe starten. Fehlt die .NET 10 Desktop Runtime (x64), bietet Windows den Download von Microsoft an.
+3. Das Programm ist nicht signiert. Warnt Windows: „Weitere Informationen“ > „Trotzdem ausführen“.
+4. Datei > Datenbank öffnen, Datei > WebDAV-Verbindung oder links „S3-Speicher …“.
+
+Anleitung: im Menü „Hilfe“ oder mit F1.
+Projektseite: https://github.com/cgdd-code/screentool
+
+ENGLISH
+Requires Windows 10 or 11, 64-bit (x64).
+
+1. Unpack everything. The files must stay together.
+2. Start stv.exe. If the .NET 10 Desktop Runtime (x64) is missing, Windows offers to download it from Microsoft.
+3. The program is not signed. If Windows warns you: "More info" > "Run anyway".
+4. File > Open Database, File > WebDAV Connection or "S3 storage …" on the left.
+
+User guide: in the Help menu or with F1.
+Project page: https://github.com/cgdd-code/screentool

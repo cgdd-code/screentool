@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924">
+      <stop offset="0" stop-color="#D08B55"/><stop offset="1" stop-color="#AD6533"/>
+    </linearGradient>
+  </defs>
+  <!-- Grundform nach macOS-Raster: 824 px auf 1024 px -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <!-- Datenbank (Hintergrund, in beiden Icons identisch) -->
+  <g fill="#E9BE98">
+    <path d="M230 316 v96 a205 72 0 0 0 410 0 v-96 a205 72 0 0 1 -410 0 z"/>
+    <path d="M230 452 v96 a205 72 0 0 0 410 0 v-96 a205 72 0 0 1 -410 0 z"/>
+    <path d="M230 588 v96 a205 72 0 0 0 410 0 v-96 a205 72 0 0 1 -410 0 z"/>
+    <ellipse cx="435" cy="288" rx="205" ry="72" fill="#F3D3B5"/>
+  </g>
+  <!-- Aussparung: gleicher Verlauf wie die Grundform, daher nur über der Datenbank sichtbar -->
+  <polygon points="746.6,324.0 840.0,417.4 524.6,732.7 374.7,789.3 431.3,639.4" fill="url(#bg)" stroke="url(#bg)" stroke-width="60" stroke-linejoin="round"/>
+  <!-- Stift -->
+  <g transform="translate(584 580) rotate(45)">
+    <path d="M-66 -200 V-262 a34 34 0 0 1 34 -34 h64 a34 34 0 0 1 34 34 V-200 z" fill="#5B311A"/>
+    <rect x="-66" y="-180" width="132" height="330" fill="#FFF7EC"/>
+    <rect x="22" y="-180" width="44" height="330" fill="#F1DDC6"/>
+    <path d="M-66 150 H66 L0 296 z" fill="#F3D3B5"/>
+    <path d="M-27 236 H27 L0 296 z" fill="#5B311A" stroke="#5B311A" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+# Projektseite und screentool-viewer (stv) für GitHub Pages. Startet nur von Hand: Actions > Projektseite > Run workflow.
+# Ohne Häkchen wird nur gebaut. Zum Veröffentlichen vorher einmal Settings > Pages > Source auf „GitHub Actions“ stellen.
+name: Projektseite
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Auf GitHub Pages veröffentlichen
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: web/build.sh && python3 -I site/build.py
+      - if: inputs.publish   # Probeläufe belegen keinen Speicher
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/site
+  deploy:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

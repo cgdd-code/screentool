@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>stv</AssemblyName>
+    <RootNamespace>ScreenTool.Viewer</RootNamespace>
+    <Version>0.9.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- WebView2 verweist auf WPF-Bibliotheken, die hier nicht verwendet werden (WindowsBase-Konflikt) -->
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>../../assets/icons/stv.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <!-- Vorher web/build.sh ausführen -->
+    <None Include="../../dist/stv.html;../../dist/guide.de.html;../../dist/guide.en.html" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../assets/icons/stv.ico" LogicalName="stv.ico" />
+  </ItemGroup>
+</Project>

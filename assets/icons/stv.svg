@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924">
+      <stop offset="0" stop-color="#D08B55"/><stop offset="1" stop-color="#AD6533"/>
+    </linearGradient>
+  </defs>
+  <!-- Grundform nach macOS-Raster: 824 px auf 1024 px -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <!-- Datenbank (Hintergrund, in beiden Icons identisch) -->
+  <g fill="#E9BE98">
+    <path d="M230 316 v96 a205 72 0 0 0 410 0 v-96 a205 72 0 0 1 -410 0 z"/>
+    <path d="M230 452 v96 a205 72 0 0 0 410 0 v-96 a205 72 0 0 1 -410 0 z"/>
+    <path d="M230 588 v96 a205 72 0 0 0 410 0 v-96 a205 72 0 0 1 -410 0 z"/>
+    <ellipse cx="435" cy="288" rx="205" ry="72" fill="#F3D3B5"/>
+  </g>
+  <!-- Aussparung: gleicher Verlauf wie die Grundform, daher nur über der Datenbank sichtbar -->
+  <circle cx="546" cy="536" r="164" fill="none" stroke="url(#bg)" stroke-width="80"/>
+  <path d="M686 676 L782 772" stroke="url(#bg)" stroke-width="152" stroke-linecap="round"/>
+  <!-- Lupe -->
+  <g transform="translate(546 536)">
+    <circle r="150" fill="#FFF7EC" fill-opacity="0.28"/>
+    <path d="M112 112 L160 160" stroke="#F1DDC6" stroke-width="56"/>
+    <path d="M160 160 L236 236" stroke="#5B311A" stroke-width="92" stroke-linecap="round"/>
+    <circle r="150" fill="none" stroke="#FFF7EC" stroke-width="52"/>
+    <path d="M-84 -26 A88 88 0 0 1 -26 -84" fill="none" stroke="#FFF7EC" stroke-width="24" stroke-linecap="round"/>
+  </g>
+</svg>

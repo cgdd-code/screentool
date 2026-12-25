@@ -1,0 +1,21 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+dist/
+# Datenbanken, Backups, Modelle und Testbilder niemals einchecken
+*.sqlite
+*.sqlite-*
+*.sqlite.gz
+*.db
+models/
+testdata/
+.DS_Store
+__pycache__/
+*.log
+node_modules/
+web/test-results/
+web/.venv/
+windows/**/bin/
+windows/**/obj/

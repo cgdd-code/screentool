@@ -1,0 +1,103 @@
+# screentool
+
+[English](#english) · [Deutsch](#deutsch)
+
+<a id="english"></a>
+## Find every screenshot again
+
+screentool makes thousands of screenshots searchable. It reads the text in the images and describes what they show, using AI that runs on your own Mac. After that, a keyword is all you need.
+
+![screentool-viewer (stv) with sample screenshots shown as cards](docs/bilder/stv-karten-en.png)
+
+### Two components
+
+- **screentool-indexer (sti)** is the indexing service on your Mac. It reads in your screenshot folders, recognizes text, describes the images and stores everything in a database. It never changes your screenshots.
+- **screentool-viewer (stv)** is the search and research tool for all platforms. It runs as a single HTML file in any current browser and is also available as an app for Mac and Windows.
+
+| Find a booking by typing “Hawaii” | screentool-indexer (sti) on the Mac |
+|---|---|
+| ![Detail view of a booking confirmation in screentool-viewer (stv)](docs/bilder/stv-reise-en.png) | ![Overview in screentool-indexer (sti)](docs/bilder/sti-en.png) |
+
+All screenshots use made-up data.
+
+### What it is good for
+
+- **Find the booking confirmation for Hawaii.** Type “Hawaii”, “Honolulu” or the name of the hotel. You do not need to know the file name.
+- **Show what an offer promised.** The web shop has changed its page, but your screenshot still shows the price and the 5-year warranty, along with the capture date.
+- **Find images without any text.** Text recognition (OCR) only finds words. The AI also describes what can be seen, so “red bicycle” finds the photo. It can make mistakes; the image itself is what counts.
+
+### Private by design
+
+- Text recognition and AI run locally on your Mac. No image and no text is sent to any service for this.
+- Copies for other devices are encrypted with AES-256, which is considered safe against quantum computers as far as is known today. On S3 encryption is mandatory, for WebDAV it is on by default, and for a folder you turn it on yourself.
+- The working database and the backups on your Mac are not encrypted. Please use FileVault.
+
+### Open
+
+- The database is an ordinary SQLite file with a [documented format](docs/DATABASE.md) (in German).
+- Free licence: [Apache 2.0](LICENSE). Third-party components: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+### Getting started
+
+You need a Mac with an Apple chip and macOS 15 or newer. Download the `.dmg` file from the [releases](https://github.com/cgdd-code/screentool/releases/latest) and follow the [user guide](docs/guide.md). The apps are not notarized by Apple, so macOS asks for confirmation the first time. For searching on Windows, the same page has a `.zip` with screentool-viewer (stv).
+
+Command line, S3 setup, building and tests: [technical reference](docs/reference.md). Architecture decisions: [`docs/adr/`](docs/adr) (in German).
+
+### Built with AI
+
+screentool was vibe-coded: an AI wrote the program code following a human's instructions. This includes the encryption, which has not been reviewed by independent experts.
+
+### Disclaimer
+
+The software is provided free of charge and without any warranty. You use it at your own risk. To the extent permitted by law, all liability for damages is excluded, for example from data loss, wrong results or errors in the encryption. Please keep your own backups. The [Apache License 2.0](LICENSE), sections 7 and 8, is authoritative.
+
+---
+
+<a id="deutsch"></a>
+## Finde jeden Screenshot wieder
+
+screentool macht Tausende Screenshots durchsuchbar. Es liest den Text in den Bildern und beschreibt, was darauf zu sehen ist, mit einer KI, die auf deinem eigenen Mac läuft. Danach genügt ein Stichwort.
+
+![screentool-viewer (stv) mit Beispiel-Screenshots als Karten](docs/bilder/stv-karten-de.png)
+
+### Zwei Komponenten
+
+- **screentool-indexer (sti)** ist der Indexdienst auf deinem Mac. Er liest deine Screenshot-Ordner ein, erkennt Text, beschreibt die Bilder und speichert alles in einer Datenbank. Deine Screenshots verändert er nie.
+- **screentool-viewer (stv)** ist das Werkzeug zum Suchen und Recherchieren auf allen Plattformen. Es läuft als einzelne HTML-Datei in jedem aktuellen Browser und ist auch als App für Mac und Windows erhältlich.
+
+| Buchung finden mit dem Stichwort „Hawaii“ | screentool-indexer (sti) auf dem Mac |
+|---|---|
+| ![Detailansicht einer Buchungsbestätigung im screentool-viewer (stv)](docs/bilder/stv-reise-de.png) | ![Übersicht im screentool-indexer (sti)](docs/bilder/sti-de.png) |
+
+Alle Screenshots zeigen erfundene Daten.
+
+### Wofür das gut ist
+
+- **Die Buchungsbestätigung für Hawaii finden.** Tippe „Hawaii“, „Honolulu“ oder den Namen des Hotels. Den Dateinamen musst du nicht kennen.
+- **Vorzeigen, was im Angebot stand.** Der Webshop hat seine Seite geändert, aber dein Screenshot zeigt noch Preis und 5 Jahre Garantie, dazu das Aufnahmedatum.
+- **Bilder ganz ohne Text finden.** Texterkennung (OCR) findet nur Wörter. Die KI beschreibt auch, was zu sehen ist, und so findet „rotes Fahrrad“ das Foto. Sie kann sich irren, maßgeblich ist immer das Bild selbst.
+
+### Datenschutzfreundlich
+
+- Texterkennung und KI laufen lokal auf deinem Mac. Kein Bild und kein Text wird dafür an einen Dienst geschickt.
+- Kopien für andere Geräte werden mit AES-256 verschlüsselt, das nach heutigem Stand auch gegen Quantencomputer als sicher gilt. Auf S3 ist die Verschlüsselung Pflicht, bei WebDAV voreingestellt, für einen Ordner schaltest du sie selbst ein.
+- Arbeits-Datenbank und Backups auf deinem Mac sind nicht verschlüsselt. Bitte nutze FileVault.
+
+### Offen
+
+- Die Datenbank ist eine gewöhnliche SQLite-Datei mit [dokumentiertem Format](docs/DATABASE.md).
+- Freie Lizenz: [Apache 2.0](LICENSE). Komponenten anderer: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+### Loslegen
+
+Du brauchst einen Mac mit Apple-Chip und macOS 15 oder neuer. Lade die `.dmg`-Datei aus den [Releases](https://github.com/cgdd-code/screentool/releases/latest) und folge der [Anleitung](docs/anleitung.md). Die Apps sind nicht von Apple beglaubigt, deshalb fragt macOS beim ersten Öffnen nach. Zum Suchen unter Windows liegt dort auch eine `.zip`-Datei mit dem screentool-viewer (stv).
+
+Kommandozeile, S3-Einrichtung, Bauen und Tests: [technische Referenz](docs/referenz.md). Architekturentscheidungen: [`docs/adr/`](docs/adr).
+
+### Mit KI programmiert
+
+screentool ist per Vibe-Coding entstanden: Eine KI hat den Programmcode nach Vorgaben eines Menschen geschrieben. Das gilt auch für die Verschlüsselung, und sie wurde nicht von unabhängigen Fachleuten geprüft.
+
+### Haftungsausschluss
+
+Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Soweit gesetzlich zulässig, ist jede Haftung für Schäden ausgeschlossen, etwa durch Datenverlust, falsche Ergebnisse oder Fehler in der Verschlüsselung. Bitte sichere deine Daten selbst. Maßgeblich ist die [Apache-Lizenz 2.0](LICENSE), Abschnitte 7 und 8.

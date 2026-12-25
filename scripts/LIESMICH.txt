@@ -1,0 +1,26 @@
+screentool @VERSION@
+====================
+
+sti  Indexer: liest Screenshots ein, erkennt Text und beschreibt sie lokal.
+stv  Viewer: durchsucht die veröffentlichte Datenbank, nur lesend.
+
+Voraussetzung: Mac mit Apple-Chip, macOS 15 oder neuer.
+
+INSTALLIEREN
+sti und stv auf „Programme“ ziehen. Eine ältere Fassung vorher beenden und ersetzen.
+Einstellungen und Datenbank bleiben erhalten.
+
+ANLEITUNG
+Anleitung.html doppelklicken. Nach dem Installieren steht sie auch in sti und stv im Menü „Hilfe“.
+Projektseite: https://github.com/cgdd-code/screentool
+
+ERSTER START
+Die Apps sind nicht von Apple beglaubigt. macOS blockiert sie deshalb nach dem Herunterladen beim ersten Öffnen:
+
+1. App öffnen und die Meldung schließen.
+2. Systemeinstellungen > Datenschutz & Sicherheit > weiter unten „Dennoch öffnen“ wählen.
+
+Für die KI-Beschreibungen braucht sti einmalig ein Modell (ca. 3,1 GB). Laden in sti unter
+„Quellen & Einstellungen“ > „KI-Modell“, dort ist auch der Speicherort wählbar. Auf der Kommandozeile: sti-cli model download
+
+Ohne Modell funktionieren Einlesen, Texterkennung und Suche trotzdem.

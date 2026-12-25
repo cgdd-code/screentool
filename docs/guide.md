@@ -1,0 +1,303 @@
+# screentool User Guide
+
+As of version 0.9.0 · [Deutsche Fassung](anleitung.md)
+
+This guide is for everyone who simply wants to use screentool. You do not need any technical knowledge. You can open it at any time from the “Help” menu of sti and stv, with the “?” button in the search, and there also with the F1 key. The [short glossary](#words) at the end explains special terms. Words in bold are always labels that you will find in the program exactly as written.
+
+## Contents
+
+- [What does screentool do?](#what)
+- [Installing and opening for the first time](#install)
+- [Ready in five steps](#start)
+- [Searching and finding screenshots](#search)
+- [sti at a glance](#sti)
+- [Letting it work automatically](#auto)
+- [Searching on other devices](#publish)
+- [Backups](#backup)
+- [Updates](#update)
+- [Privacy and security](#privacy)
+- [If something does not work](#trouble)
+- [Short glossary](#words)
+
+<a id="what"></a>
+## What does screentool do?
+
+Many people collect thousands of screenshots over the years and can never find the right one again. screentool makes them searchable: it reads the text in the images, describes what they show and remembers both. After that, a keyword such as “invoice” or “train station” is enough to find the right picture.
+
+screentool consists of two programs:
+
+| Program | Job |
+|---|---|
+| sti | The collector. It reads in your screenshots, recognizes text and writes descriptions. sti runs on a Mac. |
+| stv | The finder. You use it to find images again. stv is available as a program for Mac and Windows and as the file `stv.html` for any browser. |
+
+Two things are important to know:
+
+- Your screenshots are never changed. sti only looks at them. It does not move, delete or rename anything.
+- Everything happens on your Mac. The artificial intelligence (AI) runs there, too. Only what you set up yourself goes to the internet.
+
+New versions and everything else can be found on the [project page on GitHub](https://github.com/cgdd-code/screentool). In all programs, the link **screentool on GitHub** takes you there.
+
+<a id="install"></a>
+## Installing and opening for the first time
+
+You need a Mac with an Apple chip (M1 or newer) and macOS 15 or newer.
+
+1. Open the file whose name starts with `screentool-` and ends with `.dmg`.
+2. Drag sti and stv onto the folder “Programme” (Applications).
+3. Open sti. The first time, macOS says that it could not check the program. Close the message.
+4. Open System Settings, then “Privacy & Security”. Further down you will find “Open Anyway”. Click it and confirm.
+5. Do the same for stv.
+
+The message appears because screentool is not registered with Apple. Once you have opened the program, it will not appear again.
+
+### stv on Windows
+
+You need Windows 10 or 11 (64-bit, x64).
+
+1. Download the file whose name starts with `stv-` and ends with `-windows-x64.zip`.
+2. Unpack all of it, for example into a folder of its own. All files must stay together.
+3. Open `stv.exe`. If the “.NET Desktop Runtime” is missing, Windows offers to download it from Microsoft.
+4. If Windows warns you about the unknown program, click “More info” and then “Run anyway”.
+
+You open a database in the “File” menu. “WebDAV Connection …” is there, too.
+
+### Changing the language
+
+sti and stv follow the language of your Mac. You can choose another one in sti at the very top of **Sources & Settings**, and in stv in the “stv” menu, in both cases under “Sprache / Language”. On Windows, stv has a separate menu for this. The menus at the very top of the screen only change after you restart the program. In the file `stv.html`, the choice is at the bottom left.
+
+<a id="start"></a>
+## Ready in five steps
+
+![The sti window with the overview](bilder/sti-en.png)
+
+1. Open sti and click **Sources & Settings** on the left.
+2. Click **Add Folder …** and choose the folder with your screenshots. Subfolders are included automatically. You can add several folders.
+3. Scroll down to **AI model** and click **Download**. The model is about 3.1 GB and is only downloaded once. You can skip this step, but then there are no descriptions. Searching for text in the images still works.
+4. Under **Backup folder**, choose a folder for safety copies, ideally on another drive.
+5. Click **Overview** on the left and then **Index** at the top right.
+
+sti now starts working. A bar shows the progress and the estimated time left.
+
+> How long does it take? Text recognition is fast. For a description, the AI needs about 10 seconds per image on a fast Mac, longer on older ones. That is around three hours for 1,000 images and a good day for 10,000. You can click **Cancel** or quit sti at any time: everything finished is kept, and it continues from there next time.
+
+Next time, sti only processes new images. That is quick.
+
+<a id="search"></a>
+## Searching and finding screenshots
+
+There are two ways to search: click **Viewer** on the left in sti, or open stv. Both look the same. In stv, the first time you use **Open** to choose the file `screentool.sqlite` from your [publish folder](#publish).
+
+![Search with result list and filters](bilder/viewer-en.png)
+
+### Searching
+
+Type one or more words into the search field at the top. The results appear immediately.
+
+- Several words: only images that match all the words appear.
+- The beginning of a word is enough: “inv” also finds “invoice”.
+- Upper and lower case make no difference.
+- The search covers the text in the images, the descriptions, the tags and the file names.
+
+### Narrowing down the results
+
+The filters are on the left. If they are missing, the funnel at the top right shows them.
+
+| Filter | What it is for |
+|---|---|
+| **File name** | Part of the file name, including an earlier one |
+| **Period** | Only images from certain days, for example **30 days** |
+| **Category** | For example only invoices, chats or maps |
+| **Tags** | Keywords assigned by sti. One click selects them, a second click deselects them |
+| **only files that still exist** | Hides images whose file no longer exists |
+
+Above the results, choose the order under **Sort by**. **List** and **Cards** switch between a table and large preview images. In the table, **Columns ▾** determines what is shown.
+
+### Looking at an image more closely
+
+Click a result. You see the image in large, and next to it the description, the recognized text, the time it was taken and where it is stored.
+
+- Click the image or use the slider below it: larger and smaller. When enlarged, you can move the visible part with the mouse.
+- Left and right arrow keys: previous and next image.
+- **Open original**: opens the real file in the usual program.
+- **Show in Finder**: shows which folder it is in.
+
+The last two buttons are only available in stv for the Mac and in sti. If the images are in a different place on this Mac, click **Original files …** at the bottom left and choose the folder once.
+
+<a id="sti"></a>
+## sti at a glance
+
+Choose the area on the left of the window:
+
+| Area | What you find there |
+|---|---|
+| **Overview** | Starting, progress, recent runs and what is still missing |
+| **Sources & Settings** | Everything you can set |
+| **Duplicates** | Files that exist more than once. sti only shows them and deletes nothing |
+| **Errors** | Images that caused a problem. **Try Again** starts a new attempt |
+| **Viewer** | The search |
+
+### Completeness
+
+In the overview, the **Completeness** box shows how many images are finished. **Complete Missing Results** adds what is missing, for example after cancelling or if you downloaded the AI model later. **OCR and Labels Only** leaves out the slow descriptions.
+
+### Important settings
+
+- **Language of the descriptions**: German, English or both. Both takes about twice as long. This setting is independent of the language of the program.
+- **AI descriptions per run**: splits very many images into several runs.
+- **Download and read online placeholders of sync services**: cloud services sometimes show files that are not actually on the Mac yet. If this is off, sti skips such files. If it is on, the Mac downloads them, which needs space and data volume.
+- **Working database**: this is where sti remembers everything. Use **Move …** to put it on another drive. Do not move the file yourself in the Finder.
+
+<a id="auto"></a>
+## Letting it work automatically
+
+Under **Sources & Settings** you will find the section **Schedule & background**:
+
+1. Under **Index and publish automatically**, choose how often sti should check, for example every hour.
+2. Turn on **Keep running in the background (icon in the menu bar)**. You can then close the window, and a small icon stays at the top right of the screen.
+3. With **Start in the background at login**, sti starts by itself after you turn on the Mac.
+
+### Sleep and power failure
+
+- While sti is working, it keeps the Mac awake. The screen may turn off. If you close the lid of a laptop, sti carries on after you open it again.
+- If the power fails, finished results stay saved. Only the last few images may be processed again.
+- If the schedule is on, sti carries on by itself about a minute after its next start. Without a schedule, click **Complete Missing Results** in the overview. If new images were just being added, click **Index** instead.
+
+The icon in the menu bar shows the current state and lets you open the window or quit sti.
+
+<a id="publish"></a>
+## Searching on other devices
+
+So that you can find your screenshots on other devices, too, sti hands out a copy of the database. Here this is called “publishing”. It does not mean that it becomes visible to everyone on the internet. You decide where it goes.
+
+| Way | A good choice if |
+|---|---|
+| Folder | you already use a cloud folder that is the same on all devices |
+| WebDAV | you have your own server or a cloud with WebDAV and use stv on a Mac or on Windows |
+| S3 | you want to search with a browser or with stv, also on phones and tablets |
+
+### First: set a password
+
+1. Go to **Sources & Settings**, section **Encryption**.
+2. Click **Generate** to suggest a secure password, then click **Save**.
+3. Write the password down or store it in your password manager. The generated password is shown in full below the input field; **Copy** puts it on the clipboard.
+
+The generated password is very long. If you have to type it on other devices, click the small arrow on **Generate** and choose **Shorter for typing (130 bits)**. This one is practically impossible to guess, too.
+
+You can also type in a password of your own with at least 12 characters. Below it, sti shows roughly how strong it is. This is an estimate: sti cannot know, for example, whether it contains the name of your dog. Five or more randomly chosen words are a good choice. sti does not rate a password that is already saved. To check it, simply type it in again; you do not have to save it.
+
+> Warning: Without this password, the encrypted files can no longer be opened. Nobody can recover it.
+
+### Way 1: folder
+
+1. Under **Publish folder (may be inside a sync folder)**, choose a folder, for example in your cloud folder. It must not be inside the folder with the screenshots.
+2. Turn on **Encrypt databases in the publish folder** if the folder is in a cloud.
+3. In the overview, click **Publish Now**. After that it happens by itself after every run, as long as **Publish after every run** is turned on.
+
+The folder then contains two files: `screentool.sqlite` with large previews and `screentool-lite.sqlite`, which is smaller and only contains tiny images. If encrypted, the name also ends with `.enc`. Open one of them with stv on the other device.
+
+### Way 2: WebDAV
+
+1. In sti, under **WebDAV server**, enter the address, the user and the password. Your provider gives you these details.
+2. Leave **Encrypt on the server (recommended)** turned on.
+3. Click **Save and Test**. If **Connection OK** appears, everything is correct.
+4. On the other device, open stv and enter the same details. On a Mac, click “WebDAV” at the top; on Windows, click “WebDAV Connection …” in the “File” menu.
+
+### Way 3: S3 storage for the browser
+
+S3 is a kind of online storage offered by many companies. Setting it up takes a little more effort; after that, a browser is enough on any device. The easiest way is to have someone help you once.
+
+1. Create a private storage space with the provider. It is called a “bucket” there.
+2. Create two keys: one that may write, for sti, and one that may only read, for searching.
+3. Allow access from the browser in the bucket. The setting is called “CORS”. Enter: Origins `*`, Methods `GET` and `HEAD`, Headers `*`, Expose Headers `ETag`.
+4. In sti, under **S3 storage**, enter the address, the bucket and the write key, and click **Save and Test**.
+5. On the other device, open stv or the file `stv.html`, click **Connect to S3 storage …** and enter the read key. The page then asks for the password of the database.
+
+With **remember on this device**, the password is enough next time, and searching also works without internet. Do not turn this on on devices that belong to others or are shared.
+
+### stv as an app on your phone or tablet
+
+A few steps turn the stv web page into an app. It has its own icon and also starts without internet. You need way 3 for this, the S3 storage, and the address where stv is available as a web app.
+
+1. Open the address in Safari on an iPhone or iPad, or in Chrome on Android.
+2. On iPhone and iPad: tap “Share” and then “Add to Home Screen”. On Android: tap **Install** or, in the browser menu, “Install app”.
+3. Open stv with the new icon. Only now tap **Connect to S3 storage …**, because on the iPhone the app remembers everything separately from Safari.
+4. Turn on **remember on this device** and click **Connect**.
+
+stv then asks whether you want to use Face ID or your fingerprint next time. Tap **Set up** and confirm. Your device creates a passkey for this, a key that only your device releases. Later you open the database with **Open with Face ID or fingerprint**.
+
+- The password remains valid. Keep it safe, for example for a new phone.
+- Anyone who knows the passcode of your phone can also open stv with it.
+- You can set it up or **Turn off** at any time in the **S3 storage …** window. You can delete a leftover passkey in the device settings, under passwords.
+- Not every device can do this. You need about iOS 18 or a recent Android with Google Password Manager. Otherwise you keep using the password.
+- In the detail view, swipe to move between images and use two fingers to zoom.
+- When there is a new version, stv says: **A new version of stv is available.** Tap **Restart**.
+
+<a id="backup"></a>
+## Backups
+
+A backup protects the work of sti, meaning texts, descriptions and previews. Your screenshots themselves are not included. Please back them up separately, for example with Time Machine.
+
+- **Backup folder**: this is where the copies go. Once a folder is chosen, sti creates one after every run.
+- **Backups to keep**: sti keeps at most this many copies. It deletes older ones.
+- **Smart: spread over days and weeks**: instead of the latest copies, sti keeps at most one per day. With more than 10 backups, one remains for each of the last 7 days and one per week before that. This lets you go back further.
+
+To keep a copy forever, rename the file in the Finder. sti never deletes renamed files.
+
+### Restoring a backup
+
+1. Double-click the backup file in the Finder. It ends with `.sqlite.gz` and is unpacked in the process.
+2. Put the unpacked file in a permanent place on your Mac, not in a cloud folder.
+3. In sti, under **Sources & Settings**, go to **Working database**, click **Open Another …** and choose the file.
+
+<a id="update"></a>
+## Updates
+
+1. Quit sti and stv. If sti is running in the background, quit it with the icon in the menu bar: **Quit sti**.
+2. Drag the new versions onto “Programme” (Applications) and replace the old ones. Settings and database are kept.
+3. Open both as you did the [first time](#install). macOS may ask about the keychain again.
+4. On other devices, also replace the file `stv.html` and, on Windows, the whole folder with `stv.exe`.
+
+Sometimes a new version needs a new database format. sti then asks: **Upgrade database?** Click **Back Up and Upgrade**. sti makes a safety copy first, and if something goes wrong, everything stays as it was. With **Later** nothing changes, but sti cannot continue working yet.
+
+<a id="privacy"></a>
+## Privacy and security
+
+- Text recognition and AI run on your Mac. No image and no text is sent anywhere for this.
+- screentool only uses the internet in these cases: once to download the AI model, and to connect to the server that you enter yourself.
+- Passwords are stored in the keychain of your Mac or, on Windows, in the Windows Credential Manager, not in a file. The web app only stores the password if you set up Face ID or fingerprint, and then encrypted.
+- Only encrypted data goes to S3. With WebDAV, encryption is on by default; for the folder you turn it on yourself.
+
+> Good to know: The working database and the backups on your Mac are not encrypted. Please turn on FileVault in System Settings under “Privacy & Security”. Then nobody can read the data if the Mac is lost.
+
+<a id="trouble"></a>
+## If something does not work
+
+| Problem | What helps |
+|---|---|
+| macOS does not open the program | Choose “Open Anyway”, see [Installing](#install) |
+| There are no descriptions | Check that **AI model** says **The model is installed**. Then click **Complete Missing Results** |
+| An image is missing from the search | Is it in one of the source folders? Then click **Index**. With cloud folders, check that the file is really on the Mac |
+| New images are missing on the other device | In sti, click **Publish Now** and wait until the cloud has finished. Then click **Reload** in stv |
+| An upload failed | The overview shows the reason under **Publishing & schedule**. **Save and Test** often helps |
+| The password is not accepted | Mind upper and lower case. After a change, the new one only applies once sti has published again |
+| Face ID or fingerprint does not work | Enter the password. Then turn it off in the **S3 storage …** window and set it up again |
+| The Mac is slow while the AI is working | Choose a smaller number under **AI descriptions per run** or let it run at night |
+| Some errors remain | The **Errors** area shows the reason for each image |
+
+<a id="words"></a>
+## Short glossary
+
+| Word | Meaning |
+|---|---|
+| Working database | The file in which sti stores everything it knows about your images |
+| Backup | A safety copy |
+| Indexing | Reading in images and making them searchable |
+| AI model | The part of the program that describes images. It runs on your Mac |
+| OCR | Text recognition: the picture of a text becomes real text |
+| Publish folder | The folder where sti puts the copy for other devices |
+| Source folder | A folder with your screenshots |
+| Keychain | The password storage of your Mac |
+| Tags | Keywords for an image |
+| Encrypted | Not readable without the password |
+| WebDAV, S3 | Two common ways of storing files on a server |

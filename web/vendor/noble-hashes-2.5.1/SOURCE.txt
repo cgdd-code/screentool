@@ -1,0 +1,4 @@
+@noble/hashes 2.5.1 (MIT, https://github.com/paulmillr/noble-hashes), npm-Paket mit geprüfter Signatur/Attestierung.
+scrypt.js wurde einmalig gebündelt mit esbuild 0.28.2:
+  entry.js:  import { scryptAsync } from "@noble/hashes/scrypt.js"; globalThis.nobleScryptAsync = scryptAsync;
+  esbuild entry.js --bundle --format=iife --target=es2020 --legal-comments=inline --outfile=scrypt.js

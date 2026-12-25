@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="[[de||en]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[[screentool: Screenshots durchsuchen und wiederfinden, mit lokaler KI||screentool: search and find your screenshots with local AI]]</title>
+<meta name="description" content="[[Tausende Screenshots nach Text und Inhalt durchsuchen. Texterkennung und KI laufen lokal auf dem Mac, gesucht wird in jedem Browser. Kostenlos und Open Source.||Search thousands of screenshots by text and content. Text recognition and AI run locally on your Mac, and you search in any browser. Free and open source.]]">
+<link rel="canonical" href="@BASE@[[de/||]]">
+<link rel="alternate" hreflang="en" href="@BASE@">
+<link rel="alternate" hreflang="de" href="@BASE@de/">
+<link rel="alternate" hreflang="x-default" href="@BASE@">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="screentool">
+<meta property="og:locale" content="[[de_DE||en_GB]]">
+<meta property="og:locale:alternate" content="[[en_GB||de_DE]]">
+<meta property="og:title" content="[[Finde jeden Screenshot wieder||Find every screenshot again]]">
+<meta property="og:description" content="[[Suche nach Text und Bildinhalt. Lokale KI, offenes Format, kostenlos.||Search by text and by what the picture shows. Local AI, open format, free.]]">
+<meta property="og:url" content="@BASE@[[de/||]]">
+<meta property="og:image" content="@BASE@img/social-[[de||en]].png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="[[Trefferliste mit Vorschaubildern||Search results with preview images]]">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#AD6533">
+<link rel="icon" type="image/svg+xml" href="@ROOT@img/stv.svg">
+<link rel="stylesheet" href="@ROOT@style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "screentool", "url": "@BASE@[[de/||]]", "inLanguage": "[[de||en]]",
+ "description": "[[Macht Screenshots nach Text und Bildinhalt durchsuchbar, mit lokaler Texterkennung und lokaler KI.||Makes screenshots searchable by text and content, with local text recognition and local AI.]]",
+ "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 15, [[jeder aktuelle Browser||any current browser]]", "softwareVersion": "@VERSION@",
+ "license": "https://www.apache.org/licenses/LICENSE-2.0", "image": "@BASE@img/social-[[de||en]].png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">[[Zum Inhalt||Skip to content]]</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="@ROOT@[[de/||]]"><img src="@ROOT@img/stv.svg" width="38" height="38" alt="">screentool</a>
+  <nav aria-label="[[Abschnitte||Sections]]"><a href="#parts">[[Aufbau||How it works]]</a><a href="#privacy">[[Datenschutz||Privacy]]</a><a href="#open">[[Offenheit||Openness]]</a><a href="#benefits">[[Nutzen||Benefits]]</a></nav>
+  <div class="lang" role="group" aria-label="Sprache / Language"><a href="@ROOT@de/" lang="de" hreflang="de"[[ aria-current="true"||]]>Deutsch</a><a href="@ROOT@" lang="en" hreflang="en"[[|| aria-current="true"]]>English</a></div>
+</div></header>
+
+<main id="main">
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>[[Finde jeden Screenshot wieder||Find every screenshot again]]</h1>
+    <p class="lead">[[screentool liest den Text in deinen Screenshots und beschreibt, was darauf zu sehen ist. Danach genügt ein Stichwort. Die gesamte Auswertung läuft auf deinem eigenen Mac.||screentool reads the text in your screenshots and describes what they show. After that, a keyword is all you need. All of the analysis runs on your own Mac.]]</p>
+    <div class="buttons"><a class="button" href="@ROOT@app/">[[screentool-viewer (stv) öffnen||Open screentool-viewer (stv)]]</a><a class="button plain" href="@REPO@/releases/latest">[[screentool-indexer (sti) für den Mac laden||Get screentool-indexer (sti) for Mac]]</a></div>
+    <p class="note">[[Kostenlos und Open Source. Kein Konto, keine Werbung, kein Tracking.||Free and open source. No account, no ads, no tracking.]]</p>
+  </div>
+  <figure class="shot"><img src="@ROOT@img/stv-karten-[[de||en]].png" width="1400" height="875" alt="[[screentool-viewer (stv) zeigt acht Beispiel-Screenshots als Karten, darunter Reisebuchung, Angebot und Rezept||screentool-viewer (stv) showing eight sample screenshots as cards, including a travel booking, an offer and a recipe]]"></figure>
+</div></section>
+
+<section id="parts" class="tint"><div class="wrap">
+  <h2>[[Zwei Programme, eine Aufgabe||Two programs, one job]]</h2>
+  <p class="lead">[[Das eine Programm sammelt, das andere findet. So bleibt die Rechenarbeit auf deinem Mac, und suchen kannst du überall.||One program collects, the other finds. The heavy lifting stays on your Mac, and you can search anywhere.]]</p>
+  <div class="cards">
+    <article class="card"><img class="icon" src="@ROOT@img/sti.svg" width="72" height="72" alt=""><h3>screentool-indexer (sti)</h3>
+      <p>[[Der Indexdienst auf deinem Mac. Er liest deine Screenshot-Ordner ein, erkennt Text, beschreibt die Bilder und speichert alles in einer Datenbank.||The indexing service on your Mac. It reads in your screenshot folders, recognizes text, describes the images and stores everything in a database.]]</p>
+      <ul><li>[[Läuft auf Wunsch nach Zeitplan im Hintergrund||Runs in the background on a schedule if you like]]</li><li>[[Erkennt verschobene und umbenannte Dateien wieder||Recognizes files that were moved or renamed]]</li><li>[[Verändert deine Screenshots nie||Never changes your screenshots]]</li><li>[[Braucht einen Mac mit Apple-Chip und macOS 15||Needs a Mac with an Apple chip and macOS 15]]</li></ul></article>
+    <article class="card"><img class="icon" src="@ROOT@img/stv.svg" width="72" height="72" alt=""><h3>screentool-viewer (stv)</h3>
+      <p>[[Das Werkzeug zum Suchen und Recherchieren auf allen Plattformen: Es läuft als Webseite in jedem aktuellen Browser, ob Windows, Linux, Mac, Tablet oder Handy.||The search and research tool for all platforms: it runs as a web page in any current browser, on Windows, Linux, Mac, tablet or phone.]]</p>
+      <ul><li>[[Suche in Text, Beschreibungen, Tags und Dateinamen||Searches text, descriptions, tags and file names]]</li><li>[[Filter nach Zeitraum, Kategorie und Tags||Filters by period, category and tags]]</li><li>[[Öffnet eine Datei oder liest aus deinem S3-Speicher||Opens a file or reads from your S3 storage]]</li><li>[[Auch als App für Mac und Windows, dort zusätzlich mit WebDAV||Also available as an app for Mac and Windows, which adds WebDAV]]</li><li>[[Auf iPhone, iPad und Android als Web-App installierbar, auf Wunsch mit Face ID oder Fingerabdruck||Can be installed as a web app on iPhone, iPad and Android, with Face ID or fingerprint if you like]]</li></ul></article>
+  </div>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+  <h2>[[Deine Screenshots gehen niemanden etwas an||Your screenshots are nobody else’s business]]</h2>
+  <p class="lead">[[In Screenshots stehen Kontostände, Chats und Adressen. Deshalb wertet screentool sie dort aus, wo sie liegen.||Screenshots contain bank balances, chats and addresses. That is why screentool analyses them right where they are.]]</p>
+  <div class="cards">
+    <article class="card"><h3>[[Lokal indiziert||Indexed locally]]</h3><p>[[screentool-indexer (sti) erkennt Text direkt auf deinem Mac. Kein Bild und kein Text wird dafür an einen Dienst geschickt.||screentool-indexer (sti) recognizes text directly on your Mac. No image and no text is sent to any service for this.]]</p></article>
+    <article class="card"><h3>[[Lokale KI||Local AI]]</h3><p>[[Auch die Bildbeschreibungen entstehen auf deinem Mac. Das KI-Modell wird einmal geladen (rund 3,1 GB) und arbeitet danach ohne Internet.||Image descriptions are created on your Mac, too. The AI model is downloaded once (about 3.1 GB) and then works without the internet.]]</p></article>
+    <article class="card"><h3>[[Quantensicher verschlüsselt||Quantum-safe encryption]]</h3><p>[[Wer auf anderen Geräten suchen will, legt eine Kopie auf S3 oder WebDAV ab. Auf S3 landet sie immer verschlüsselt, bei WebDAV ist die Verschlüsselung voreingestellt. AES-256 gilt nach heutigem Stand auch gegen Quantencomputer als sicher.||To search on other devices, you put a copy on S3 or WebDAV. On S3 it is always encrypted, and for WebDAV encryption is on by default. As far as is known today, AES-256 is safe against quantum computers as well.]]</p></article>
+  </div>
+</div></section>
+
+<section id="open" class="tint"><div class="wrap">
+  <h2>[[Offen, damit deine Daten dir gehören||Open, so your data stays yours]]</h2>
+  <div class="cards">
+    <article class="card"><h3>[[Offenes Datenbankformat||Open database format]]</h3><p>[[Alles liegt in einer gewöhnlichen SQLite-Datei. Ihr Aufbau ist <a href="@REPO@/blob/main/docs/DATABASE.md">vollständig dokumentiert</a>. Du kannst sie mit vielen anderen Programmen öffnen und eigene Auswertungen bauen.||Everything is stored in an ordinary SQLite file. Its structure is <a href="@REPO@/blob/main/docs/DATABASE.md">fully documented</a> (in German). You can open it with many other programs and build your own reports.]]</p></article>
+    <article class="card"><h3>[[Freie Lizenz||Free licence]]</h3><p>[[screentool steht unter der <a href="@REPO@/blob/main/LICENSE">Apache-Lizenz 2.0</a>. Du darfst es kostenlos nutzen, den Quellcode lesen, ihn ändern und weitergeben.||screentool is released under the <a href="@REPO@/blob/main/LICENSE">Apache License 2.0</a>. You may use it free of charge, read the source code, change it and pass it on.]]</p></article>
+  </div>
+</div></section>
+
+<section id="benefits"><div class="wrap">
+  <h2>[[Was dir das im Alltag bringt||What it does for you day to day]]</h2>
+  <p class="lead">[[Einen Screenshot zu machen dauert eine Sekunde. Ihn ein halbes Jahr später zwischen Tausenden Dateien mit Namen wie „IMG_2291“ zu finden, ist die eigentliche Arbeit. Drei Beispiele:||Taking a screenshot takes a second. Finding it six months later among thousands of files with names like “IMG_2291” is the real work. Three examples:]]</p>
+
+  <div class="story"><div>
+    <h3>[[Wo ist die Buchungsbestätigung für Hawaii?||Where is the booking confirmation for Hawaii?]]</h3>
+    <p>[[Im Februar hast du die Reise gebucht und die Bestätigung schnell als Screenshot gesichert. Im September stehst du am Schalter und brauchst die Buchungsnummer.||You booked the trip in February and quickly saved the confirmation as a screenshot. In September you are standing at the counter and need the booking reference.]]</p>
+    <p>[[Du öffnest screentool-viewer (stv) auf dem Handy und tippst „Hawaii“. Das Wort steht im Bild, also erscheint die Buchung. „Honolulu“, der Name des Hotels oder der Anfang der Buchungsnummer führen genauso hin. Den Dateinamen musst du nicht kennen.||You open screentool-viewer (stv) on your phone and type “Hawaii”. The word appears in the image, so the booking shows up. “Honolulu”, the name of the hotel or the start of the booking reference get you there just as well. You do not need to know the file name.]]</p>
+    <p>[[Fällt dir gar kein Wort ein? Dann grenze auf die Kategorie „Ticket / Reise / Buchung“ und den Monat ein.||Can’t think of a single word? Then narrow it down to the category “Ticket / travel / booking” and the month.]]</p>
+  </div><figure class="shot"><img loading="lazy" src="@ROOT@img/stv-reise-[[de||en]].png" width="1400" height="875" alt="[[Detailansicht der gefundenen Buchungsbestätigung für Honolulu, Hawaii, mit Beschreibung und erkanntem Text||Detail view of the booking confirmation for Honolulu, Hawaii, with description and recognized text]]"><figcaption>[[Der Treffer mit Bild, Beschreibung und erkanntem Text. Alle Beispiele sind erfunden.||The result with image, description and recognized text. All examples are made up.]]</figcaption></figure></div>
+
+  <div class="story flip"><div>
+    <h3>[[„Im Angebot stand aber 5 Jahre Garantie“||“But the offer said 5-year warranty”]]</h3>
+    <p>[[Angebote in Webshops ändern sich, manchmal über Nacht. Steht die Zusage nach dem Kauf nicht mehr auf der Seite, hast du ohne Screenshot nur deine Erinnerung.||Offers in web shops change, sometimes overnight. If the promise is gone from the page after you buy, all you have without a screenshot is your memory.]]</p>
+    <p>[[Mit screentool suchst du „Garantie Espresso“ und hast die Angebotsbeschreibung vor dir: Preis, Lieferumfang, Garantie und das Datum der Aufnahme. Das zeigst du dem Kundenservice, und das Gespräch dreht sich um den Inhalt statt um die Frage, wer sich richtig erinnert.||With screentool you search for “warranty espresso” and have the offer in front of you: price, what is in the box, warranty and the date of the screenshot. You show it to customer service, and the conversation is about the facts instead of who remembers correctly.]]</p>
+    <p>[[Weil screentool-indexer (sti) deine Bilder nie verändert, bleibt die Originaldatei so, wie du sie aufgenommen hast. Ein Screenshot ist kein unumstößlicher Beweis, aber oft das beste Argument, das du hast.||Because screentool-indexer (sti) never changes your images, the original file stays exactly as you captured it. A screenshot is not absolute proof, but it is often the best argument you have.]]</p>
+  </div><figure class="shot"><img loading="lazy" src="@ROOT@img/stv-angebot-[[de||en]].png" width="1400" height="875" alt="[[Detailansicht eines Webshop-Angebots für eine Espressomaschine mit fünf Jahren Garantie||Detail view of a web shop offer for an espresso machine with a five-year warranty]]"><figcaption>[[Preis, Garantie und Aufnahmedatum auf einen Blick.||Price, warranty and capture date at a glance.]]</figcaption></figure></div>
+
+  <div class="story"><div>
+    <h3>[[Warum noch KI, wenn es Texterkennung gibt?||Why AI when there is text recognition?]]</h3>
+    <p>[[Texterkennung (OCR) findet nur, was als Wort im Bild steht. Auf dem Foto eines roten Fahrrads steht aber nirgends „rotes Fahrrad“. Die KI sieht sich das Bild an und schreibt auf, was zu erkennen ist. Diese Beschreibung ist genauso durchsuchbar wie der Text.||Text recognition (OCR) only finds what is written in the image. But a photo of a red bicycle does not say “red bicycle” anywhere. The AI looks at the picture and writes down what it shows. That description is just as searchable as the text.]]</p>
+    <p>[[So findest du auch Bilder, bei denen du dich nur an das Motiv erinnerst.||That way you also find images when all you remember is what they looked like.]]</p>
+  </div><figure class="shot"><img loading="lazy" src="@ROOT@img/stv-ki-[[de||en]].png" width="1400" height="875" alt="[[Suche nach einem roten Fahrrad: gefunden wird ein Bild ganz ohne Text||Search for a red bicycle: it finds an image that contains no text at all]]"><figcaption>[[In diesem Bild steht kein einziges Wort. Gefunden hat es die KI-Beschreibung.||There is not a single word in this image. The AI description made it findable.]]</figcaption></figure></div>
+
+  <div class="card scroll compare"><table>
+    <thead><tr><th scope="col"></th><th scope="col">[[Texterkennung (OCR)||Text recognition (OCR)]]</th><th scope="col">[[KI-Analyse||AI analysis]]</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">[[Findet||Finds]]</th><td>[[Wörter, Zahlen, Namen, Bestellnummern||Words, numbers, names, order numbers]]</td><td>[[Motive, Farben, Gegenstände, Zusammenhänge||Subjects, colours, objects, context]]</td></tr>
+      <tr><th scope="row">[[Stark bei||Good at]]</th><td>[[Rechnungen, Chats, Fehlermeldungen||Invoices, chats, error messages]]</td><td>[[Fotos, Karten, Grafiken, Bildern ohne Text||Photos, maps, graphics, images without text]]</td></tr>
+      <tr><th scope="row">[[Ergänzt||Adds]]</th><td>[[Den Wortlaut zum Nachlesen||The exact wording to read]]</td><td>[[Kurzbeschreibung, Kategorie und Tags zum Filtern||Short description, category and tags for filtering]]</td></tr>
+      <tr><th scope="row">[[Sprache||Language]]</th><td>[[So, wie es im Bild steht||As written in the image]]</td><td>[[Deutsch, Englisch oder beides||German, English or both]]</td></tr>
+    </tbody></table></div>
+  <p class="note">[[Die KI kann sich irren. Für den genauen Wortlaut zählt immer das Bild selbst. Sie ist freiwillig: Ohne Modell funktionieren Texterkennung und Suche weiter.||The AI can make mistakes. For the exact wording, the image itself always counts. It is optional: without the model, text recognition and search still work.]]</p>
+</div></section>
+
+<section id="viewer" class="band"><div class="wrap">
+  <h2>[[Direkt im Browser suchen||Search right in your browser]]</h2>
+  <p>[[Du nutzt screentool-indexer (sti) schon und veröffentlichst in deinen S3-Speicher? Dann öffne screentool-viewer (stv), trage deinen Lesezugang ein und such los. Zu installieren gibt es nichts, auf Handy und Tablet kannst du es aber als App ablegen.||Already using screentool-indexer (sti) and publishing to your S3 storage? Then open screentool-viewer (stv), enter your read-only access and start searching. There is nothing to install, but on phones and tablets you can add it as an app.]]</p>
+  <div class="buttons"><a class="button" href="@ROOT@app/">[[screentool-viewer (stv) öffnen||Open screentool-viewer (stv)]]</a></div>
+  <p class="note">[[Die Seite kommt von GitHub Pages. Deine Zugangsdaten, Passwörter und Bilder gehen nicht dorthin: Dein Browser holt die verschlüsselten Daten direkt aus deinem Speicher und entschlüsselt sie auf deinem Gerät.||The page is served by GitHub Pages. Your access details, passwords and images do not go there: your browser fetches the encrypted data directly from your storage and decrypts it on your device.]] <a href="@REPO@/blob/main/docs/[[anleitung||guide]].md#publish">[[So richtest du es ein||How to set it up]]</a></p>
+</div></section>
+
+<section id="legal"><div class="wrap legal">
+  <div><h2>[[Mit KI programmiert||Built with AI]]</h2>
+    <p>[[screentool ist per Vibe-Coding entstanden: Eine KI hat den Programmcode nach Vorgaben eines Menschen geschrieben. Das gilt auch für die Verschlüsselung, und sie wurde nicht von unabhängigen Fachleuten geprüft.||screentool was vibe-coded: an AI wrote the program code following a human’s instructions. This includes the encryption, which has not been reviewed by independent experts.]]</p></div>
+  <div><h2>[[Haftungsausschluss||Disclaimer]]</h2>
+    <p>[[Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Soweit gesetzlich zulässig, ist jede Haftung für Schäden ausgeschlossen, etwa durch Datenverlust, falsche Ergebnisse oder Fehler in der Verschlüsselung. Bitte sichere deine Daten selbst. Maßgeblich ist die <a href="@REPO@/blob/main/LICENSE">Apache-Lizenz 2.0</a>, Abschnitte 7 und 8.||The software is provided free of charge and without any warranty. You use it at your own risk. To the extent permitted by law, all liability for damages is excluded, for example from data loss, wrong results or errors in the encryption. Please keep your own backups. The <a href="@REPO@/blob/main/LICENSE">Apache License 2.0</a>, sections 7 and 8, is authoritative.]]</p></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="[[Weitere Links||More links]]"><a href="@ROOT@app/">screentool-viewer (stv)</a><a href="@REPO@">[[Quellcode auf GitHub||Source code on GitHub]]</a><a href="@REPO@/blob/main/docs/[[anleitung||guide]].md">[[Anleitung||User guide]]</a><a href="@REPO@/issues">[[Fehler melden||Report a problem]]</a></nav>
+  <p>[[Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. GitHub liefert sie aus und verarbeitet dabei technisch nötige Daten wie die IP-Adresse (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>).||This page sets no cookies and loads nothing from third parties. GitHub serves it and processes technically necessary data such as the IP address (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>).]]</p>
+  <p class="more">[[Weitere Projekte:||More projects:]] <a href="https://cgdd-code.github.io/tv2m4b-pub/">[[Fernsehen zum Hören||Television to listen to]]</a> · <a href="https://cgdd-code.github.io/atemAPNOE/">[[ResMed Stellar 150 Daten visualisieren||Visualize ResMed Stellar 150 data]]</a> · <a href="https://cgdd-code.github.io/checkmate-pulsbit-ecg/">[[Checkme Plus EKG – BT und USB||Checkme Plus ECG – BT and USB]]</a> · <a href="https://cgdd-code.github.io/WikiNachEpub/">[[Dein Epub E-Book aus Wikipedia||Your EPUB e-book from Wikipedia]]</a></p>
+</div></footer>
+</body>
+</html>

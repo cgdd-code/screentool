@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#242427" media="(prefers-color-scheme: dark)">
+<!--@@WEBAPP@@-->
+<!-- CSP: nur eingebettete Ressourcen und Blob-Bilder. Skripte laufen nur mit der beim Bauen berechneten Prüfsumme, eingeschleuster Code also nie. Netz nur für den S3-Speicher, den der Nutzer einträgt (ADR 0006); stv: ist die Hülle. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src /*@@SCRIPT_HASHES@@*/ 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src stv: https: http://127.0.0.1:* http://localhost:*">
+<title>screentool viewer</title>
+<style>/*@@CSS@@*/</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" data-raw title="screentool viewer /*@@VERSION@@*/">stv</div>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+    <input id="q" type="search" placeholder="Suchen in Text, Beschreibung, Tags, Dateinamen …  ( / )" autocomplete="off" disabled>
+  </div>
+  <div class="actions">
+    <div class="seg" role="group" aria-label="Ansicht">
+      <button id="view-list" class="active" title="Listenansicht">Liste</button>
+      <button id="view-cards" title="Kartenansicht">Karten</button>
+    </div>
+    <button id="toggle-filters" class="icon" title="Filter ein-/ausblenden" aria-label="Filter">
+      <svg viewBox="0 0 24 24"><path d="M3 5h18v2l-7 7v5l-4 2v-7L3 7z"/></svg>
+    </button>
+    <label class="button primary" title="Datenbank öffnen (screentool.sqlite oder screentool-lite.sqlite)">
+      Öffnen…<input id="file" type="file" accept=".sqlite,.db,.enc,application/x-sqlite3,application/vnd.sqlite3" hidden>
+    </label>
+    <button id="help-btn" class="icon" title="Anleitung (F1)" aria-label="Anleitung">?</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="filters" class="filters" aria-label="Filter">
+    <section>
+      <h3>Dateiname</h3>
+      <input id="f-filename" type="search" placeholder="Teil des Dateinamens" disabled>
+    </section>
+    <section>
+      <h3>Zeitraum</h3>
+      <div class="row"><label>von <input id="f-from" type="date" disabled></label></div>
+      <div class="row"><label>bis <input id="f-to" type="date" disabled></label></div>
+      <div class="chips" id="f-presets">
+        <button data-days="7">7 Tage</button><button data-days="30">30 Tage</button>
+        <button data-days="365">1 Jahr</button><button data-days="0">alle</button>
+      </div>
+    </section>
+    <section>
+      <h3>Kategorie</h3>
+      <div id="f-categories" class="checklist"></div>
+    </section>
+    <section>
+      <details id="f-tags-box">
+        <summary>Tags <span id="f-tags-active" class="n"></span></summary>
+        <input id="f-tag-filter" type="search" placeholder="Tags filtern" disabled>
+        <div id="f-tags" class="chips scroll"></div>
+      </details>
+    </section>
+    <section>
+      <label class="check"><input id="f-present" type="checkbox" disabled> nur noch vorhandene Dateien</label>
+    </section>
+    <section class="dbinfo" id="dbinfo"></section>
+    <section><button id="s3-btn">S3-Speicher …</button></section>
+    <section id="origins-row" hidden><button id="origins-btn" title="Festlegen, wo die Originale auf diesem Gerät liegen">Originaldateien …</button></section>
+    <section class="about"><button id="help-side" title="Anleitung (F1)">Anleitung</button> <a class="project" href="https://github.com/cgdd-code/screentool" target="_blank" rel="noopener noreferrer">screentool auf GitHub</a></section>
+    <section id="ui-lang-row" data-raw><label>Sprache / Language <select id="ui-lang"><option value="de">Deutsch</option><option value="en">English</option></select></label></section>
+  </aside>
+
+  <main class="content">
+    <div class="toolbar">
+      <div id="count" class="count" aria-live="polite"></div>
+      <div class="spacer"></div>
+      <label title="Sprache der KI-Beschreibungen"><span class="lbl">Beschreibung</span>
+        <select aria-label="Sprache der KI-Beschreibungen" id="desc-lang" disabled>
+          <option value="both">Deutsch + Englisch</option>
+          <option value="de">Deutsch</option>
+          <option value="en">Englisch</option>
+        </select>
+      </label>
+      <label><span class="lbl">Sortierung</span>
+        <select aria-label="Sortierung" id="sort" disabled>
+          <option value="date_desc">Datum (neueste)</option>
+          <option value="date_asc">Datum (älteste)</option>
+          <option value="relevance">Relevanz</option>
+          <option value="name_asc">Dateiname A–Z</option>
+          <option value="name_desc">Dateiname Z–A</option>
+          <option value="size_desc">Größe (größte)</option>
+          <option value="size_asc">Größe (kleinste)</option>
+          <option value="category_asc">Kategorie</option>
+          <option value="indexed_desc">zuletzt indiziert</option>
+        </select>
+      </label>
+      <div class="colmenu">
+        <button id="columns-btn" title="Spalten wählen" disabled>Spalten ▾</button>
+        <div id="columns-menu" class="menu" hidden></div>
+      </div>
+      <label class="zoom" title="Kartengröße">
+        <input id="card-size" type="range" min="140" max="420" value="220">
+      </label>
+    </div>
+
+    <div id="remote" class="remote" role="status" hidden>
+      <span id="remote-text"></span><button id="remote-load" class="primary" hidden>Jetzt anzeigen</button><progress id="remote-progress" max="1" value="0" hidden></progress>
+    </div>
+
+    <div id="app-update" class="remote new" role="status" hidden><span>Eine neue Version von stv ist da.</span><button id="app-update-go" class="primary">Neu starten</button></div>
+    <div id="unlock-offer" class="remote" role="status" hidden><span id="unlock-text"></span><button id="unlock-go" class="primary">Einrichten</button><button id="unlock-no">Nicht jetzt</button></div>
+
+    <div id="dropzone" class="empty">
+      <div>
+        <h2>screentool viewer</h2>
+        <p class="no-touch">Datenbank hierher ziehen oder <b>Öffnen…</b> wählen.</p>
+        <p class="touch">Verbinde stv mit deinem S3-Speicher oder öffne eine Datenbankdatei.</p>
+        <p class="muted">Für den Browser empfohlen: <code>screentool-lite.sqlite</code>. Alles bleibt lokal. Netzwerkverbindungen gibt es nur zu einem S3-Speicher, den du selbst einträgst.<span id="hint-webdav" hidden> Datenbank auf einem WebDAV-Server: Knopf „WebDAV“ in der Symbolleiste.</span><span id="hint-webdav-win" hidden> Datenbank auf einem WebDAV-Server: im Menü „Datei“ auf „WebDAV-Verbindung …“ klicken.</span></p>
+        <p><button id="s3-saved" class="primary" hidden>Gespeicherte Datenbank öffnen</button> <button id="s3-start">Mit S3-Speicher verbinden …</button></p>
+        <div id="install" class="install" hidden>
+          <p><b>stv als App installieren</b></p>
+          <p id="install-ios" hidden>In Safari auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“. Erst danach in der App mit dem S3-Speicher verbinden, denn sie merkt sich alles getrennt von Safari.</p>
+          <p id="install-other" hidden>Im Menü des Browsers „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</p>
+          <p><button id="install-go" type="button" hidden>Installieren</button></p>
+        </div>
+        <p id="app-offline" class="muted" hidden></p>
+        <p id="load-error" class="error" hidden></p>
+        <p class="muted"><a class="project" href="https://github.com/cgdd-code/screentool" target="_blank" rel="noopener noreferrer">screentool auf GitHub</a></p>
+      </div>
+    </div>
+
+    <div id="results" hidden>
+      <table id="list" class="list">
+        <thead><tr></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="cards" class="cards" hidden></div>
+      <div class="more"><button id="more" hidden>Weitere laden</button></div>
+    </div>
+  </main>
+</div>
+
+<dialog id="pw" aria-labelledby="pw-title">
+  <form id="pw-form" class="pw">
+    <h2 id="pw-title">Verschlüsselte Datenbank</h2>
+    <p id="pw-name" class="muted"></p>
+    <div id="pw-bio-row" hidden><button id="pw-bio" class="primary wide" type="button">Mit Face ID oder Fingerabdruck öffnen</button><p class="muted">oder mit dem Passwort:</p></div>
+    <label for="pw-input">Passwort</label>
+    <div class="row"><input id="pw-input" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" required>
+      <button id="pw-show" type="button" aria-pressed="false">zeigen</button></div>
+    <label id="pw-keep-row" class="check" hidden><input id="pw-keep" type="checkbox"> auf diesem Gerät merken <span id="pw-keep-mac">(Schlüsselbund)</span><span id="pw-keep-win" hidden>(Windows-Anmeldeinformationen)</span></label>
+    <p id="pw-error" class="error" role="alert" hidden></p>
+    <progress id="pw-progress" max="1" value="0" hidden></progress>
+    <div class="pw-actions"><button id="pw-cancel" type="button">Abbrechen</button><button id="pw-ok" class="primary" type="submit">Öffnen</button></div>
+  </form>
+</dialog>
+
+<dialog id="s3" class="box" aria-labelledby="s3-title">
+  <form id="s3-form" class="s3">
+    <h2 id="s3-title" tabindex="-1">S3-Speicher</h2>
+    <p class="muted">Öffnet die Datenbank, die sti dort veröffentlicht. Bitte einen eigenen Schlüssel verwenden, der nur lesen darf.</p>
+    <p id="s3-now" hidden></p>
+    <label>Adresse <input id="s3-endpoint" type="text" placeholder="https://t3.storage.dev" autocomplete="off" spellcheck="false" autocapitalize="off" required></label>
+    <label>Bucket <input id="s3-bucket" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" required></label>
+    <label>Ordner <input id="s3-prefix" type="text" placeholder="leer, wenn in sti keiner eingetragen ist" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+    <label>Region <input id="s3-region" type="text" value="auto" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+    <label>Schlüssel-ID <input id="s3-key" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" required></label>
+    <label>Geheimer Schlüssel <input id="s3-secret" type="password" autocomplete="off" required></label>
+    <label class="check"><input id="s3-keep" type="checkbox"> auf diesem Gerät merken</label>
+    <p class="muted">Gemerkt werden Zugang, Datenbank und angesehene Bilder, alles verschlüsselt. Beim nächsten Mal genügt das Datenbank-Passwort, und die Suche geht auch ohne Internet.</p>
+    <div id="s3-unlock" class="unlock" hidden><p><b>Face ID oder Fingerabdruck</b></p><p id="s3-unlock-text" class="muted"></p><button id="s3-unlock-btn" type="button"></button></div>
+    <p id="s3-error" class="error" role="alert" hidden></p>
+    <progress id="s3-progress" max="1" value="0" hidden></progress>
+    <div class="pw-actions"><button id="s3-forget" type="button" hidden>Gemerktes löschen</button><button id="s3-help" type="button">Anleitung</button><button id="s3-cancel" type="button">Abbrechen</button><button id="s3-ok" class="primary" type="submit">Verbinden</button></div>
+  </form>
+</dialog>
+
+<dialog id="help" class="box" aria-label="Anleitung">
+  <div class="pw-actions"><a class="project" href="https://github.com/cgdd-code/screentool" target="_blank" rel="noopener noreferrer">screentool auf GitHub</a><button id="help-close" class="primary" type="button" autofocus>Schließen</button></div>
+  <div id="help-text" class="guide" data-raw tabindex="-1"></div>
+</dialog>
+
+<dialog id="origins" class="box" aria-labelledby="or-title">
+  <h2 id="or-title">Originaldateien</h2>
+  <p class="muted">Die Datenbank kennt die Pfade auf dem Gerät mit sti. Wähle den Ordner, in dem dieselben Screenshots hier liegen. stv vergleicht dann die Struktur und merkt sich die Zuordnung nur auf diesem Gerät.</p>
+  <table id="or-roots"></table>
+  <p id="or-note" role="status"></p>
+  <progress id="or-progress" hidden></progress>
+  <div class="pw-actions"><button id="or-close" type="button">Schließen</button><button id="or-cancel" type="button" hidden>Anhalten</button><button id="or-pick" class="primary" type="button">Ordner wählen …</button></div>
+</dialog>
+
+<dialog id="detail" aria-label="Details">
+  <div class="detail">
+    <div class="detail-head">
+      <h2 id="d-title" tabindex="-1"></h2>
+      <div class="spacer"></div>
+      <button id="d-prev" class="icon" title="Vorheriges (←)">‹</button>
+      <button id="d-next" class="icon" title="Nächstes (→)">›</button>
+      <button id="d-close" class="icon" title="Schließen (Esc)">✕</button>
+    </div>
+    <div class="detail-body">
+      <figure class="d-image">
+        <div id="d-view" class="d-view"><img id="d-img" alt="" draggable="false"></div>
+        <div class="d-zoom">
+          <button id="d-zoom-out" class="icon" title="Verkleinern (−)" aria-label="Verkleinern">−</button>
+          <input id="d-zoom" type="range" min="0" max="100" step="any" value="0" title="Zoomstufe" aria-label="Zoomstufe">
+          <button id="d-zoom-in" class="icon" title="Vergrößern (+)" aria-label="Vergrößern">+</button>
+          <output id="d-zoom-pct" for="d-zoom"></output>
+          <button id="d-zoom-fit" title="Ganzes Bild zeigen (0)">Einpassen</button>
+          <button id="d-zoom-full" title="Vorschau in voller Auflösung (1)">100 %</button>
+        </div>
+        <figcaption id="d-imgcap"></figcaption>
+      </figure>
+      <div class="d-info" id="d-info"></div>
+    </div>
+  </div>
+</dialog>
+
+<template id="guide-de">/*@@GUIDE_DE@@*/</template>
+<template id="guide-en">/*@@GUIDE_EN@@*/</template>
+
+<script id="sqlite-wasm" type="application/octet-stream">/*@@WASM_B64@@*/</script>
+<script>/*@@SQLITE_JS@@*/</script>
+<script>/*@@SCRYPT_JS@@*/</script>
+<script>/*@@APP_JS@@*/</script>
+</body>
+</html>
