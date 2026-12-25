@@ -2,7 +2,7 @@
 
 Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/release.sh`.
 
-## 0.9.0 (unveröffentlicht)
+## 0.9.0 (2026-12-25)
 
 ### Neu
 - stv gibt es als Web-App für iPhone, iPad und Android: mit eigenem Symbol, ohne Adressleiste, und sie startet auch ohne Internet.
