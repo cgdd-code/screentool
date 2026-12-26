@@ -1,0 +1,92 @@
+<!-- title: [[Drei Windows-PCs und ein Mac, ein gemeinsamer Ordner||Three Windows PCs and one Mac, one shared folder]] -->
+<!-- description: [[Schritt für Schritt: vier Computer speichern Screenshots in einen Cloud-Ordner, der Mac liest sie ein, und auf den Windows-PCs sucht stv.exe. Mit Bildern.||Step by step: four computers save screenshots to a cloud folder, the Mac reads them in, and stv.exe searches on the Windows PCs. With pictures.]] -->
+<!-- summary: [[Alle Computer legen ihre Screenshots in denselben Cloud-Ordner. Der Mac liest sie für alle ein und gibt eine Datenbank zurück. An jedem Platz lässt sich alles finden.||All computers put their screenshots into the same cloud folder. The Mac reads them in for everyone and gives back one database. Everything can be found at every desk.]] -->
+<!-- images: sti-cloud stv-windows stv-werkstatt stv-pfad -->
+<!--flow-->
+{{flow|[[Drei Windows-PCs und ein Mac speichern Screenshots in einen Cloud-Ordner. sti auf dem Mac liest diesen Ordner und legt die Datenbank in einen zweiten Cloud-Ordner. Die Windows-PCs öffnen sie mit stv.||Three Windows PCs and one Mac save screenshots to a cloud folder. sti on the Mac reads this folder and puts the database into a second cloud folder. The Windows PCs open it with stv.]]}}
+{{col}}{{node|pc|[[PC Empfang||Reception PC]]|Screenshots}}{{node|pc|[[PC Werkstatt||Workshop PC]]|Screenshots}}{{node|pc|[[PC Büro||Office PC]]|Screenshots}}{{node|mac|Mac|Screenshots}}{{/col}}
+{{arrow|[[speichern||save]]}}
+{{col}}{{node|cloud|[[Bilder-Ordner||Image folder]]|[[in der Cloud, ein Unterordner je Gerät||in the cloud, one subfolder per device]]}}{{/col}}
+{{arrow|[[liest||reads]]}}
+{{col}}{{main|sti|[[sti auf dem Mac||sti on the Mac]]|[[wertet alle Bilder aus||processes all images]]}}{{/col}}
+{{arrow|[[verschlüsselt||encrypted]]}}
+{{col}}{{node|cloud|[[Such-Ordner||Search folder]]|[[in der Cloud, mit der fertigen Datenbank||in the cloud, with the finished database]]}}{{/col}}
+{{arrow|[[öffnen||open]]}}
+{{col}}{{node|search|[[stv auf 3 Windows-PCs||stv on 3 Windows PCs]]|[[jeder findet alles||everyone finds everything]]}}{{/col}}
+{{/flow}}
+<!--/flow-->
+<div class="card example"><h2>[[Beispiel: eine Fahrradwerkstatt||Example: a bicycle workshop]]</h2>
+  <p>[[Am Empfang entstehen Screenshots von Terminen und Anfragen, in der Werkstatt von Fehlermeldungen der Motor-Diagnose, im Büro von Lieferscheinen und Zahlungen. Die Chefin hat einen Mac. Fragt eine Kundin nach „diesem Fehler 504 von neulich“, soll jeder im Betrieb das Bild sofort finden, egal wer es aufgenommen hat.||Reception takes screenshots of appointments and enquiries, the workshop of motor diagnostics errors, the office of delivery notes and payments. The owner has a Mac. When a customer asks about “that error 504 the other day”, everyone in the business should find the image straight away, no matter who took it.]]</p></div>
+
+<h2>[[Das brauchst du||What you need]]</h2>
+<ul>
+  <li>[[einen Mac mit Apple-Chip (M1 oder neuer) und macOS 15, der regelmäßig eingeschaltet ist||a Mac with an Apple chip (M1 or later) and macOS 15 that is switched on regularly]]</li>
+  <li>[[die Windows-PCs mit Windows 10 oder 11 (64 Bit)||the Windows PCs with Windows 10 or 11 (64-bit)]]</li>
+  <li>[[einen Cloud-Speicher, dessen Ordner auf allen vier Computern erscheint, zum Beispiel OneDrive, Dropbox oder Nextcloud||cloud storage whose folder appears on all four computers, for example OneDrive, Dropbox or Nextcloud]]</li>
+</ul>
+<p>[[sti läuft nur auf dem Mac. Die Windows-PCs liefern Bilder und suchen, einlesen müssen sie nichts.||sti only runs on the Mac. The Windows PCs supply images and search, but they do not have to read anything in.]]</p>
+<p class="warn"><strong>[[Vorher absprechen:||Agree on this first:]]</strong> [[Wer das Passwort hat, findet die Screenshots <strong>aller</strong> Geräte, auch versehentlich aufgenommene Chats oder Kontostände. Sag allen Beteiligten Bescheid, und lass Privates aus diesem Ordner heraus.||Anyone with the password can find the screenshots of <strong>all</strong> devices, including chats or bank balances captured by accident. Tell everyone involved, and keep private things out of this folder.]]</p>
+
+<ol class="steps">
+<li><h2>[[Zwei Ordner in der Cloud anlegen||Create two folders in the cloud]]</h2>
+  <p>[[Einer ist für die Bilder, einer für die fertige Datenbank. Sie liegen <strong>nebeneinander</strong>, nicht ineinander:||One is for the images, one for the finished database. They sit <strong>side by side</strong>, not one inside the other:]]</p>
+  <pre class="tree">[[Cloud
+├── Screenshots
+│   ├── PC-Empfang
+│   ├── PC-Werkstatt
+│   ├── PC-Buero
+│   └── Mac
+└── screentool-Suche||Cloud
+├── Screenshots
+│   ├── PC-Reception
+│   ├── PC-Workshop
+│   ├── PC-Office
+│   └── Mac
+└── screentool-search]]</pre>
+  <p>[[Die Unterordner sind wichtig: An ihnen siehst du später, von welchem Gerät ein Bild stammt. Verwende kurze, eindeutige Namen.||The subfolders matter: they tell you later which device an image comes from. Use short, clear names.]]</p></li>
+<li><h2>[[Windows: Screenshots in die Cloud speichern||Windows: save screenshots to the cloud]]</h2>
+  <p>[[Mache das auf jedem der drei PCs. Windows speichert Screenshots, die du mit Windows-Taste + Druck aufnimmst, in „Bilder“ und dort in „Screenshots“. Diesen Ordner kannst du umziehen:||Do this on each of the three PCs. Windows saves screenshots taken with Windows key + Print Screen in “Pictures”, in the folder “Screenshots”. You can move this folder:]]</p>
+  <ol><li>[[Klicke im Explorer mit der rechten Maustaste auf „Screenshots“ und dann auf „Eigenschaften“.||In Explorer, right-click “Screenshots”, then “Properties”.]]</li>
+    <li>[[Öffne die Registerkarte „Pfad“ und klicke auf „Verschieben“.||Open the “Location” tab and click “Move”.]]</li>
+    <li>[[Wähle den Unterordner dieses PCs in der Cloud, zum Beispiel „PC-Empfang“, und bestätige.||Choose this PC’s subfolder in the cloud, for example “PC-Reception”, and confirm.]]</li></ol>
+  <p>[[Benutzt ihr das Snipping Tool (Windows + Umschalt + S), sieh in dessen Einstellungen nach, ob und wohin es Bilder automatisch speichert, und wähle denselben Ordner. Mache danach einen Probe-Screenshot und prüfe, ob er in der Cloud ankommt.||If you use the Snipping Tool (Windows + Shift + S), check its settings to see whether and where it saves images automatically, and choose the same folder. Then take a test screenshot and check that it arrives in the cloud.]]</p></li>
+<li><h2>[[Mac: Screenshots in die Cloud speichern||Mac: save screenshots to the cloud]]</h2>
+  <p>[[Drücke Umschalt + Befehl + 5, klicke auf „Optionen“ und dann auf „Anderer Ort …“. Wähle den Unterordner „Mac“ in der Cloud.||Press Shift + Command + 5, click “Options”, then “Other Location…”. Choose the subfolder “Mac” in the cloud.]]</p></li>
+<li><h2>[[sti auf dem Mac einrichten||Set up sti on the Mac]]</h2>
+  @INSTALL@
+  <p>[[Danach stellst du in sti Folgendes ein:||Then change these settings in sti:]]</p>
+  <ol><li>[[Klicke in <b>Quellen & Einstellungen</b> auf <b>Ordner hinzufügen …</b> und wähle den ganzen Cloud-Ordner „Screenshots“. Die vier Unterordner sind dann automatisch dabei.||In <b>Sources & Settings</b>, click <b>Add Folder …</b> and choose the whole cloud folder “Screenshots”. The four subfolders are then included automatically.]]</li>
+    <li>[[Schalte <b>Online-Platzhalter von Sync-Diensten herunterladen und lesen</b> ein. Viele Cloud-Programme zeigen Dateien nur an und laden sie erst beim Öffnen. Mit dieser Einstellung holt der Mac sie, damit sti sie lesen kann. Das braucht Platz auf dem Mac.||Turn on <b>Download and read online placeholders of sync services</b>. Many cloud programs only display files and download them when you open them. With this setting the Mac fetches them so that sti can read them. This takes up space on the Mac.]]</li>
+    <li>[[Wähle bei <b>Publish-Ordner (darf im Sync-Ordner liegen)</b> den Ordner „screentool-Suche“.||Under <b>Publish folder (may be inside a sync folder)</b>, choose the folder “screentool-search”.]]</li>
+    <li>[[Schalte <b>Datenbanken im Publish-Ordner verschlüsseln</b> ein. Lege mit <b>Erzeugen</b> und <b>Speichern</b> ein Passwort fest und notiere es. Alle vier Plätze verwenden dasselbe.||Turn on <b>Encrypt databases in the publish folder</b>. Set a password with <b>Generate</b> and <b>Save</b>, and write it down. All four desks use the same one.]]</li>
+    <li>[[Wenn ihr Bildbeschreibungen möchtet, lade weiter unten das <b>KI-Modell</b>.||If you want image descriptions, download the <b>AI model</b> further down.]]</li></ol>
+  {{shot|sti-cloud|[[sti mit dem Cloud-Ordner Screenshots als Quelle und screentool-Suche als Publish-Ordner||sti with the cloud folder Screenshots as the source and screentool-search as the publish folder]]|[[Zwei verschiedene Ordner: oben kommen die Bilder herein, unten geht die Datenbank hinaus.||Two different folders: images come in at the top, the database goes out at the bottom.]]}}</li>
+<li><h2>[[Einlesen lassen und den Zeitplan einschalten||Read everything in and turn on the schedule]]</h2>
+  <p>[[Klicke in der <b>Übersicht</b> auf <b>Indizieren</b>. Beim ersten Mal kann das je nach Anzahl der Bilder Stunden dauern.||Click <b>Index</b> in the <b>Overview</b>. The first time, this can take hours, depending on the number of images.]]</p>
+  @AUTO@</li>
+<li><h2>[[stv auf den Windows-PCs einrichten||Set up stv on the Windows PCs]]</h2>
+  <p>[[Auch das machst du an jedem PC einmal:||Do this once on each PC, too:]]</p>
+  @WINDOWS@
+  <p>[[Danach öffnest du die gemeinsame Datenbank:||Then open the shared database:]]</p>
+  <ol><li>[[Klicke im Menü „Datei“ auf „Datenbank öffnen …“ und wähle im Cloud-Ordner „screentool-Suche“ die Datei <code>screentool.sqlite.enc</code>.||In the “File” menu, click “Open Database …” and choose the file <code>screentool.sqlite.enc</code> in the cloud folder “screentool-search”.]]</li>
+    <li>[[Gib das gemeinsame Passwort ein und setze das Häkchen bei <b>auf diesem Gerät merken</b>. Beim nächsten Start ist alles gleich da.||Enter the shared password and tick <b>remember on this device</b>. Next time you start stv, everything is there right away.]]</li></ol>
+  {{shot|stv-windows|[[stv.exe unter Windows 11 mit Testbildern||stv.exe on Windows 11 with test images]]|[[stv unter Windows, hier mit einfarbigen Testbildern.||stv on Windows, here with plain-coloured test images.]]}}</li>
+<li><h2>[[Gemeinsam suchen||Search together]]</h2>
+  <p>[[Die Kundin fragt nach dem Fehler 504. Am Empfang tippt man „504“, und da ist die Meldung aus der Werkstatt, samt Datum und Hinweis zur Lösung.||The customer asks about error 504. At reception you type “504”, and there is the message from the workshop, including the date and a hint on how to fix it.]]</p>
+  {{shot|stv-werkstatt|[[Suche nach 504 mit der Fehlermeldung aus der Werkstatt||Search for 504 with the error message from the workshop]]|[[Aufgenommen in der Werkstatt, gefunden am Empfang.||Captured in the workshop, found at reception.]]}}
+  <p>[[<strong>Nur Bilder eines Geräts sehen?</strong> Tippe den Namen seines Unterordners ins Suchfeld, zum Beispiel „PC-Buero“. Woher ein Bild kommt, zeigt die Spalte „Pfad“. Du schaltest sie unter <b>Spalten ▾</b> ein.||<strong>Only want to see one device’s images?</strong> Type the name of its subfolder into the search field, for example “PC-Office”. The “Path” column shows where an image comes from. You turn it on under <b>Columns ▾</b>.]]</p>
+  {{shot|stv-pfad|[[Suche nach dem Unterordner des Büro-PCs mit eingeblendeter Spalte Pfad||Search for the office PC’s subfolder with the Path column shown]]|[[Der Ordnername genügt als Suchwort.||The folder name works as a search word.]]}}</li>
+<li><h2>[[Das Original öffnen (freiwillig)||Open the original (optional)]]</h2>
+  <p>[[Die Vorschau reicht zum Lesen. Möchtest du am PC die echte Datei öffnen, klicke in stv links unten auf <b>Originaldateien …</b>, dann auf <b>Ordner wählen …</b>, und wähle den Cloud-Ordner „Screenshots“ auf diesem PC. Danach führen <b>Original öffnen</b> und <b>Im Explorer zeigen</b> in der Einzelansicht direkt zur Datei.||The preview is enough for reading. If you want to open the real file on the PC, click <b>Original files …</b> at the bottom left in stv, then <b>Choose folder …</b>, and choose the cloud folder “Screenshots” on this PC. After that, <b>Open original</b> and <b>Show in Explorer</b> in the detail view take you straight to the file.]]</p></li>
+</ol>
+
+<h2>[[Wie lange dauert es, bis ein neues Bild auffindbar ist?||How long until a new image can be found?]]</h2>
+<p>[[Ein neues Bild geht vier Stationen: vom PC in die Cloud, von dort auf den Mac, beim nächsten Lauf durch sti und als neue Datenbank zurück zu den PCs. Mit dem Zeitplan „jede Stunde“ dauert das meist gut eine Stunde. Ist der Mac aus, wartet alles, bis er wieder läuft. Suchen könnt ihr trotzdem, nur eben im bisherigen Stand.||A new image passes four stations: from the PC to the cloud, from there to the Mac, through sti on its next run, and back to the PCs as a new database. With the schedule “every hour” this usually takes a little over an hour. If the Mac is off, everything waits until it is running again. You can still search, just in the previous version.]]</p>
+
+<h2>[[Wenn etwas nicht klappt||If something does not work]]</h2>
+<dl class="help">
+  <dt>[[Ein Bild fehlt auf allen PCs||An image is missing on all PCs]]</dt><dd>[[Sieh auf dem Mac nach, ob die Datei im Cloud-Ordner angekommen ist. Klicke dann in sti auf <b>Indizieren</b>.||Check on the Mac whether the file has arrived in the cloud folder. Then click <b>Index</b> in sti.]]</dd>
+  <dt>[[Ein einzelner PC zeigt einen alten Stand||One PC shows an old version]]</dt><dd>[[Prüfe, ob sein Cloud-Programm läuft, und drücke in stv F5.||Check that its cloud program is running, and press F5 in stv.]]</dd>
+  <dt>[[sti lehnt den Publish-Ordner ab||sti rejects the publish folder]]</dt><dd>[[Er liegt vermutlich im Ordner „Screenshots“. Er muss daneben liegen, siehe Schritt 1.||It is probably inside the folder “Screenshots”. It has to be next to it, see step 1.]]</dd>
+  <dt>[[Jemand verlässt den Betrieb||Someone leaves the business]]</dt><dd>[[Lege in sti ein neues Passwort fest und klicke auf <b>Jetzt veröffentlichen</b>. Gib das neue nur an die übrigen weiter und nimm der Person den Zugriff auf den Cloud-Ordner. Kopien, die sie schon hat, bleiben für sie lesbar.||Set a new password in sti and click <b>Publish Now</b>. Pass the new one on only to those who remain, and remove the person’s access to the cloud folder. Copies they already have remain readable to them.]]</dd>
+</dl>

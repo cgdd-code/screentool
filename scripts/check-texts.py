@@ -157,6 +157,14 @@ for lang, f, stamp in (("de", "docs/anleitung.md", "Stand: Version "), ("en", "d
         if not (ROOT / "docs" / img).exists(): problems.append(f"{f}: Bild {img} fehlt")
 if len(shape) == 2 and shape["de"] != shape["en"]: problems.append("Die beiden Anleitungen haben nicht denselben Aufbau (Überschriften, Sprungmarken, Bilder, Tabellen)")
 
+for f in sorted((ROOT / "site/setup").glob("*.html")) + [ROOT / "site/build.py"]:   # <b> nur für Beschriftungen, die es im Programm gibt
+    t = f.read_text(encoding="utf-8")
+    for lang, i in (("de", 1), ("en", 2)):
+        part, pair = t, re.compile(r"\[\[((?:(?!\[\[|\]\]).)*?)\|\|((?:(?!\[\[|\]\]).)*?)\]\]", re.S)
+        while pair.search(part): part = pair.sub(lambda m: m[i], part)
+        for b in re.findall(r"<b>(.+?)</b>", part):
+            if plain(b) not in labels[lang]: problems.append(f"site/{f.name}: „{b}“ gibt es im Programm nicht ({lang}; <b> nur für Beschriftungen, sonst <strong>)")
+
 for p in problems: print("FEHLER", p, file=sys.stderr)
 if problems: sys.exit(1)
 print(f"Texte vollständig zweisprachig ({len(native)} App, {len(viewer)} Viewer), Anleitungen passen zu Version {version}")

@@ -66,3 +66,33 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
 .faq h1 { font-size: clamp(2rem, 4.5vw, 2.9rem); } .faq .toc { margin: 2rem 0 0; } .faq .toc ol { columns: auto; }
 .qa { padding: 2.4rem 0 1.2rem; border-bottom: 1px solid var(--line); } .qa h2 { font-size: clamp(1.35rem, 2.6vw, 1.65rem); } .qa ol { padding-left: 1.5rem; max-width: 66ch; } .qa li { margin: .45rem 0; }
 .more-help { margin-top: 2rem; }
+
+/* Einrichtungsbeispiele: Übersicht mit Konzeptdiagrammen und Schritt-für-Schritt-Seiten */
+a.card { color: var(--text); text-decoration: none; } a.card h3 { color: var(--link); } a.card:hover { border-color: var(--accent); }
+.cards.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.symbols { position: absolute; } .symbols symbol, .node svg, .flow-arrow svg, .roles svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.setup { padding-top: clamp(1.5rem, 4vw, 2.5rem); } .setup h1 { font-size: clamp(2rem, 4.5vw, 2.9rem); }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem 2rem; margin: 2rem 0; } .roles p { display: flex; gap: 1rem; margin: 0; } .roles svg { flex: none; width: 2.8rem; height: 2.8rem; color: var(--accent); }
+.case { margin-bottom: 1.6rem; } .case h2 { font-size: clamp(1.35rem, 2.6vw, 1.75rem); margin-bottom: .6rem; } .case h2 a { color: var(--text); text-decoration: none; } .case h2 a:hover { color: var(--link); text-decoration: underline; }
+.case-no { display: inline-block; margin: 0 0 .7rem; padding: .15rem .8rem; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .85rem; font-weight: 650; }
+.flow { display: flex; align-items: stretch; margin: 1.4rem 0; padding: 1.3rem 1.1rem; border-radius: 16px; background: linear-gradient(135deg, var(--soft), transparent 140%); border: 1px solid var(--line); }
+.flow-col { flex: 1.5 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: .7rem; }
+.node { background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: .8rem .4rem; text-align: center; font-size: .88rem; line-height: 1.35; overflow-wrap: break-word; }
+.node svg { display: block; width: 2.5rem; height: 2.5rem; margin: 0 auto .35rem; color: var(--accent); } .node strong, .node span { display: block; } .node span { color: var(--muted); font-size: .82rem; margin-top: .15rem; }
+.node.main { background: linear-gradient(var(--band-a), var(--band-b)); border-color: transparent; color: #fff; } .node.main svg { color: #fff; } .node.main span { color: #ffe9d6; }
+.flow-arrow { flex: .5 1 0; min-width: 5.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; padding: 0 .35rem; color: var(--accent); text-align: center; font-size: .78rem; line-height: 1.25; } .flow-arrow span { color: var(--muted); } .flow-arrow svg { width: 2.6rem; height: 1.3rem; }
+.flow-frame { flex: 4 1 0; min-width: 0; position: relative; display: flex; align-items: stretch; border: 2px dashed var(--accent); border-radius: 14px; padding: 2.6rem .8rem .8rem; } .flow-frame > p { position: absolute; top: .6rem; left: .9rem; margin: 0; font-size: .85rem; font-weight: 650; color: var(--link); max-width: none; }
+.guide .wrap { max-width: 860px; } .guide .flow { margin-inline: calc(-1 * min(130px, max(0px, (100vw - 860px) / 2 - 2rem))); } .guide h2 { font-size: clamp(1.35rem, 2.6vw, 1.65rem); margin-top: 2.6rem; }
+.guide li { margin: .45rem 0; } .guide .wrap > ul, .steps ul, .steps ol { max-width: 66ch; padding-left: 1.5rem; }
+.example { border-left: 5px solid var(--accent); margin-top: 2rem; } .example h2, .others h2 { font-size: 1.2rem; margin-top: 0; }
+.steps { list-style: none; margin: 2.2rem 0 0; padding: 0; counter-reset: step; } .steps > li { counter-increment: step; position: relative; padding: 0 0 1.4rem 3.6rem; margin: 0; } .steps > li:not(:last-child)::after { content: ""; position: absolute; left: 1.2rem; top: 3.2rem; bottom: -.6rem; width: 2px; background: var(--line); }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; } .steps > li > h2 { margin: 0 0 .8rem; padding-top: .25rem; }
+.step-shot { margin: 1.4rem 0; } .step-shot.phone img { width: min(100%, 300px); height: auto; border-radius: 28px; } .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 1.5rem; }
+.warn { background: var(--soft); border-radius: 12px; padding: .9rem 1.1rem; } .tree { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; overflow-x: auto; line-height: 1.5; font: .9rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.values { width: auto; margin-bottom: 1rem; } .values th { padding-right: 2rem; } .help dt { font-weight: 650; margin-top: 1rem; } .help dd { margin: .2rem 0 0; max-width: 68ch; } .others { margin-top: 3rem; } .others ul { padding-left: 1.3rem; }
+@media (max-width: 860px) {
+  .flow, .flow-frame { flex-direction: column; } .flow-col { flex-direction: row; flex-wrap: wrap; } .flow-col .node { flex: 1 1 7.5rem; }
+  .flow-arrow { flex-direction: row; padding: .6rem 0; gap: .6rem; font-size: .88rem; } .flow-arrow svg { transform: rotate(90deg); order: -1; } .flow, .flow-frame, .flow-col, .flow-arrow { flex-basis: auto; } .guide .flow { margin-inline: 0; }
+}
+@media (max-width: 520px) { .steps > li { padding-left: 0; } .steps > li::after { display: none; } .steps > li > h2 { padding-left: 3.2rem; min-height: 2.4rem; } }
+.steps ol + p, .steps ul + p { margin-top: 1.1rem; } .scroll + .note, .card + .note { margin-top: 1.2rem; }

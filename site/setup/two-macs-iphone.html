@@ -1,0 +1,83 @@
+<!-- title: [[Zwei Macs, ein iPhone findet alles||Two Macs, one iPhone finds everything]] -->
+<!-- description: [[Schritt für Schritt: zwei Macs mit verschiedenen Screenshots veröffentlichen verschlüsselt auf einen S3-Speicher, das iPhone durchsucht alle als Web-App. Mit Bildern.||Step by step: two Macs with different screenshots publish encrypted to S3 storage, and the iPhone searches them all as a web app. With pictures.]] -->
+<!-- summary: [[Auf jedem Mac liegen andere Screenshots. Beide legen ihre verschlüsselte Datenbank in denselben Online-Speicher. Dein iPhone durchsucht sie zusammen und zeigt, von welchem Mac ein Bild stammt.||Each Mac has different screenshots. Both put their encrypted database into the same online storage. Your iPhone searches them together and shows which Mac an image comes from.]] -->
+<!-- images: sti-s3 sti-gemeinsam iphone-verbinden iphone-suche iphone-detail -->
+<!--flow-->
+{{flow|[[Auf zwei Macs läuft jeweils sti mit eigenen Screenshots. Beide veröffentlichen verschlüsselt in denselben S3-Speicher, jeder in seinen eigenen Bereich. Das iPhone durchsucht beide mit stv als App.||sti runs on each of two Macs with their own screenshots. Both publish encrypted to the same S3 storage, each into its own area. The iPhone searches both with stv as an app.]]}}
+{{col}}{{node|image|[[Screenshots A||Screenshots A]]|[[auf dem MacBook||on the MacBook]]}}{{node|image|[[Screenshots B||Screenshots B]]|[[auf dem Mac im Büro||on the office Mac]]}}{{/col}}
+{{arrow|[[liest||reads]]}}
+{{col}}{{main|sti|[[sti auf dem MacBook||sti on the MacBook]]|[[eigene Datenbank||its own database]]}}{{main|sti|[[sti im Büro||sti in the office]]|[[eigene Datenbank||its own database]]}}{{/col}}
+{{arrow|[[verschlüsselt||encrypted]]}}
+{{col}}{{node|store|[[S3-Speicher||S3 storage]]|[[ein Bereich je Mac||one area per Mac]]}}{{/col}}
+{{arrow|[[liest nur||reads only]]}}
+{{col}}{{node|phone|iPhone|[[stv als App, sucht in beiden||stv as an app, searches both]]}}{{/col}}
+{{/flow}}
+<!--/flow-->
+<div class="card example"><h2>[[Beispiel: Jana ist viel unterwegs||Example: Jana is often on the move]]</h2>
+  <p>[[Auf Janas MacBook liegen private Screenshots: Hotel, Zahnarzt, Verabredungen. Auf dem Mac im Büro sind es Angebote, Rechnungen und Fehlermeldungen. Im Zug hat sie nur das iPhone dabei und braucht mal das eine, mal das andere. Sie möchte einmal suchen und beides finden.||Jana’s MacBook holds private screenshots: hotel, dentist, plans with friends. On the office Mac there are offers, invoices and error messages. On the train she only has her iPhone, and she needs sometimes one, sometimes the other. She wants to search once and find both.]]</p></div>
+
+<h2>[[Das brauchst du||What you need]]</h2>
+<ul>
+  <li>[[zwei Macs mit Apple-Chip und macOS 15, auf beiden sti in Version 0.12 oder neuer||two Macs with an Apple chip and macOS 15, both with sti version 0.12 or later]]</li>
+  <li>[[ein iPhone, für Face ID oder Touch ID mit iOS 18 oder neuer||an iPhone, with iOS 18 or later for Face ID or Touch ID]]</li>
+  <li>[[ein Konto bei einem Anbieter für S3-Speicher||an account with a provider of S3 storage]]</li>
+  <li>[[ein Passwort-Programm, das auf Mac und iPhone läuft, zum Beispiel „Passwörter“ von Apple||a password manager that works on Mac and iPhone, for example Apple’s “Passwords”]]</li>
+</ul>
+<p>[[<strong>Was ist S3?</strong> Eine verbreitete Art von Online-Speicher, den viele Firmen anbieten. Dein Speicherplatz dort heißt „Bucket“, auf Deutsch Eimer. Dieser Aufbau ist der aufwendigste der vier. Du richtest ihn aber nur einmal ein, und wer dir dabei hilft, braucht dein Passwort nicht zu kennen.||<strong>What is S3?</strong> A common type of online storage that many companies offer. Your storage space there is called a “bucket”. This setup takes the most work of the four. But you only do it once, and anyone who helps you does not need to know your password.]]</p>
+
+<ol class="steps">
+<li><h2>[[Den Online-Speicher vorbereiten||Prepare the online storage]]</h2>
+  <p>[[Melde dich bei deinem Anbieter an und erledige dort vier Dinge. Die Knöpfe heißen überall etwas anders, die Fachwörter sind gleich.||Sign in to your provider and do four things there. The buttons have slightly different names everywhere, but the technical terms are the same.]]</p>
+  <ol><li>[[Lege einen <strong>privaten Bucket</strong> an, zum Beispiel mit dem Namen „meine-screenshots“.||Create a <strong>private bucket</strong>, for example with the name “my-screenshots”.]]</li>
+    <li>[[Lege einen <strong>Schlüssel zum Schreiben</strong> an („Read/Write“), der nur für diesen Bucket gilt. Ihn bekommen die Macs.||Create a <strong>key for writing</strong> (“Read/Write”) that is valid for this bucket only. The Macs get this one.]]</li>
+    <li>[[Lege einen zweiten <strong>Schlüssel nur zum Lesen</strong> an („Read only“), ebenfalls nur für diesen Bucket. Ihn bekommt das iPhone. Geht es verloren, kann damit niemand etwas löschen, und du sperrst einfach diesen Schlüssel.||Create a second <strong>key for reading only</strong> (“Read only”), also for this bucket only. The iPhone gets this one. If the phone is lost, nobody can delete anything with it, and you simply block this key.]]</li>
+    <li>[[Erlaube den Zugriff aus dem Browser. Diese Einstellung heißt <strong>CORS</strong>. Trage die Werte aus der Tabelle ein.||Allow access from the browser. This setting is called <strong>CORS</strong>. Enter the values from the table.]]</li></ol>
+  <div class="scroll"><table class="values"><tbody>
+    <tr><th scope="row">Origins</th><td><code>https://cgdd-code.github.io</code></td></tr>
+    <tr><th scope="row">Methods</th><td><code>GET</code>, <code>HEAD</code></td></tr>
+    <tr><th scope="row">Headers</th><td><code>*</code></td></tr>
+    <tr><th scope="row">Expose Headers</th><td><code>ETag</code></td></tr></tbody></table></div>
+  <p>[[Ein Schlüssel besteht immer aus zwei Teilen: der Schlüssel-ID und dem geheimen Schlüssel. Lege beide Paare in dein Passwort-Programm. Den geheimen Teil zeigen viele Anbieter nur ein einziges Mal. Ein durchgespieltes Beispiel mit einem Anbieter steht in der <a href="@REPO@/blob/main/docs/[[referenz||reference]].md">technischen Referenz</a>.||A key always has two parts: the key ID and the secret key. Put both pairs into your password manager. Many providers show the secret part only once. The <a href="@REPO@/blob/main/docs/[[referenz||reference]].md">technical reference</a> walks through an example with one provider.]]</p></li>
+<li><h2>[[Den ersten Mac einrichten||Set up the first Mac]]</h2>
+  @INSTALL@
+  <p>[[Wähle in <b>Quellen & Einstellungen</b> mit <b>Ordner hinzufügen …</b> die Screenshots dieses Macs. Dann:||In <b>Sources & Settings</b>, use <b>Add Folder …</b> to choose the screenshots of this Mac. Then:]]</p>
+  <ol><li>[[Gib ihm bei <b>Name dieses Macs</b> einen Namen, den du wiedererkennst, hier „MacBook“.||Under <b>Name of this Mac</b>, give it a name you will recognize, here “MacBook”.]]</li>
+    <li>[[Lege unter <b>Verschlüsselung</b> ein Passwort fest: kleiner Pfeil an <b>Erzeugen</b>, dann <b>Kürzer zum Abtippen (130 Bit)</b>, dann <b>Speichern</b>. Lege es auch in dein Passwort-Programm.||Set a password under <b>Encryption</b>: small arrow next to <b>Generate</b>, then <b>Shorter for typing (130 bits)</b>, then <b>Save</b>. Put it into your password manager, too.]]</li>
+    <li>[[Trage unter <b>S3-Speicher</b> Adresse, Bucket und den Schlüssel zum <strong>Schreiben</strong> ein. Klicke auf <b>Speichern und testen</b>.||Under <b>S3 storage</b>, enter the address, bucket and the key for <strong>writing</strong>. Click <b>Save and Test</b>.]]</li>
+    <li>[[Klicke in der <b>Übersicht</b> auf <b>Indizieren</b> und warte, bis alles fertig und hochgeladen ist.||In the <b>Overview</b>, click <b>Index</b> and wait until everything is finished and uploaded.]]</li></ol>
+  {{shot|sti-s3|[[Abschnitt S3-Speicher in sti mit Beispielwerten||The S3 storage section in sti with sample values]]|[[Der Zugang zum Online-Speicher mit erfundenen Werten. Auf beiden Macs trägst du dasselbe ein.||Access to the online storage with made-up values. You enter the same on both Macs.]]}}</li>
+<li><h2>[[Den zweiten Mac dazunehmen||Add the second Mac]]</h2>
+  <p>[[Installiere sti auch auf dem Mac im Büro und wähle dort <strong>dessen</strong> Screenshots. Name: „Mac im Büro“. Alles andere ist gleich: dieselbe Adresse, derselbe Bucket, derselbe Schlüssel, <strong>dasselbe Passwort</strong>.||Install sti on the office Mac as well and choose <strong>its</strong> screenshots there. Name: “Office Mac”. Everything else is the same: same address, same bucket, same key, <strong>same password</strong>.]]</p>
+  <p>[[Klicke auf <b>Indizieren</b>. Beim ersten Veröffentlichen hält sti an und fragt nach, weil dort schon das MacBook veröffentlicht. Klicke auf <b>Gemeinsam veröffentlichen</b>. Der zweite Mac bekommt dann einen eigenen Bereich, und beide kommen sich nicht in die Quere. Diese Frage kommt nur einmal.||Click <b>Index</b>. The first time it publishes, sti stops and asks, because the MacBook already publishes there. Click <b>Publish Together</b>. The second Mac then gets its own area, and the two do not get in each other’s way. sti asks this only once.]]</p>
+  {{shot|sti-gemeinsam|[[sti meldet, dass schon ein anderer Mac veröffentlicht, mit den Knöpfen Gemeinsam veröffentlichen und Ersetzen||sti reports that another Mac already publishes there, with the buttons Publish Together and Replace]]|[[Ein Schutz, kein Fehler: Es wurde noch nichts überschrieben. Im Bild ist das Ziel ein Ordner, bei S3 sieht es genauso aus.||A safeguard, not an error: nothing has been overwritten. In the picture the destination is a folder; it looks the same with S3.]]}}
+  <p class="warn"><strong>[[Nicht verwechseln:||Do not mix them up:]]</strong> [[<b>Ersetzen …</b> wirft die veröffentlichte Datenbank des MacBooks weg. Das ist nur richtig, wenn du das MacBook nicht mehr benutzt.||<b>Replace …</b> throws away the published database of the MacBook. That is only right if you no longer use the MacBook.]]</p></li>
+<li><h2>[[stv als App aufs iPhone legen||Put stv on the iPhone as an app]]</h2>
+  <p>[[Im App Store findest du stv nicht. Es ist eine Webseite, die sich wie eine App ablegen lässt.||You will not find stv in the App Store. It is a web page that you can add like an app.]]</p>
+  <ol><li>[[Öffne auf dem iPhone in <strong>Safari</strong> die Adresse <a href="@ROOT@app/">cgdd-code.github.io/screentool/app</a>.||On the iPhone, open the address <a href="@ROOT@app/">cgdd-code.github.io/screentool/app</a> in <strong>Safari</strong>.]]</li>
+    <li>[[Tippe auf „Teilen“, das Quadrat mit dem Pfeil nach oben, und dann auf „Zum Home-Bildschirm“.||Tap “Share”, the square with the arrow pointing up, then “Add to Home Screen”.]]</li>
+    <li>[[Schließe Safari und öffne stv über das neue Symbol. Erst jetzt geht es weiter, denn die App merkt sich alles getrennt von Safari.||Close Safari and open stv from the new icon. Only continue now, because the app remembers everything separately from Safari.]]</li></ol></li>
+<li><h2>[[Das iPhone verbinden||Connect the iPhone]]</h2>
+  <ol><li>[[Tippe auf <b>Mit S3-Speicher verbinden …</b>||Tap <b>Connect to S3 storage …</b>]]</li>
+    <li>[[Trage dieselbe Adresse und denselben Bucket ein, diesmal aber den Schlüssel zum <strong>Lesen</strong>. Am bequemsten kopierst du alles aus deinem Passwort-Programm.||Enter the same address and the same bucket, but this time the key for <strong>reading</strong>. The easiest way is to copy everything from your password manager.]]</li>
+    <li>[[Schalte <b>auf diesem Gerät merken</b> ein und tippe auf <b>Verbinden</b>.||Turn on <b>remember on this device</b> and tap <b>Connect</b>.]]</li>
+    <li>[[Gib das Passwort ein, das du auf den Macs festgelegt hast.||Enter the password you set on the Macs.]]</li>
+    <li>[[stv fragt, ob du beim nächsten Mal Face ID nutzen möchtest. Tippe auf <b>Einrichten</b>.||stv asks whether you want to use Face ID next time. Tap <b>Set up</b>.]]</li></ol>
+  {{phone|iphone-verbinden|[[Eingabefenster für den S3-Speicher auf dem Handy||Input form for the S3 storage on the phone]]|[[Die Zugangsdaten tippst du nur einmal ein. Die Werte sind erfunden.||You enter the access details only once. The values are made up.]]}}</li>
+<li><h2>[[Unterwegs suchen||Search on the go]]</h2>
+  <p>[[Jana steht am Empfang des Hotels und tippt „Buchung“: Der Treffer kommt vom MacBook. Kurz darauf fragt ein Kunde nach der Rechnung für das Stadtrad. Sie tippt „Rechnung“, und der Treffer kommt vom Mac im Büro. Umschalten muss sie nichts.||Jana is at the hotel reception and types “booking”: the result comes from the MacBook. A little later a customer asks about the invoice for the city bike. She types “invoice”, and the result comes from the office Mac. There is nothing to switch.]]</p>
+  <div class="phones">{{phone|iphone-suche|[[Trefferliste auf dem Handy mit Bildern von beiden Macs||Results on the phone with images from both Macs]]|[[Bilder von beiden Macs in einer Liste.||Images from both Macs in one list.]]}}
+  {{phone|iphone-detail|[[Einzelansicht auf dem Handy mit Angabe des Macs||Detail view on the phone showing which Mac]]|[[Unter „Datei“ steht, auf welchem Mac das Bild liegt.||Under “File” you see which Mac the image is on.]]}}</div>
+  <p>[[Über den Trichter oben kannst du unter <b>Mac</b> auch nur einen der beiden durchsuchen. Die Suche geht sogar ohne Internet. Bilder, die du noch nie geöffnet hast, brauchen allerdings eine Verbindung.||With the funnel at the top you can also search just one of the two under <b>Mac</b>. The search even works without the internet. Images you have never opened do need a connection, though.]]</p></li>
+<li><h2>[[Auf beiden Macs den Zeitplan einschalten||Turn on the schedule on both Macs]]</h2>
+  @AUTO@</li>
+</ol>
+
+<h2>[[Wie sicher ist das?||How safe is this?]]</h2>
+<p>[[Auf den Online-Speicher kommt nur Verschlüsseltes. Der Anbieter kann weder Bilder noch Texte lesen. Entschlüsselt wird erst auf deinem iPhone. Auch die Webseite, von der die App stammt, bekommt deine Daten und Passwörter nicht.||Only encrypted data goes to the online storage. The provider can read neither images nor texts. Decryption happens on your iPhone. The website the app comes from does not receive your data or passwords either.]]</p>
+
+<h2>[[Wenn etwas nicht klappt||If something does not work]]</h2>
+<dl class="help">
+  <dt>[[Das iPhone bekommt keine Verbindung||The iPhone cannot connect]]</dt><dd>[[Meist fehlt die CORS-Einstellung aus Schritt 1, oder in der Adresse ist ein Tippfehler.||Usually the CORS setting from step 1 is missing, or there is a typo in the address.]]</dd>
+  <dt>[[Ein Mac fehlt in der Suche||One Mac is missing from the search]]</dt><dd>[[Über den Treffern steht der Grund. Oft hat dieser Mac ein anderes Passwort oder noch nichts veröffentlicht.||The reason is shown above the results. Often this Mac has a different password or has not published anything yet.]]</dd>
+  <dt>[[Du hast ein Android-Handy||You have an Android phone]]</dt><dd>[[Das geht genauso. Öffne die Adresse in Chrome und wähle im Menü „App installieren“.||That works the same way. Open the address in Chrome and choose “Install app” in the menu.]]</dd>
+</dl>

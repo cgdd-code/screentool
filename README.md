@@ -45,6 +45,8 @@ You need a Mac with an Apple chip and macOS 15 or newer. Download the `.dmg` fil
 
 How long indexing takes, how much storage you need and how to search on an iPhone: [frequently asked questions](https://cgdd-code.github.io/screentool/faq/).
 
+Step by step with pictures: [four example setups](https://cgdd-code.github.io/screentool/setup/) – one Mac, Mac plus Windows, two Macs plus iPhone, and a shared cloud folder for several computers.
+
 Command line, S3 setup, building and tests: [technical reference](docs/reference.md). Architecture decisions: [`docs/adr/`](docs/adr) (in German).
 
 ### Built with AI
@@ -111,6 +113,8 @@ Alle Screenshots zeigen erfundene Daten.
 Du brauchst einen Mac mit Apple-Chip und macOS 15 oder neuer. Lade die `.dmg`-Datei aus den [Releases](https://github.com/cgdd-code/screentool/releases/latest) und folge der [Anleitung](docs/anleitung.md). Die Apps sind nicht von Apple beglaubigt, deshalb fragt macOS beim ersten Öffnen nach. Zum Suchen unter Windows liegt dort auch eine `.zip`-Datei mit dem screentool-viewer (stv).
 
 Wie lange die Indizierung dauert, wie viel Speicher du brauchst und wie du auf dem iPhone suchst: [häufige Fragen](https://cgdd-code.github.io/screentool/de/faq/).
+
+Schritt für Schritt mit Bildern: [vier Beispiele zum Einrichten](https://cgdd-code.github.io/screentool/de/setup/) – ein Mac, Mac und Windows, zwei Macs und iPhone sowie ein gemeinsamer Cloud-Ordner für mehrere Computer.
 
 Kommandozeile, S3-Einrichtung, Bauen und Tests: [technische Referenz](docs/referenz.md). Architekturentscheidungen: [`docs/adr/`](docs/adr).
 

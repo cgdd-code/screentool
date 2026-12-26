@@ -40,6 +40,8 @@
   `scripts/check-texts.py` vergleicht ihn mit der Programmversion.
 - **Häufige Fragen** (`site/faq.html`, zweisprachig): Bei jeder neuen oder geänderten Funktion prüfen, ob sie eine neue Frage rechtfertigt oder eine Antwort überholt
   (auch die Messwerte zu Dauer und S3-Speicher). Vorhandene ids nicht ändern. Startseite, strukturierte Daten und Sitemap erzeugt `site/build.py` daraus.
+- **Beispiele zum Einrichten** (`site/setup/`): je Fall eine Vorlage für beide Sprachen, Bau und Kürzel in `site/build.py`. Dateinamen sind Adressen und bleiben fest. Ändert sich ein Ablauf
+  oder eine Beschriftung, Text und Bilder (`docs/bilder/setup-*-de.png` und `-en.png`, nur künstliche Daten) mitpflegen.
 - Fehler nie verschlucken: pro Bild in `pipeline_state.last_error` bzw. `index_run.notes` speichern.
 - Build/Test: `swift build`, `swift run st-selftest`, Web: `web/build.sh` und `web/test`, Windows: `dotnet run --project windows/stv-test` und Workflow „Windows“.
 - Jedes Programm führt sichtbar zur Anleitung und zur Projektseite auf GitHub.

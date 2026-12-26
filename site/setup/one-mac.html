@@ -1,0 +1,59 @@
+<!-- title: [[Ein Mac, alles an einem Ort||One Mac, everything in one place]] -->
+<!-- description: [[Schritt für Schritt: screentool-indexer (sti) auf einem einzelnen Mac einrichten, Screenshots einlesen, suchen und lokal veröffentlichen. Mit Bildern.||Step by step: set up screentool-indexer (sti) on a single Mac, read in screenshots, search and publish locally. With pictures.]] -->
+<!-- summary: [[Der einfachste Fall. Du sammelst und suchst auf demselben Mac. Nichts verlässt das Gerät, und du brauchst nur ein einziges Programm.||The simplest case. You collect and search on the same Mac. Nothing leaves the device, and you need only one program.]] -->
+<!-- images: sti-quellen sti-fertig sti-suche stv-detail -->
+<!--flow-->
+{{flow|[[Screenshots auf dem Mac werden von sti gelesen. Gesucht wird direkt in sti. Zusätzlich legt sti eine Kopie im Publish-Ordner auf demselben Mac ab.||sti reads the screenshots on the Mac. You search directly in sti. In addition, sti puts a copy into the publish folder on the same Mac.]]}}
+{{frame|[[Dein Mac: alles bleibt hier||Your Mac: everything stays here]]}}
+{{col}}{{node|image|Screenshots|[[dein gewohnter Ordner||your usual folder]]}}{{/col}}
+{{arrow|[[liest||reads]]}}
+{{col}}{{main|sti|sti|[[erkennt Text, beschreibt Bilder||recognizes text, describes images]]}}{{/col}}
+{{arrow|[[liefert||provides]]}}
+{{col}}{{node|search|[[Suche in sti||Search in sti]]|[[„Viewer“ und „KI-Abfragen“||“Viewer” and “AI Queries”]]}}{{node|folder|[[Publish-Ordner||Publish folder]]|[[Kopie auf diesem Mac||copy on this Mac]]}}{{/col}}
+{{/frame}}
+{{/flow}}
+<!--/flow-->
+<div class="card example"><h2>[[Beispiel: Anna und ihr MacBook||Example: Anna and her MacBook]]</h2>
+  <p>[[Anna macht von allem Wichtigen schnell einen Screenshot: Hotelbuchung, Zahnarzttermin, Rechnung. Nach zwei Jahren liegen 1.500 Bilder in einem Ordner, alle heißen „Bildschirmfoto …“. Sie möchte „Zahnarzt“ eintippen und den Termin sehen. Ein zweites Gerät hat sie nicht, und ins Internet soll nichts.||Anna quickly takes a screenshot of everything important: hotel booking, dentist appointment, invoice. After two years there are 1,500 images in one folder, all called “Screenshot …”. She wants to type “dentist” and see the appointment. She has no second device, and nothing should go to the internet.]]</p></div>
+
+<h2>[[Das brauchst du||What you need]]</h2>
+<ul>
+  <li>[[einen Mac mit Apple-Chip (M1 oder neuer) und macOS 15 oder neuer||a Mac with an Apple chip (M1 or later) and macOS 15 or later]]</li>
+  <li>[[für die Bildbeschreibungen rund 3,1 GB freien Platz, sie sind freiwillig||about 3.1 GB of free space for the image descriptions, which are optional]]</li>
+  <li>[[etwa 15 Minuten Zeit, danach arbeitet der Mac allein weiter||about 15 minutes, after that the Mac carries on by itself]]</li>
+</ul>
+<p>[[Den screentool-viewer (stv) brauchst du hier nicht. Die Suche ist in screentool-indexer (sti) schon eingebaut.||You do not need screentool-viewer (stv) here. The search is already built into screentool-indexer (sti).]]</p>
+
+<ol class="steps">
+<li><h2>[[Programm laden und öffnen||Download and open the program]]</h2>
+  @INSTALL@</li>
+<li><h2>[[Sag sti, wo deine Screenshots liegen||Tell sti where your screenshots are]]</h2>
+  <p>[[Klicke links auf <b>Quellen & Einstellungen</b>, dann auf <b>Ordner hinzufügen …</b>, und wähle den Ordner mit deinen Screenshots. Unterordner sind automatisch dabei.||Click <b>Sources & Settings</b> on the left, then <b>Add Folder …</b>, and choose the folder with your screenshots. Subfolders are included automatically.]]</p>
+  <p>[[Du weißt nicht, wo sie liegen? Normalerweise legt der Mac sie auf den Schreibtisch. Drücke Umschalt + Befehl + 5 und klicke auf „Optionen“: Dort steht der Ort, und du kannst einen eigenen Ordner festlegen. Ein eigener Ordner ist praktischer als der ganze Schreibtisch.||Not sure where they are? Normally the Mac puts them on the desktop. Press Shift + Command + 5 and click “Options”: the location is shown there, and you can set a folder of your own. A separate folder is handier than the whole desktop.]]</p>
+  {{shot|sti-quellen|[[Einstellungen von sti mit dem Quellordner, darunter der Publish-Ordner||Settings of sti with the source folder and, below it, the publish folder]]|[[Oben der Ordner mit den Screenshots. sti liest ihn nur und verändert nichts darin.||At the top, the folder with the screenshots. sti only reads it and changes nothing in it.]]}}</li>
+<li><h2>[[KI-Modell laden (freiwillig)||Download the AI model (optional)]]</h2>
+  <p>[[Weiter unten findest du <b>KI-Modell</b>. Klicke auf <b>Herunterladen</b>. Das dauert je nach Internetanschluss ein paar Minuten und ist nur einmal nötig. Danach beschreibt sti jedes Bild in einem Satz, ohne Internet und auf deinem Mac.||Further down you will find <b>AI model</b>. Click <b>Download</b>. This takes a few minutes, depending on your internet connection, and is only needed once. After that, sti describes every image in a sentence, on your Mac and without the internet.]]</p>
+  <p>[[Wozu das gut ist: Auf dem Foto eines roten Fahrrads steht nirgends „Fahrrad“. Erst die Beschreibung macht es auffindbar. Lässt du den Schritt aus, funktioniert die Suche nach Text im Bild trotzdem.||Why this helps: a photo of a red bicycle does not say “bicycle” anywhere. Only the description makes it findable. If you skip this step, searching for text in the images still works.]]</p></li>
+<li><h2>[[Einen Ordner für die lokale Kopie wählen||Choose a folder for the local copy]]</h2>
+  <p>[[„Veröffentlichen“ heißt bei screentool nur: sti legt eine fertige Kopie der Datenbank in einen Ordner, den du bestimmst. Ist das ein Ordner auf deinem Mac, bleibt alles auf deinem Mac.||In screentool, “publishing” only means that sti puts a finished copy of the database into a folder you choose. If that is a folder on your Mac, everything stays on your Mac.]]</p>
+  <p>[[Wähle bei <b>Publish-Ordner (darf im Sync-Ordner liegen)</b> zum Beispiel einen neuen Ordner „screentool“ in „Dokumente“. Er darf nicht im Ordner mit den Screenshots liegen. Wähle danach auch einen <b>Backup-Ordner</b>, am besten auf einer externen Festplatte.||Under <b>Publish folder (may be inside a sync folder)</b>, choose for example a new folder “screentool” in “Documents”. It must not be inside the folder with the screenshots. Then choose a <b>Backup folder</b> as well, ideally on an external drive.]]</p>
+  <p class="note">[[Für die Suche in sti ist die Kopie nicht nötig. Sie lohnt sich, wenn du später doch ein zweites Gerät dazunimmst oder die Datenbank mit einem anderen Programm öffnen möchtest.||You do not need the copy to search in sti. It is useful if you add a second device later or want to open the database with another program.]]</p></li>
+<li><h2>[[Einlesen lassen||Let sti read everything in]]</h2>
+  <p>[[Klicke links auf <b>Übersicht</b> und oben rechts auf <b>Indizieren</b>. „Indizieren“ heißt: sti sieht sich jedes Bild einmal an und merkt sich, was darauf steht.||Click <b>Overview</b> on the left and <b>Index</b> at the top right. “Indexing” means that sti looks at each image once and remembers what it says.]]</p>
+  <p>[[Die Texterkennung geht schnell. Eine Beschreibung dauert auf einem schnellen Mac etwa 10 Sekunden pro Bild. Annas 1.500 Bilder sind also in gut vier Stunden fertig, am besten über Nacht. Du kannst jederzeit abbrechen, beim nächsten Mal geht es dort weiter.||Text recognition is fast. A description takes about 10 seconds per image on a fast Mac. So Anna’s 1,500 images are done in a little over four hours, ideally overnight. You can stop at any time, and it continues from there next time.]]</p>
+  {{shot|sti-fertig|[[Übersicht von sti: alle acht Beispielbilder sind vollständig verarbeitet||Overview of sti: all eight sample images are fully processed]]|[[Vier grüne Haken: Alles ist eingelesen.||Four green ticks: everything has been read in.]]}}</li>
+<li><h2>[[Suchen||Search]]</h2>
+  <p>[[Klicke links auf <b>Viewer</b> und tippe „Zahnarzt“. Der Termin erscheint sofort, obwohl die Datei nur „Bildschirmfoto …“ heißt. Ein Klick auf den Treffer zeigt ihn groß.||Click <b>Viewer</b> on the left and type “dental”. The appointment appears immediately, although the file is only called “Screenshot …”. Click the result to see it in full size.]]</p>
+  {{shot|sti-suche|[[Suche nach dem Zahnarzt mit einem Treffer||Search for the dentist with one result]]|[[Ein Wort genügt. Über das Trichter-Symbol filterst du nach Zeitraum, Kategorie und Tags.||One word is enough. The funnel icon lets you filter by period, category and tags.]]}}
+  {{shot|stv-detail|[[Einzelansicht mit dem Zahnarzttermin, der Beschreibung und dem erkannten Text||Detail view with the dentist appointment, the description and the recognized text]]|[[In der Einzelansicht stehen Beschreibung, erkannter Text und Speicherort.||The detail view shows description, recognized text and location.]]}}
+  <p>[[Mit <b>KI-Abfragen</b> kannst du auch in ganzen Sätzen fragen, zum Beispiel: „Wann ist mein Termin beim Zahnarzt?“ Dafür brauchst du das KI-Modell aus Schritt 3.||With <b>AI Queries</b> you can also ask in whole sentences, for example: “When is my dentist appointment?” You need the AI model from step 3 for this.]]</p></li>
+<li><h2>[[Neue Bilder automatisch aufnehmen||Add new images automatically]]</h2>
+  @AUTO@</li>
+</ol>
+
+<h2>[[Wenn etwas nicht klappt||If something does not work]]</h2>
+<dl class="help">
+  <dt>[[Ein neuer Screenshot fehlt in der Suche||A new screenshot is missing from the search]]</dt><dd>[[Klicke in der Übersicht auf <b>Indizieren</b>. Prüfe auch, ob das Bild wirklich im gewählten Ordner liegt.||Click <b>Index</b> in the overview. Also check that the image really is in the folder you chose.]]</dd>
+  <dt>[[Es gibt keine Beschreibungen||There are no descriptions]]</dt><dd>[[Lade das KI-Modell aus Schritt 3 und klicke danach in der Übersicht auf <b>Fehlendes nachholen</b>.||Download the AI model from step 3, then click <b>Complete Missing Results</b> in the overview.]]</dd>
+  <dt>[[Du bekommst zu viele Treffer||You get too many results]]</dt><dd>[[Tippe ein zweites Wort dazu, oder klicke auf das Trichter-Symbol und entferne unter <b>Suchen in</b> einzelne Häkchen.||Add a second word, or click the funnel icon and untick some of the boxes under <b>Search in</b>.]]</dd>
+</dl>

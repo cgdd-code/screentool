@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="[[de||en]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>@TITLE@ | screentool</title>
+<meta name="description" content="@DESCRIPTION@">
+<link rel="canonical" href="@BASE@[[de/||]]@PAGE@">
+<link rel="alternate" hreflang="en" href="@BASE@@PAGE@">
+<link rel="alternate" hreflang="de" href="@BASE@de/@PAGE@">
+<link rel="alternate" hreflang="x-default" href="@BASE@@PAGE@">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="screentool">
+<meta property="og:locale" content="[[de_DE||en_GB]]">
+<meta property="og:title" content="@TITLE@">
+<meta property="og:description" content="@DESCRIPTION@">
+<meta property="og:url" content="@BASE@[[de/||]]@PAGE@">
+<meta property="og:image" content="@BASE@img/social-[[de||en]].png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#AD6533">
+<link rel="icon" href="@ROOT@img/stv.svg" type="image/svg+xml">
+<link rel="stylesheet" href="@ROOT@style.css">
+@SCHEMA@
+</head>
+<body>
+<!-- Symbole der Konzeptdiagramme, bewusst ohne Firmenlogos -->
+<svg class="symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="i-image" viewBox="0 0 48 48"><rect x="12" y="8" width="30" height="24" rx="3"/><path d="M12 14H9a3 3 0 0 0-3 3v20a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-2M16 28l7-8 5 5 4-4 6 7"/><circle cx="34" cy="15" r="2"/></symbol>
+  <symbol id="i-mac" viewBox="0 0 48 48"><rect x="9" y="10" width="30" height="21" rx="3"/><path d="M4 37h40M19 37l1-2h8l1 2"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="24" rx="3"/><path d="M24 32v7M15 40h18"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 48 48"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 38h6"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 48 48"><path d="M14 37a9 9 0 0 1-1-18 12 12 0 0 1 23-2 10 10 0 0 1-1 20Z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 48 48"><path d="M6 14a3 3 0 0 1 3-3h9l4 5h17a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z"/></symbol>
+  <symbol id="i-store" viewBox="0 0 48 48"><ellipse cx="24" cy="12" rx="15" ry="5"/><path d="M9 12v24c0 3 7 5 15 5s15-2 15-5V12M9 24c0 3 7 5 15 5s15-2 15-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 48 48"><circle cx="21" cy="21" r="12"/><path d="m30 30 11 11"/></symbol>
+  <symbol id="i-sti" viewBox="0 0 48 48"><rect x="9" y="10" width="30" height="21" rx="3"/><path d="M4 37h40M16 17h16M16 21h16M16 25h9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 48 24"><path d="M3 12h40M34 4l9 8-9 8"/></symbol>
+</svg>
+@HEADER@
+
+<main id="main">
+@CONTENT@
+</main>
+
+@FOOTER@
+</body>
+</html>

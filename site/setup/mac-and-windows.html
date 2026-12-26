@@ -1,0 +1,71 @@
+<!-- title: [[Mac sammelt, Windows sucht mit||The Mac collects, Windows searches too]] -->
+<!-- description: [[Schritt für Schritt: Screenshots auf dem Mac einlesen und mit stv.exe auf einem Windows-PC durchsuchen, über einen verschlüsselten Cloud-Ordner. Mit Bildern.||Step by step: read in screenshots on the Mac and search them with stv.exe on a Windows PC, using an encrypted cloud folder. With pictures.]] -->
+<!-- summary: [[Deine Screenshots liegen auf dem Mac, aber du sitzt auch am Windows-PC. Ein Cloud-Ordner bringt eine verschlüsselte Kopie zum PC, dort suchst du mit stv.||Your screenshots are on the Mac, but you also use a Windows PC. A cloud folder brings an encrypted copy to the PC, where you search with stv.]] -->
+<!-- images: sti-verschluesselt stv-windows stv-passwort stv-karten -->
+<!--flow-->
+{{flow|[[Auf dem Mac liest sti die Screenshots und legt eine verschlüsselte Kopie in einen Cloud-Ordner. Der Windows-PC öffnet diese Kopie mit stv.||On the Mac, sti reads the screenshots and puts an encrypted copy into a cloud folder. The Windows PC opens this copy with stv.]]}}
+{{frame|[[Dein Mac||Your Mac]]}}
+{{col}}{{node|image|Screenshots|[[bleiben auf dem Mac||stay on the Mac]]}}{{/col}}
+{{arrow|[[liest||reads]]}}
+{{col}}{{main|sti|sti|[[erkennt Text, beschreibt Bilder||recognizes text, describes images]]}}{{/col}}
+{{/frame}}
+{{arrow|[[verschlüsselte Kopie||encrypted copy]]}}
+{{col}}{{node|cloud|[[Cloud-Ordner||Cloud folder]]|[[auf beiden Geräten gleich||the same on both devices]]}}{{/col}}
+{{arrow|[[öffnet mit Passwort||opens with password]]}}
+{{col}}{{node|pc|[[Windows-PC||Windows PC]]|[[sucht mit stv.exe||searches with stv.exe]]}}{{/col}}
+{{/flow}}
+<!--/flow-->
+<div class="card example"><h2>[[Beispiel: Tom arbeitet an zwei Geräten||Example: Tom works on two devices]]</h2>
+  <p>[[Tom macht seine Screenshots am MacBook. Im Arbeitszimmer steht aber ein Windows-PC, und dort fragt er sich: „Wie hoch war noch die Garantie auf die Espressomaschine?“ Er möchte am PC suchen, ohne jedes Mal das MacBook aufzuklappen. Beide Geräte nutzen schon denselben Cloud-Speicher.||Tom takes his screenshots on the MacBook. But there is a Windows PC in his study, and that is where he wonders: “How long was the warranty on the espresso machine?” He wants to search on the PC without opening the MacBook every time. Both devices already use the same cloud storage.]]</p></div>
+
+<h2>[[Das brauchst du||What you need]]</h2>
+<ul>
+  <li>[[einen Mac mit Apple-Chip (M1 oder neuer) und macOS 15 oder neuer||a Mac with an Apple chip (M1 or later) and macOS 15 or later]]</li>
+  <li>[[einen PC mit Windows 10 oder 11 (64 Bit)||a PC with Windows 10 or 11 (64-bit)]]</li>
+  <li>[[einen Cloud-Speicher, dessen Ordner auf beiden Geräten erscheint, zum Beispiel iCloud Drive, OneDrive, Dropbox oder Nextcloud||cloud storage whose folder appears on both devices, for example iCloud Drive, OneDrive, Dropbox or Nextcloud]]</li>
+</ul>
+<p>[[Auf dem PC musst du nichts einlesen. Er bekommt die fertige Datenbank samt Vorschaubildern.||There is nothing to read in on the PC. It gets the finished database, including preview images.]]</p>
+
+<ol class="steps">
+<li><h2>[[sti auf dem Mac einrichten||Set up sti on the Mac]]</h2>
+  @INSTALL@
+  <p>[[Klicke in <b>Quellen & Einstellungen</b> auf <b>Ordner hinzufügen …</b> und wähle deine Screenshots. Wenn du Bildbeschreibungen möchtest, lade darunter das <b>KI-Modell</b>. Ausführlich steht das in <a href="@ROOT@[[de/||]]setup/one-mac/">Beispiel 1</a>.||In <b>Sources & Settings</b>, click <b>Add Folder …</b> and choose your screenshots. If you want image descriptions, download the <b>AI model</b> further down. <a href="@ROOT@[[de/||]]setup/one-mac/">Example 1</a> explains this in detail.]]</p></li>
+<li><h2>[[Ein Passwort festlegen||Set a password]]</h2>
+  <p>[[In Screenshots steht viel Privates. Deshalb verschlüsselt sti die Kopie, bevor sie in die Cloud geht. Dein Cloud-Anbieter sieht dann nur Buchstabensalat.||Screenshots contain a lot of private information. That is why sti encrypts the copy before it goes to the cloud. Your cloud provider then only sees gibberish.]]</p>
+  <ol><li>[[Gehe zum Abschnitt <b>Verschlüsselung</b>.||Go to the section <b>Encryption</b>.]]</li>
+    <li>[[Klicke auf den kleinen Pfeil an <b>Erzeugen</b> und wähle <b>Kürzer zum Abtippen (130 Bit)</b>.||Click the small arrow next to <b>Generate</b> and choose <b>Shorter for typing (130 bits)</b>.]]</li>
+    <li>[[Schreibe das Passwort auf oder lege es in dein Passwort-Programm, dann klicke auf <b>Speichern</b>.||Write the password down or put it into your password manager, then click <b>Save</b>.]]</li></ol>
+  <p class="warn"><strong>[[Wichtig:||Important:]]</strong> [[Ohne dieses Passwort lässt sich die Kopie nicht öffnen, und niemand kann es wiederherstellen.||Without this password the copy cannot be opened, and nobody can recover it.]]</p></li>
+<li><h2>[[Den Cloud-Ordner als Ziel wählen||Choose the cloud folder as the destination]]</h2>
+  <p>[[Lege in deinem Cloud-Speicher einen neuen Ordner an, zum Beispiel „screentool“. Wähle ihn bei <b>Publish-Ordner (darf im Sync-Ordner liegen)</b> aus. Schalte <b>Datenbanken im Publish-Ordner verschlüsseln</b> und <b>Nach jedem Lauf veröffentlichen</b> ein.||Create a new folder in your cloud storage, for example “screentool”. Select it under <b>Publish folder (may be inside a sync folder)</b>. Turn on <b>Encrypt databases in the publish folder</b> and <b>Publish after every run</b>.]]</p>
+  {{shot|sti-verschluesselt|[[Abschnitt Verschlüsselung in sti mit eingeschalteter Verschlüsselung||The Encryption section in sti with encryption turned on]]|[[Oben das Ziel im Cloud-Ordner, unten die eingeschaltete Verschlüsselung. Das Passwort ist schon gespeichert.||At the top the destination in the cloud folder, at the bottom encryption turned on. The password is already saved.]]}}</li>
+<li><h2>[[Einlesen und veröffentlichen||Read in and publish]]</h2>
+  <p>[[Klicke in der <b>Übersicht</b> auf <b>Indizieren</b>. Am Ende legt sti zwei Dateien in den Cloud-Ordner:||Click <b>Index</b> in the <b>Overview</b>. At the end, sti puts two files into the cloud folder:]]</p>
+  <ul><li><code>screentool.sqlite.enc</code>: [[mit großen Vorschaubildern, die richtige Wahl für den PC||with large preview images, the right choice for the PC]]</li><li><code>screentool-lite.sqlite.enc</code>: [[kleiner, nur mit Mini-Bildern||smaller, with thumbnails only]]</li></ul>
+  <p>[[Warte, bis dein Cloud-Programm beide hochgeladen hat.||Wait until your cloud program has uploaded both.]]</p></li>
+<li><h2>[[stv auf dem Windows-PC öffnen||Open stv on the Windows PC]]</h2>
+  @WINDOWS@
+  {{shot|stv-windows|[[stv.exe unter Windows 11 mit drei Testbildern||stv.exe on Windows 11 with test images]]|[[So sieht stv unter Windows aus, hier mit einfarbigen Testbildern.||This is what stv looks like on Windows, here with plain-coloured test images.]]}}</li>
+<li><h2>[[Datenbank wählen und Passwort eingeben||Choose the database and enter the password]]</h2>
+  <ol><li>[[Klicke im Menü „Datei“ auf „Datenbank öffnen …“.||In the “File” menu, click “Open Database …”.]]</li>
+    <li>[[Gehe in deinen Cloud-Ordner und wähle <code>screentool.sqlite.enc</code>.||Go to your cloud folder and choose <code>screentool.sqlite.enc</code>.]]</li>
+    <li>[[Gib das Passwort aus Schritt 2 ein. Ist es dein eigener PC, setze das Häkchen bei <b>auf diesem Gerät merken</b>.||Enter the password from step 2. If it is your own PC, tick <b>remember on this device</b>.]]</li></ol>
+  {{shot|stv-passwort|[[stv fragt nach dem Passwort der verschlüsselten Datenbank||stv asks for the password of the encrypted database]]|[[Nur mit deinem Passwort wird aus der Datei wieder etwas Lesbares.||Only your password turns the file back into something readable.]]}}
+  <p>[[Beim nächsten Start öffnet stv dieselbe Datei von selbst.||Next time you start stv, it opens the same file by itself.]]</p></li>
+<li><h2>[[Am PC suchen||Search on the PC]]</h2>
+  <p>[[Tom tippt „Garantie“. Vor ihm steht das Angebot: fünf Jahre. Das Bild sieht er groß, obwohl die Originaldatei nur auf dem MacBook liegt, denn die Vorschaubilder stecken in der Datenbank.||Tom types “warranty”. There is the offer: five years. He sees the image in large, although the original file is only on the MacBook, because the preview images are part of the database.]]</p>
+  {{shot|stv-karten|[[Kartenansicht mit den Beispiel-Screenshots||Card view with the sample screenshots]]|[[Die Ansicht „Karten“ zeigt große Vorschaubilder. In stv.exe sieht sie genauso aus.||The “Cards” view shows large preview images. It looks the same in stv.exe.]]}}</li>
+<li><h2>[[Aktuell bleiben||Stay up to date]]</h2>
+  @AUTO@
+  <p>[[Ist stv auf dem PC gerade offen, klicke im Menü „Datei“ auf „Neu laden“ oder drücke F5. Dann siehst du auch die neuesten Bilder.||If stv is already open on the PC, click “Reload” in the “File” menu or press F5. Then you see the latest images, too.]]</p></li>
+</ol>
+
+<h2>[[Ohne Cloud-Speicher?||No cloud storage?]]</h2>
+<p>[[Du kannst die Datei auch auf einem USB-Stick mitnehmen oder in einen Ordner im Heimnetz legen. Hast du einen eigenen Server oder ein NAS mit WebDAV, trage es in sti unter <b>WebDAV-Server</b> ein. In stv.exe öffnest du es über „Datei“ und „WebDAV-Verbindung …“, dann holt sich stv neue Fassungen selbst.||You can also carry the file on a USB stick or put it into a folder on your home network. If you have your own server or a NAS with WebDAV, enter it in sti under <b>WebDAV server</b>. In stv.exe, open it via “File” and “WebDAV Connection …”, and stv fetches new versions by itself.]]</p>
+
+<h2>[[Wenn etwas nicht klappt||If something does not work]]</h2>
+<dl class="help">
+  <dt>[[Auf dem PC fehlen neue Bilder||New images are missing on the PC]]</dt><dd>[[Klicke in sti auf <b>Jetzt veröffentlichen</b>, warte auf die Cloud und drücke in stv F5.||Click <b>Publish Now</b> in sti, wait for the cloud and press F5 in stv.]]</dd>
+  <dt>[[Das Passwort wird abgelehnt||The password is rejected]]</dt><dd>[[Achte auf Groß- und Kleinschreibung. Nach einem Wechsel gilt das neue Passwort erst, wenn sti wieder veröffentlicht hat.||Check upper and lower case. After a change, the new password only applies once sti has published again.]]</dd>
+  <dt>[[„Im Explorer zeigen“ findet kein Original||“Show in Explorer” finds no original]]</dt><dd>[[Das ist hier normal, denn die Originale liegen auf dem Mac. Zum Ansehen und Lesen genügen die Vorschaubilder.||That is normal here, because the originals are on the Mac. The preview images are enough for viewing and reading.]]</dd>
+</dl>
