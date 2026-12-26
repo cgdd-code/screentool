@@ -96,6 +96,47 @@ try
     using (var db = Open("sealed", true)) Check((await Fails(() => Sync(db))).Contains("unverschlüsselt"), "  auch für die andere Fassung und nach einem Neustart");
     RemoteDatabase.RemoveCache(Source("sealed"), cache);
     using (var db = Open("sealed")) Check(await Sync(db), "  nach dem Trennen wieder möglich");
+
+    Console.WriteLine("4b) Mehrere Macs");
+    string A = new('a', 16), B = new('b', 16), C = new('c', 16);
+    string List(string root, params string[] macs) => $"{{\"v\":1,\"root\":\"{root}\",\"macs\":[{string.Join(",", macs.Select(m => $"\"{m}\""))}]}}";
+    foreach (var bad in new[] { "", "[]", "{}", "{\"v\":2,\"macs\":[]}", List("", "../../etc/passwd"), List(A.ToUpperInvariant()), List(A, B + "\\n"), "{\"v\":1,\"macs\":[1]}", List(A, [.. Enumerable.Repeat(B, 33)]) })
+        Check((await Fails(() => { MacRegistry.Parse(Encoding.UTF8.GetBytes(bad)); return Task.CompletedTask; })).Length > 0, $"Liste abgelehnt: {bad[..Math.Min(50, bad.Length)]}");
+    foreach (var d in new[] { "ordner", "macs" })
+    {
+        Put($"{d}/{full}", Plain(1)); Put($"{d}/macs/{B}/{full}", Plain(2)); Put($"{d}/macs/{B}/{lite}", Plain(5, 20)); Put($"{d}/macs/{C}/{full}.enc", Encrypted(3));
+    }
+    var folder = Path.Combine(server, "ordner"); var opened = Path.Combine(folder, full);
+    Check(ViewerMacs.Beside(opened) == ViewerMacs.None, "Ordner: ohne macs.json keine weiteren Macs");
+    Put("ordner/macs.json", Encoding.UTF8.GetBytes(List(A, B, C)));
+    var beside = ViewerMacs.Beside(opened);
+    Check(beside.Root == A && beside.Files.Select(f => f.Id).SequenceEqual([B, C]) && beside.Path(C)!.EndsWith(".enc") && beside.Notes.Count == 0, "  Nachbarn gefunden, auch verschlüsselt");
+    Check(ViewerMacs.Beside(opened, Plain(1).Length + 1000).Path(B)!.EndsWith(lite) && beside.Path("../x") is null, "  zusammen zu groß: kompakte Fassung");
+    Directory.Delete(Path.Combine(folder, "macs", C), true);
+    Check(ViewerMacs.Beside(opened) is { Files.Count: 1, Notes.Count: 1 }, "  fehlende Datenbank: Hinweis, übrige bleiben");
+    foreach (var bad in new[] { List("", "../x"), new string(' ', 20_000) }) { Put("ordner/macs.json", Encoding.UTF8.GetBytes(bad)); Check(ViewerMacs.Beside(opened) is { Files.Count: 0, Notes.Count: 1 }, "  unbrauchbare Liste: Hinweis"); }
+
+    void Listed(string text) => Put("macs/macs.json", Encoding.UTF8.GetBytes(text));
+    RemoteMacs.Snapshot Now() => RemoteMacs.Cached(Source("macs"), cache)!;
+    byte[] Of(string id) => File.ReadAllBytes(Now().Macs.Path(id)!);
+    using (var m = new RemoteMacs(Source("macs"), pw, cache) { RetryDelay = 0.01 })
+    {
+        Task Load() => m.SyncAsync((_, _) => { }, default);
+        await Load(); var single = Now(); Check(single.Macs is { Files.Count: 0, Notes.Count: 0 }, "WebDAV: ein Mac wie bisher");
+        Listed(List(A, B, C)); await Load(); var both = Now();
+        Check(both.Macs.Root == A && Of(B).SequenceEqual(Plain(2)) && Of(C).SequenceEqual(Encrypted(3)) && both.Fingerprint != single.Fingerprint, "  weitere Macs geladen, als neue Fassung erkennbar");
+        await Load(); Check(Now().Fingerprint == both.Fingerprint, "  unverändert: gleicher Stand");
+        Put($"macs/macs/{B}/{full}", Plain(7)); await Load(); Check(Of(B).SequenceEqual(Plain(7)) && Now().Fingerprint != both.Fingerprint, "  neue Fassung nur bei einem weiteren Mac");
+        Put($"macs/macs/{C}/{full}", Plain(8)); File.Delete(Path.Combine(server, "macs", "macs", C, full + ".enc")); await Load();
+        Check(Of(C).SequenceEqual(Encrypted(3)) && Now().Macs.Notes.Count == 1, "  Klartext statt Verschlüsseltem: abgelehnt, bisherige Kopie bleibt");
+        Listed(List(A, B)); await Load(); Check(Now().Macs is { Files.Count: 2, Notes.Count: 1 }, "  verschwundener Mac: Hinweis, letzte Fassung bleibt");
+        Listed("kaputt"); await Load(); Check(Now().Macs is { Files.Count: 2, Notes.Count: 1 }, "  kaputte Liste: Hinweis, bisheriger Stand bleibt");
+        Listed(new string(' ', 20_000)); await Load(); Check(Now().Macs is { Files.Count: 2, Notes.Count: 1 }, "  übergroße Liste ebenso");
+    }
+    Listed(List(A, B));
+    using (var m = new RemoteMacs(Source("macs"), pw, cache, 900_000) { RetryDelay = 0.01 }) { await m.SyncAsync((_, _) => { }, default); Check(Of(B).SequenceEqual(Plain(5, 20)), "  zusammen zu groß: kompakte Fassung vom Server"); }
+    var count = Directory.GetDirectories(cache).Length; RemoteMacs.RemoveCache(Source("macs"), cache);
+    Check(Directory.GetDirectories(cache).Length == count - 4 && !Directory.GetFiles(cache, "macs-*").Any(), "  Trennen entfernt alle Kopien");
 }
 finally { python.Kill(); }
 

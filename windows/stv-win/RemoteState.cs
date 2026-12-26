@@ -6,7 +6,7 @@ internal sealed class RemoteState : IDisposable
     private static readonly string Cache = Path.Combine(Settings.Folder, "webdav");
     private readonly Settings settings;
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 300_000 };
-    private RemoteDatabase? database;
+    private RemoteMacs? database;
     private CancellationTokenSource stop = new();
     private Task? checking;
     private DateTime checkedAt;
@@ -28,7 +28,7 @@ internal sealed class RemoteState : IDisposable
     }
 
     public RemoteSource? Source => settings.WebDav;
-    public (string Path, RemoteDatabase.Copy Info)? Copy => Source is { } s ? RemoteDatabase.Cached(s, Cache) : null;
+    public RemoteMacs.Snapshot? Copy => Source is { } s ? RemoteMacs.Cached(s, Cache) : null;
 
     /// <summary>Prüft Anmeldung und Inhalt, speichert erst danach. Leeres Passwort = das gespeicherte verwenden.</summary>
     public async Task ConnectAsync(string url, string user, string password, bool compact)
@@ -50,7 +50,7 @@ internal sealed class RemoteState : IDisposable
         Stop();
         Credentials.Delete(s.Account);
         Credentials.Delete(s.DatabaseAccount);
-        RemoteDatabase.RemoveCache(s, Cache);
+        RemoteMacs.RemoveCache(s, Cache);
         settings.WebDav = null;
         settings.UsesWebDav = false;
         settings.Save();
@@ -94,7 +94,7 @@ internal sealed class RemoteState : IDisposable
                     Set(Lang.T("Kein WebDAV-Passwort gespeichert – bitte neu verbinden", "No WebDAV password stored – please connect again"), false);
                     return;
                 }
-                database = new RemoteDatabase(source, pw, Cache);
+                database = new RemoteMacs(source, pw, Cache);
             }
             // Progress<T> meldet im Fenster-Thread; bei jedem Block wäre das zu oft.
             var last = 0L;
@@ -111,7 +111,7 @@ internal sealed class RemoteState : IDisposable
             }, ct), ct);
             if (ct.IsCancellationRequested) return;
             checkedAt = DateTime.UtcNow;
-            var fresh = shown is not null && Copy is { } c && c.Info.Sha256 != shown;
+            var fresh = shown is not null && Copy is { } c && c.Fingerprint != shown;
             Set(fresh ? Lang.T("Auf dem Server liegt eine neue Fassung der Datenbank. Suche und Filter bleiben erhalten.", "There is a new version of the database on the server. Search and filters are kept.")
                       : Lang.T($"WebDAV: aktuell, geprüft um {DateTime.Now:t}", $"WebDAV: up to date, checked at {DateTime.Now:t}"), fresh);
             if (shown is null) FirstCopy?.Invoke();
@@ -127,7 +127,7 @@ internal sealed class RemoteState : IDisposable
 
     private static string Size(long n) => n >= 1_000_000_000 ? $"{n / 1e9:0.0} GB" : $"{n / 1e6:0.0} MB";
     private void Set(string status, bool fresh) { Status = status; HasNew = fresh; Changed?.Invoke(); }
-    public void MarkShown() { shown = Copy?.Info.Sha256; if (HasNew) Set(Lang.T($"WebDAV: aktuell, geprüft um {DateTime.Now:t}", $"WebDAV: up to date, checked at {DateTime.Now:t}"), false); }
+    public void MarkShown() { shown = Copy?.Fingerprint; if (HasNew) Set(Lang.T($"WebDAV: aktuell, geprüft um {DateTime.Now:t}", $"WebDAV: up to date, checked at {DateTime.Now:t}"), false); }
     public void MarkHidden() => shown = null;
     public void Dispose() { Stop(); timer.Dispose(); }
 }

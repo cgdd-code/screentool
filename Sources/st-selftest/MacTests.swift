@@ -202,3 +202,60 @@ func macFixture(base: URL, store: IndexStore) async throws {
     }
     await b.close(); await c.close()
 }
+
+/// stv: weitere Macs neben einer lokalen Datenbank und auf einem WebDAV-Server finden.
+func viewerMacTests(base: URL) async throws {
+    print("16) Mehrere Macs in stv")
+    let fm = FileManager.default, dir = base.appendingPathComponent("viewer-macs").path, root = dir + "/dav", cache = dir + "/cache", pw = "Grün-Käse-42-tüv"
+    let a = "aaaaaaaaaaaaaaaa", b = "bbbbbbbbbbbbbbbb", c = "cccccccccccccccc"
+    func put(_ rel: String, _ note: String, pad: Int = 0, sealed: Bool = false) throws {
+        let to = root + "/" + rel, plain = dir + "/bau.sqlite"
+        try fm.createDirectory(atPath: (to as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+        for p in [plain, to] { try? fm.removeItem(atPath: p) }
+        let db = try Database(path: plain); try Schema.prepare(db, path: plain)
+        try db.run("INSERT INTO meta(key,value) VALUES('note',?),('pad',?)", note, String(repeating: "x", count: pad)); db.close()
+        if sealed { try SealedFile.seal(plain, to: to, password: pw) } else { try fm.moveItem(atPath: plain, toPath: to) }
+    }
+    func list(_ place: String, _ text: String) throws { try text.write(toFile: root + "/" + place + "/macs.json", atomically: true, encoding: .utf8) }
+    func note(_ path: String?) throws -> String? { guard let path else { return nil }; let db = try Database(path: path, mode: .readOnly); defer { db.close() }; return try db.scalar("SELECT value FROM meta WHERE key = 'note'").text }
+
+    // MARK: Ordner
+    let main = root + "/o/" + Publisher.fullName
+    try put("o/" + Publisher.fullName, "A"); check(ViewerMacs.beside(main) == ViewerMacs(), "ohne macs.json keine weiteren Macs, kein Hinweis")
+    try list("o", #"{"v":1,"root":"\#(a)","macs":["\#(b)","\#(c)"]}"#)
+    try put("o/macs/\(b)/" + Publisher.fullName, "B", pad: 300_000); try put("o/macs/\(b)/" + Publisher.liteName, "b klein"); try put("o/macs/\(c)/" + Publisher.fullName + ".enc", "C", sealed: true)
+    var m = ViewerMacs.beside(main)
+    check(try m.root == a && m.files.map(\.id) == [b, c] && note(m.path(b)) == "B" && m.path(c)?.hasSuffix(".enc") == true && m.notes.isEmpty, "Nachbarn gefunden, auch verschlüsselt")
+    check(try note(ViewerMacs.beside(main, limit: Publisher.fileSize(main) + 1000).path(b)) == "b klein", "zusammen zu groß: kompakte Fassung")
+    try put("o/" + Publisher.liteName, "a klein"); check(try note(ViewerMacs.beside(root + "/o/" + Publisher.liteName).path(b)) == "b klein", "kompakt geöffnet: überall kompakt")
+    try fm.removeItem(atPath: root + "/o/macs/" + c); m = ViewerMacs.beside(main); check(m.files.map(\.id) == [b] && m.notes.count == 1, "fehlende Datenbank: Hinweis, übrige bleiben")
+    check(ViewerMacs.beside(root + "/o/kopie.sqlite") == ViewerMacs(), "andere Dateinamen: nur diese Datei")
+    for bad in [#"{"v":1,"macs":["../../../etc"]}"#, String(repeating: " ", count: 20_000)] { try list("o", bad); m = ViewerMacs.beside(main); check(m.files.isEmpty && m.notes.count == 1, "unbrauchbare Liste: Hinweis, keine Dateien") }
+    let j = try JSONSerialization.jsonObject(with: m.json()) as? [String: Any]; check(j?["macs"] as? [String] == [] && (j?["notes"] as? [String])?.count == 1, "Übergabe an die Oberfläche")
+
+    // MARK: WebDAV
+    let server = Process(), pipe = Pipe()
+    server.executableURL = URL(fileURLWithPath: "/usr/bin/env"); server.standardOutput = pipe
+    server.arguments = ["python3", "-I", URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../scripts/test/webdav_server.py").standardizedFileURL.path, root]
+    try server.run(); defer { server.terminate() }
+    guard let port = Int(String(decoding: pipe.fileHandleForReading.availableData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)) else { throw SealError("WebDAV-Testserver startet nicht") }
+    let s = try RemoteSource(url: "http://127.0.0.1:\(port)/w", user: "tester", compact: false)
+    func open(limit: Int64 = ViewerMacs.limit) async throws -> RemoteMacs { let r = try RemoteMacs(source: s, password: "geheim-für-test", cache: cache, limit: limit); await r.setRetryDelay(0.01); return r }
+    func now() -> RemoteMacs.Snapshot? { RemoteMacs.cached(s, cache: cache) }
+    try put("w/" + Publisher.fullName, "A"); var r = try await open(); try await r.sync()
+    check(try note(now()?.path) == "A" && now()?.macs.files.isEmpty == true && now()?.macs.notes.isEmpty == true, "ein Mac: wie bisher")
+    let single = now()?.fingerprint
+    try list("w", #"{"v":1,"root":"\#(a)","macs":["\#(b)","\#(c)"]}"#); try put("w/macs/\(b)/" + Publisher.fullName, "B", pad: 300_000); try put("w/macs/\(b)/" + Publisher.liteName, "b klein"); try put("w/macs/\(c)/" + Publisher.fullName + ".enc", "C", sealed: true)
+    try await r.sync(); let both = now()
+    check(try both?.macs.files.map(\.id) == [b, c] && note(both?.macs.path(b)) == "B" && both?.fingerprint != single && both?.macs.root == a, "weitere Macs geladen, als neue Fassung erkennbar")
+    try await r.sync(); check(now() == both, "unverändert: gleicher Stand")
+    try put("w/macs/\(b)/" + Publisher.fullName, "B2", pad: 300_000); try await r.sync(); check(try note(now()?.macs.path(b)) == "B2" && now()?.fingerprint != both?.fingerprint, "neue Fassung nur bei einem weiteren Mac")
+    try put("w/macs/\(c)/" + Publisher.fullName, "untergeschoben"); try fm.removeItem(atPath: root + "/w/macs/\(c)/" + Publisher.fullName + ".enc"); try await r.sync()
+    check(now()?.macs.path(c)?.hasSuffix(".enc") == true && now()?.macs.notes.count == 1, "Klartext statt Verschlüsseltem bei einem weiteren Mac: abgelehnt, bisherige Kopie bleibt")
+    try list("w", #"{"v":1,"root":"\#(a)","macs":["\#(b)"]}"#); try await r.sync(); check(now()?.macs.files.map(\.id) == [b, c] && now()?.macs.notes.count == 1, "verschwundener Mac: Hinweis, letzte Fassung bleibt")
+    try list("w", "kaputt"); try await r.sync(); check(now()?.macs.files.map(\.id) == [b, c] && now()?.macs.notes.count == 1, "kaputte Liste: Hinweis, bisheriger Stand bleibt")
+    try list("w", #"{"v":1,"root":"\#(a)","macs":["\#(b)"]}"#); r = try await open(limit: 100_000); try await r.sync(); check(try note(now()?.macs.path(b)) == "b klein", "zusammen zu groß: kompakte Fassung vom Server")
+    try fm.removeItem(atPath: root + "/w/" + Publisher.fullName)
+    do { try await r.sync(); check(false, "Hauptdatenbank fehlt") } catch { check(try note(now()?.path) == "A" && now()?.macs.path(b) != nil, "Hauptdatenbank fehlt: Fehler, Kopien bleiben nutzbar") }
+    try RemoteMacs.removeCache(s, cache: cache); check(try fm.contentsOfDirectory(atPath: cache).isEmpty, "Trennen entfernt alle Kopien, auch die der weiteren Macs")
+}

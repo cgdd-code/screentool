@@ -160,6 +160,37 @@ def s3_checks(p, data, shots, name):
     finally: server.kill(); shutil.rmtree(tmp, ignore_errors=True)
 
 
+def shell_checks(browser, data, shots):
+    """Wie stv.app und stv.exe die Datenbanken weiterer Macs übergeben: /db, /db/macs, /db/<Kennung>."""
+    print("4) Native Hülle")
+    host, one, two = "http://127.0.0.1:8799", (data / "ordner/screentool.sqlite").read_bytes(), (data / f"ordner/macs/{B}/screentool.sqlite").read_bytes()
+    state = {"list": {"root": A, "macs": [B, C, "../x"], "notes": ["Hinweis der Hülle"]}, "b": two}
+    def answer(route):
+        path = route.request.url[len(host):]; asked.append(path); cors = {"Access-Control-Allow-Origin": "*"}
+        body = {"/db": one, "/db/macs": json.dumps(state["list"]).encode() if state["list"] else None, f"/db/{B}": state["b"]}.get(path)
+        route.fulfill(status=200 if body is not None else 404, body=body or b"", headers=cors)
+    asked = []; ctx = browser.new_context(locale="de-DE", viewport={"width": 1200, "height": 800}); page = ctx.new_page(); page.route(host + "/**", answer)
+    page.add_init_script("""window.STV_NATIVE = { password: false, webdav: true, remote: true, reveal: 'x' }; window.calls = [];
+      window.webkit = { messageHandlers: { stv: { postMessage: async (m) => { calls.push(m); return m.cmd === 'folders' ? { folders: {} } : { status: 'ok' }; } } } };""")
+    opened(page); go = lambda keep=False: page.evaluate("([u, k]) => window.stv.openURL(u, 'screentool.sqlite', { keep: k })", [host + "/db", keep])
+    go(); settle(page); note = page.inner_text("#macs-note")
+    check(count(page) == 9 and boxes(page) == 2 and "Hinweis der Hülle" in note and "Status 404" in note, "weitere Macs geladen, fehlender genannt")
+    check(not any(".." in p for p in asked), "ungültige Kennung wird nicht abgefragt")
+    page.fill("#q", "bahnhof"); settle(page); n = count(page); page.locator("#f-macs input").nth(1).check(); settle(page); go(True); settle(page)
+    check(page.input_value("#q") == "bahnhof" and page.locator("#f-macs input").nth(1).is_checked() and boxes(page) == 2 and n >= count(page) >= 1, "neue Fassung: Suche und Filter „Mac“ bleiben")
+    page.fill("#q", ""); page.locator("#f-macs input").nth(1).uncheck(); settle(page)
+    # Originale: gleicher Quellordner auf zwei Macs wird getrennt zugeordnet
+    page.click("#origins-btn"); page.wait_for_selector("#origins[open]"); page.wait_for_timeout(200); check(page.locator("#or-roots tr").count() >= 2, "Originalordner beider Macs"); page.click("#or-close")
+    page.select_option("#sort", "size_desc"); settle(page); page.locator("#list tbody tr").first.click(); page.wait_for_selector("#detail[open]"); page.click("#d-open"); page.wait_for_timeout(100)
+    sent = page.evaluate("calls.filter((c) => c.cmd === 'open').pop()"); roots = {p[0] if isinstance(p, list) else p["root"] for p in sent["file"]["places"]}
+    check(len(roots) == 2 and "/Users/zwei" in roots, f"Original wird an den Orten beider Macs gesucht ({len(roots)})"); page.click("#d-close")
+    con_dir = pathlib.Path(tempfile.mkdtemp(prefix="stv-macs-")); old = con_dir / "alt.sqlite"; old.write_bytes(two); con = sqlite3.connect(old); con.execute("UPDATE meta SET value = '2020-01-01T00:00:00Z' WHERE key = 'published_at'")
+    con.execute("UPDATE meta SET value = (SELECT 'zweite-uuid') WHERE key = 'db_uuid'"); con.commit(); con.close(); b = sqlite3.connect(old); b.execute("UPDATE meta SET value = '2027-01-01T00:00:00Z' WHERE key = 'published_at'"); b.commit(); b.close(); state["b"] = old.read_bytes(); go(True); settle(page)
+    b = sqlite3.connect(old); b.execute("UPDATE meta SET value = '2020-01-01T00:00:00Z' WHERE key = 'published_at'"); b.commit(); b.close(); state["b"] = old.read_bytes(); go(True); settle(page)
+    check("ältere Fassung" in page.inner_text("#macs-note"), "ältere Fassung eines weiteren Macs: Warnung"); shutil.rmtree(con_dir)
+    state["list"] = None; go(); settle(page); check(count(page) == 6 and not page.is_visible("#f-macs-box") and not page.is_visible("#macs-note"), "Hülle ohne weitere Macs: alles wie bisher"); ctx.close()
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--data", required=True); ap.add_argument("--browser", default="chromium", choices=["chromium", "firefox", "webkit"]); ap.add_argument("--shots"); a = ap.parse_args()
     data = pathlib.Path(a.data) / "macs-web"; shots = pathlib.Path(a.shots) if a.shots else None
@@ -167,7 +198,7 @@ if __name__ == "__main__":
     print(f"Mehrere Macs ({a.browser})")
     with sync_playwright() as p:
         tmp = pathlib.Path(tempfile.mkdtemp(prefix="stv-macs-")); browser = getattr(p, a.browser).launch()
-        try: files_checks(browser, data, tmp, shots)
+        try: files_checks(browser, data, tmp, shots); shell_checks(browser, data, shots)
         finally: browser.close(); shutil.rmtree(tmp)
         s3_checks(p, data, shots, a.browser)
     print(f"\n{passes} bestanden, {failures} fehlgeschlagen"); sys.exit(1 if failures else 0)

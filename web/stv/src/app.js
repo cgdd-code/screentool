@@ -360,6 +360,7 @@
     let list;
     try { const r = await fetch(url + "/macs"); if (!r.ok) return; list = await r.json(); } catch { return; }   // ältere Hülle oder nur ein Mac
     const from = meta, notes = [...(list.notes || [])];
+    if (list.root && list.root !== meta.mac_id) notes.push(T`Achtung: Die Hauptdatenbank gehört zu einem anderen Mac als in der Liste der Macs angegeben.`);
     let any = false;
     for (const id of (list.macs || []).filter(STVMacs.isID)) {
       try {
@@ -367,7 +368,7 @@
         if (!r.ok) throw new Error("Status " + r.status);
         const bytes = new Uint8Array(await r.arrayBuffer());
         if (from !== meta) return;
-        if (await addMac(bytes, { id })) any = true; else throw new Error(T`Passwort nicht eingegeben.`);
+        if (await addMac(bytes, { id })) { any = true; if (NATIVE?.remote) checkSeen(macs.find((m, n) => n && m.id === id).meta, (t) => notes.push(t)); } else throw new Error(T`Passwort nicht eingegeben.`);
       } catch (e) { notes.push(T`Ein weiterer Mac fehlt in der Suche: ${e.message}`); }
     }
     if (from !== meta) return;
@@ -378,15 +379,15 @@
   // ---------- Untergeschobene ältere Fassungen erkennen ----------
   let loadProblem = "";
   /** Kennung und Zeitpunkt der offenen veröffentlichten Datenbank. */
-  const edition = () => meta.published_at && meta.db_uuid ? { uuid: meta.db_uuid, at: meta.published_at } : null;
+  const edition = (m = meta) => m.published_at && m.db_uuid ? { uuid: m.db_uuid, at: m.published_at } : null;
   /** Zeitstempel sind ISO-8601 in UTC, also als Text vergleichbar. */
   function isOlder(m, seen) { return !!seen && m.db_uuid === seen.uuid && String(m.published_at) < seen.at; }
   /** Nur für die Kopie vom WebDAV-Server in stv.app: gemerkt werden Kennung und Zeitpunkt, keine Inhalte. */
-  function checkSeen() {
-    const KEY = "stv.seen.v1", all = safeJSON(localStorage.getItem(KEY)), now = edition();
+  function checkSeen(m = meta, warn = remote.warn) {
+    const KEY = "stv.seen.v1", all = safeJSON(localStorage.getItem(KEY)), now = edition(m);
     if (!now) return;
     const at = all[now.uuid];
-    if (isOlder(meta, at && { uuid: now.uuid, at })) return remote.warn(T`Achtung: Der Server liefert eine ältere Fassung (${fmtDate(now.at)}) als die zuletzt gesehene (${fmtDate(at)}).`);
+    if (isOlder(m, at && { uuid: now.uuid, at })) return warn(T`Achtung: Der Server liefert eine ältere Fassung (${fmtDate(now.at)}) als die zuletzt gesehene (${fmtDate(at)}).`);
     try { localStorage.setItem(KEY, JSON.stringify({ ...all, [now.uuid]: now.at })); } catch { /* ohne Speicher keine Warnung über Neustarts hinweg */ }
   }
 

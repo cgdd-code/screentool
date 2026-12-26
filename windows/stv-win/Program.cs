@@ -35,6 +35,7 @@ internal sealed class ViewerForm : Form
     private HelpForm? help;
     private bool usesRemote;
     private string? databasePath, databaseName, startScriptId;
+    private ViewerMacs macs = ViewerMacs.None;
 
     public ViewerForm(string? initialDatabase)
     {
@@ -170,8 +171,15 @@ internal sealed class ViewerForm : Form
         {
             "/" or "/index.html" => (HtmlPath, "text/html; charset=utf-8"),
             "/db" when databasePath is not null => (databasePath, "application/vnd.sqlite3"),
+            _ when path.StartsWith("/db/", StringComparison.Ordinal) && macs.Path(path[4..]) is { } other => (other, "application/vnd.sqlite3"),
             _ => null,
-        }, x => BeginInvoke(() => ShowError(x)), storage: true);
+        }, x => BeginInvoke(() => ShowError(x)), storage: true, data: path =>
+        {
+            // Bei jedem Laden neu bestimmen, welche weiteren Macs daneben liegen (ADR 0012).
+            if (path != "/db/macs" || databasePath is null) return null;
+            macs = usesRemote ? remote.Copy?.Macs ?? ViewerMacs.None : ViewerMacs.Beside(databasePath);
+            return macs.Json();
+        });
         // Links aus der Datenbank nie öffnen: nur die eigene Oberfläche ist erlaubt.
         core.NavigationStarting += (_, e) => e.Cancel = !(Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Scheme is Scheme or "blob" or "about" or "data");
         core.NewWindowRequested += (_, e) => e.Handled = true;
@@ -194,12 +202,17 @@ internal sealed class ViewerForm : Form
     /// Liefert Dateien über stv://app/…; andere Anfragen werden abgewiesen. <paramref name="storage"/>: Datenabrufe (fetch) der Seite über https
     /// zulassen. Die Seite selbst spricht nur mit dem S3-Speicher, den der Nutzer einträgt (ADR 0006); http gibt es nur auf diesem Rechner.
     /// </summary>
-    public static void Serve(CoreWebView2Environment environment, CoreWebView2WebResourceRequestedEventArgs e, Func<string, (string Path, string Mime)?> find, Action<string>? report, bool storage = false)
+    public static void Serve(CoreWebView2Environment environment, CoreWebView2WebResourceRequestedEventArgs e, Func<string, (string Path, string Mime)?> find, Action<string>? report, bool storage = false, Func<string, byte[]?>? data = null)
     {
         if (!Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)) { e.Response = environment.CreateWebResourceResponse(null, 403, "Forbidden", ""); return; }
         if (uri.Scheme is "blob" or "data" or "about") return;
         if (storage && e.ResourceContext is (CoreWebView2WebResourceContext.Fetch or CoreWebView2WebResourceContext.XmlHttpRequest)
             && (uri.Scheme == "https" || uri.Scheme == "http" && uri.Host is ("127.0.0.1" or "localhost"))) return;
+        if (uri.Scheme == Scheme && uri.Host == "app" && data?.Invoke(uri.AbsolutePath) is { } bytes)
+        {
+            e.Response = environment.CreateWebResourceResponse(new MemoryStream(bytes), 200, "OK", $"Content-Type: application/json\r\nContent-Length: {bytes.Length}\r\nCache-Control: no-store");
+            return;
+        }
         if (uri.Scheme != Scheme || uri.Host != "app" || find(uri.AbsolutePath) is not { } file)
         {
             e.Response = environment.CreateWebResourceResponse(null, 403, "Forbidden", "");
@@ -273,7 +286,7 @@ internal sealed class ViewerForm : Form
         if (!usesRemote || remote.Copy is not { } copy) return;
         var first = databasePath is null;
         databasePath = copy.Path;
-        databaseName = copy.Info.Remote.Name;
+        databaseName = copy.Name;
         remote.MarkShown();
         if (first) await LoadPageAsync();
         else await web.CoreWebView2.ExecuteScriptAsync($"void window.stv.openURL('{Origin}/db', {JsonSerializer.Serialize(databaseName)}, {{ keep: true }})");

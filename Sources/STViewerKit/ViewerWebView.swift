@@ -22,21 +22,29 @@ public enum ViewerAssets {
 @MainActor final class STVSchemeHandler: NSObject, WKURLSchemeHandler {
     var htmlURL: URL?
     var databaseURL: URL?
+    /// Weitere Macs neben der Datenbank; bei jedem Laden der Liste neu bestimmt.
+    var findMacs: (@MainActor () -> ViewerMacs)?
+    private var macs = ViewerMacs()
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         let file: URL?
         let mime: String
+        if url.path == "/db/macs", let findMacs { macs = findMacs(); return answer(task, url, macs.json(), "application/json") }
         switch url.path {
         case "/", "/index.html": file = htmlURL; mime = "text/html"
         case "/db": file = databaseURL; mime = "application/vnd.sqlite3"
-        default: file = nil; mime = "text/plain"
+        default: file = url.path.hasPrefix("/db/") ? macs.path(String(url.path.dropFirst(4))).map { URL(fileURLWithPath: $0) } : nil; mime = "application/vnd.sqlite3"
         }
         guard let file, let data = try? Data(contentsOf: file, options: .mappedIfSafe) else {
             task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: nil)!)
             task.didFinish()
             return
         }
+        answer(task, url, data, mime)
+    }
+
+    private func answer(_ task: any WKURLSchemeTask, _ url: URL, _ data: Data, _ mime: String) {
         task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
                                         headerFields: ["Content-Type": mime, "Content-Length": "\(data.count)",
                                                        "Cache-Control": "no-store"])!)
@@ -61,7 +69,7 @@ public enum ViewerAssets {
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void) {
         let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
         panel.canChooseDirectories = false
         panel.begin { completionHandler($0 == .OK ? panel.urls : nil) }
     }
@@ -85,9 +93,12 @@ public struct ViewerWebView: NSViewRepresentable {
     public var offersWebDAV: Bool
     /// Die Datenbank kommt von einem Server: stv warnt dann vor einer älteren Fassung als der zuletzt gesehenen.
     public var remote: Bool
+    /// Datenbanken weiterer Macs, die mit durchsucht werden; nil = nur diese Datenbank.
+    public var findMacs: (@MainActor () -> ViewerMacs)?
 
     public init(databaseURL: URL?, displayName: String = "screentool.sqlite", reloadToken: Int = 0, refreshToken: Int = 0,
-                passwordAccount: String? = nil, originalsPath: String, databaseHome: String? = nil, offersWebDAV: Bool = false, remote: Bool = false) {
+                passwordAccount: String? = nil, originalsPath: String, databaseHome: String? = nil, offersWebDAV: Bool = false, remote: Bool = false, findMacs: (@MainActor () -> ViewerMacs)? = nil) {
+        self.findMacs = findMacs
         self.remote = remote
         self.offersWebDAV = offersWebDAV
         self.refreshToken = refreshToken
@@ -129,6 +140,7 @@ public struct ViewerWebView: NSViewRepresentable {
         c.bridge.passwordAccount = passwordAccount
         c.bridge.originalsPath = originalsPath
         c.bridge.databaseHome = databaseHome
+        c.handler.findMacs = findMacs
         if c.lastRefresh != refreshToken, c.lastToken == reloadToken, databaseURL != nil {
             c.lastRefresh = refreshToken
             c.lastDB = databaseURL

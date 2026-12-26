@@ -75,6 +75,29 @@ internal sealed class WebDavClient : IDisposable
         return new RemoteFile(name, size, Raw(r.Headers, "ETag"), Raw(r.Content.Headers, "Last-Modified"));
     }
 
+    /// <summary>Kleine Datei in den Speicher laden; null = nicht vorhanden.</summary>
+    public async Task<byte[]?> SmallAsync(string name, int limit, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(root, name));
+        using var r = await SendAsync(request, ct);
+        if (r.StatusCode == HttpStatusCode.NotFound) return null;
+        if (r.StatusCode != HttpStatusCode.OK) throw Problem(Lang.T("Abfragen", "Query"), (int)r.StatusCode);
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        patience.CancelAfter(Patience);
+        try
+        {
+            await using var body = await r.Content.ReadAsStreamAsync(patience.Token);
+            var buffer = new byte[limit + 1];
+            var n = await body.ReadAtLeastAsync(buffer, buffer.Length, false, patience.Token);
+            if (n > limit) throw new ViewerException(Lang.T($"WebDAV: „{name}“ ist unerwartet groß", $"WebDAV: “{name}” is unexpectedly large"));
+            return buffer[..n];
+        }
+        catch (Exception x) when (x is HttpRequestException or IOException || x is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            throw new ViewerException(Lang.T("WebDAV: Verbindung abgebrochen", "WebDAV: connection lost"));
+        }
+    }
+
     /// <summary>Lädt genau diese Fassung nach <paramref name="path"/> und setzt eine angefangene Datei fort.</summary>
     public async Task DownloadAsync(RemoteFile file, string path, Action<long> progress, CancellationToken ct)
     {

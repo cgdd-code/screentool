@@ -55,7 +55,7 @@ final class ViewerState: ObservableObject {
         guard usesRemote, let c = remote.cached else { return }
         let first = dbURL == nil
         dbURL = URL(fileURLWithPath: c.path)
-        name = c.info.remote.name
+        name = c.name
         if first { token += 1 } else { refresh += 1 }
         remote.markShown()
     }
@@ -84,7 +84,8 @@ struct ContentView: View {
         VStack(spacing: 0) {
             ViewerWebView(databaseURL: state.dbURL, displayName: state.name, reloadToken: state.token, refreshToken: state.refresh,
                           passwordAccount: state.passwordAccount, originalsPath: RemoteState.support + "/originals.json",
-                          databaseHome: state.usesRemote ? nil : state.dbURL?.path, offersWebDAV: true, remote: state.usesRemote)
+                          databaseHome: state.usesRemote ? nil : state.dbURL?.path, offersWebDAV: true, remote: state.usesRemote,
+                          findMacs: { state.usesRemote ? state.remote.cached?.macs ?? ViewerMacs() : state.dbURL.map { ViewerMacs.beside($0.path) } ?? ViewerMacs() })
             if state.usesRemote {
                 Divider()
                 RemoteBar(show: state.showRemote) { state.connecting = true }

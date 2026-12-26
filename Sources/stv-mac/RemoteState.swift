@@ -19,7 +19,7 @@ final class RemoteState: ObservableObject {
         ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!.path + "/screentool-viewer"
     private static let cache = support + "/webdav", settings = support + "/webdav.json"
 
-    private var database: RemoteDatabase?
+    private var database: RemoteMacs?
     private var loop: Task<Void, Never>?
     private var checking: Task<Void, Never>?
     private var shown: String?
@@ -32,7 +32,7 @@ final class RemoteState: ObservableObject {
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in Task { @MainActor in self?.checkIfStale() } }
     }
 
-    var cached: (path: String, info: RemoteDatabase.Copy)? { source.flatMap { RemoteDatabase.cached($0, cache: Self.cache) } }
+    var cached: RemoteMacs.Snapshot? { source.flatMap { RemoteMacs.cached($0, cache: Self.cache) } }
     var passwordAccount: String? { source.map { "database:" + $0.url } }
 
     private static func password(_ s: RemoteSource) throws -> String? {
@@ -60,7 +60,7 @@ final class RemoteState: ObservableObject {
         stop()
         try Keychain.delete(s.account, service: Keychain.viewerService)
         try Keychain.delete("database:" + s.url, service: Keychain.viewerService)
-        for compact in [true, false] { var x = s; x.compact = compact; try RemoteDatabase.removeCache(x, cache: Self.cache) }
+        try RemoteMacs.removeCache(s, cache: Self.cache)
         if FileManager.default.fileExists(atPath: Self.settings) { try FileManager.default.removeItem(atPath: Self.settings) }
         source = nil; status = .idle; newCopy = false; shown = nil
     }
@@ -101,9 +101,9 @@ final class RemoteState: ObservableObject {
         do {
             if database == nil {
                 guard let pw = try Self.password(source) else { status = .failed(tr("Kein WebDAV-Passwort gespeichert – bitte neu verbinden"), retry: false); return }
-                database = try RemoteDatabase(source: source, password: pw, cache: Self.cache)
+                database = try RemoteMacs(source: source, password: pw, cache: Self.cache)
             }
-            _ = try await database!.sync { done, total in
+            try await database!.sync { done, total in
                 Task { @MainActor [weak self] in
                     guard let self, self.source == source else { return }
                     switch self.status { case .checking, .loading: self.status = .loading(done, total); default: break }
@@ -111,7 +111,7 @@ final class RemoteState: ObservableObject {
             }
             guard !Task.isCancelled, self.source == source else { return }
             status = .ok(Date())
-            if shown == nil { onFirstCopy?() } else { newCopy = cached.map { $0.info.sha256 != shown } ?? false }
+            if shown == nil { onFirstCopy?() } else { newCopy = cached.map { $0.fingerprint != shown } ?? false }
         } catch is CancellationError { } catch {
             guard !Task.isCancelled, self.source == source else { return }
             let login = (error as? WebDAVError)?.needsLogin == true
@@ -120,7 +120,7 @@ final class RemoteState: ObservableObject {
         }
     }
 
-    func markShown() { shown = cached?.info.sha256; newCopy = false }
+    func markShown() { shown = cached?.fingerprint; newCopy = false }
     func markHidden() { shown = nil; newCopy = false }
 }
 

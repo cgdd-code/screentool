@@ -1399,6 +1399,11 @@ let english: [String: String] = [
         "Publish together: sti-cli publish --join (separate area, stv searches all Macs together). Replace the other database: sti-cli publish --replace\n",
     "Hier liegt schon die Datenbank eines anderen Macs. Es wurde nichts überschrieben. Bitte in sti unter „Übersicht“ entscheiden, wie veröffentlicht werden soll.":
         "Another Mac's database is already here. Nothing was overwritten. Please decide in sti under “Overview” how to publish.",
+    "Die Liste der Macs ist nicht lesbar": "The list of Macs is not readable",
+    "Weitere Macs konnten nicht geprüft werden: {0}": "Other Macs could not be checked: {0}",
+    "Ein weiterer Mac hat hier keine Datenbank. Vielleicht ist sie noch nicht aus der Cloud geladen.": "Another Mac has no database here. It may not have been downloaded from the cloud yet.",
+    "Ein weiterer Mac fehlt in der Suche oder ist nicht aktuell: {0}": "Another Mac is missing from the search or not up to date: {0}",
+    "Ein Mac steht nicht mehr in der Liste der Macs. Angezeigt wird seine letzte geladene Fassung.": "A Mac is no longer in the list of Macs. Showing the last version of it that was loaded.",
     "Hier sind schon {0} Macs eingetragen, mehr sind nicht vorgesehen.":
         "{0} Macs are already registered here, which is the maximum.",
     "Mehrere Macs veröffentlichen gerade gleichzeitig. Bitte später erneut versuchen.":
