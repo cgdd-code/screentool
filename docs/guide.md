@@ -139,12 +139,12 @@ In the **AI Queries** area of sti you ask in a whole sentence, for example: “W
 
 A few seconds after the answer, the AI writes a sentence for each image on why it matches or only might match. Below it are the search words that really appear in the image. Under **How sti searched** you can read the steps again.
 
-Use the eye symbol (**Show Details**) to open an image in a large view, with its description, recognized text and all file details. The arrows at the top or on the keyboard take you through the results.
+Use the eye symbol (**Show Details**) to open an image in a large view, with its description, recognized text and all file details. The arrows at the top or on the keyboard take you through the results. Once you have zoomed in, hold down the mouse button to move the visible part. **Open original** opens the image file, **Show in Finder** shows where it is stored.
 
 - Works well: finding something and short facts that are shown in one image, such as an appointment, a price or a number.
 - Does not work reliably: totals, comparisons and summaries of many images.
 
-> Good to know: The AI can make mistakes. If a number is not shown that way in the image, or the image may not match your question, sti warns you. It works best to ask in the language shown in the images. For anything important, still rely on the image, not on the answer.
+> Good to know: The AI can make mistakes. If a number is not shown that way in the image, or the image may not match your question, sti warns you. sti always searches with German and English words. It still works best to ask in the language shown in the images. For anything important, still rely on the image, not on the answer.
 
 The queries need the AI model from the settings. sti does not remember your questions.
 

@@ -18,6 +18,9 @@ Das Modell für die Bildbeschreibungen (ADR 0003) ist ohnehin vorhanden.
 - Teilen Frage und Bild kein Wort, vergleicht ein zweiter, kurzer Modellaufruf, ob beide dieselbe Sache meinen. Bei Zweifel zeigt sti die Antwort mit Warnung.
   Für alle Fragen eingeschaltet, warnte die Prüfung bei 12 von 35 richtigen Antworten; so begrenzt bei 3.
 
+- Das Modell bildet Suchbegriffe immer auf Deutsch und Englisch, und beim Antworten liest es die Beschreibungen beider Sprachen. Die Fassungen entstehen unabhängig voneinander,
+  die englische nennt oft mehr. Gemessen an acht Bildern ohne Text, bei denen nur die englische Beschreibung das Gesuchte nennt: alle acht beantwortet. Vorher fand sti von den ersten
+  drei nur eines und beantwortete keines, dann brach der Lauf mit einer Endlosausgabe ab; dafür gibt es jetzt einen zweiten Versuch mit Wiederholungsstrafe.
 - Während der Wartezeit zeigt sti die wirklich ausgeführten Schritte: Suchbegriffe, Zeitraum, gelesene Bilder, geprüfte Stelle. Einen inneren Gedankengang hat das Modell nicht,
   deshalb stellt sti keinen nach.
 - Nach der Antwort schreibt ein eigener Modellaufruf je Treffer einen Satz, warum das Bild passt oder passen könnte. Er kostet rund 4 s und verzögert die Antwort nicht.
@@ -30,11 +33,11 @@ Das Modell für die Bildbeschreibungen (ADR 0003) ist ohnehin vorhanden.
 ## Messung (Dezember 2026, 300 künstliche Bilder, Qwen3-VL-4B, Release-Build)
 | | Deutsche Fragen | Englische Fragen, deutsche Bilder |
 |---|---|---|
-| Richtige Antwort | 23 von 24 | 11 von 11 |
-| Falsche Antwort, obwohl nichts Passendes da ist | 0 von 13 | 4 von 12, davon 3 mit Warnung |
-| Unnötige Warnung | 0 | 3 |
+| Richtige Antwort | 23 von 24 | 10 von 11 |
+| Falsche Antwort, obwohl nichts Passendes da ist | 0 von 13 | 3 von 12, davon 2 mit Warnung |
+| Unnötige Warnung | 0 | 2 |
 
-Median 5 s je Frage. Die Regeln entstanden an denselben Fragen; auf echten Daten sind mehr Fehler zu erwarten.
+Median 6 s je Frage. Die Regeln entstanden an denselben Fragen; auf echten Daten sind mehr Fehler zu erwarten.
 
 ## Grenzen
 - Am unsichersten sind Fragen in einer anderen Sprache als die Bilder.

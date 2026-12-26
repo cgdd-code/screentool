@@ -12,6 +12,9 @@ struct HitDetail: View {
     @State private var details: ImageDetails?
     @State private var image: NSImage?
     @State private var loaded = false
+    /// Vorhandene Originaldatei; nil, wenn sie an keinem bekannten Ort liegt.
+    @State private var original: URL?
+    @State private var checked = false
     @StateObject private var zoom = ZoomState()
 
     private var item: Item { items[index] }
@@ -28,6 +31,12 @@ struct HitDetail: View {
                     .disabled(index == items.count - 1).help(tr("Nächstes Bild (→)")).accessibilityLabel(tr("Nächstes Bild (→)"))
                 Button { dismiss() } label: { Image(systemName: "xmark") }.keyboardShortcut(.cancelAction).help(tr("Schließen (Esc)")).accessibilityLabel(tr("Schließen (Esc)"))
             }.padding(12)
+            HStack(spacing: 8) {
+                Button { if let original, !NSWorkspace.shared.open(original) { NSSound.beep() } } label: { Label(tr("Original öffnen"), systemImage: "arrow.up.forward.app") }
+                Button { if let original { NSWorkspace.shared.activateFileViewerSelecting([original]) } } label: { Label(tr("Im Finder zeigen"), systemImage: "folder") }
+                if checked, original == nil { Text(tr("Die Originaldatei liegt nicht mehr am gespeicherten Ort.")).font(.callout).foregroundStyle(.secondary) }
+                Spacer()
+            }.disabled(original == nil).padding(.horizontal, 12).padding(.bottom, 10)
             Divider()
             HStack(spacing: 0) {
                 VStack(spacing: 8) {
@@ -59,7 +68,12 @@ struct HitDetail: View {
             var picture = await model.thumbnail(id, readable: true)
             if picture == nil { picture = await model.thumbnail(id) }
             guard !Task.isCancelled else { return }   // inzwischen weitergeblättert
-            details = d; image = picture; loaded = true
+            details = d; image = picture; loaded = true; original = nil; checked = false
+            // Abseits der Oberfläche prüfen: Ein Netzlaufwerk kann lange nicht antworten.
+            let paths = ([d?.path].compactMap { $0 } + (d?.locations.filter(\.isCurrent).map(\.path) ?? [])).filter { !$0.isEmpty }
+            let found = await Task.detached { paths.first { FileManager.default.fileExists(atPath: $0) } }.value
+            guard !Task.isCancelled else { return }
+            original = found.map { URL(fileURLWithPath: $0) }; checked = true
         }
     }
     private func move(_ n: Int) { if items.indices.contains(index + n) { index += n } }
@@ -87,12 +101,6 @@ private struct DetailInfo: View {
             part(tr("Datei")) {
                 row(tr("Aufnahme"), date(d.capturedAt) + (d.capturedAtSource.map { " (\($0))" } ?? ""))
                 row(tr("Pfad"), d.path + (d.isPresent ? "" : " " + tr("– nicht mehr vorhanden")), literal: true)
-                if d.isPresent {
-                    HStack {
-                        Button(tr("Original öffnen")) { NSWorkspace.shared.open(URL(fileURLWithPath: d.path)) }
-                        Button(tr("Im Finder zeigen")) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: d.path)]) }
-                    }.controlSize(.small)
-                }
                 row(tr("Größe"), "\(ByteCountFormatter.string(fromByteCount: d.byteSize, countStyle: .file)) · \(d.width)×\(d.height)" + (d.uti.isEmpty ? "" : " · \(d.uti)"))
                 row(tr("Indiziert"), date(d.firstIndexedAt))
                 row("SHA-256", d.sha256, literal: true)
@@ -174,7 +182,7 @@ final class ZoomState: ObservableObject {
     func fit() { view?.fit() }
 }
 
-/// Zwei Finger zoomen und verschieben, Doppelklick wechselt zwischen eingepasst und vergrößert.
+/// Ziehen mit der Maus oder zwei Finger verschieben den Ausschnitt, Auf- und Zuziehen zoomt, Doppelklick wechselt zwischen eingepasst und vergrößert.
 private struct ZoomableImage: NSViewRepresentable {
     let image: NSImage
     let state: ZoomState
@@ -193,8 +201,9 @@ private final class CenteringClip: NSClipView {
 }
 
 final class FittingScrollView: NSScrollView {
-    let picture = NSImageView()
-    private var fitted = true
+    fileprivate let picture = DraggableImage()
+    private var fitted = true { didSet { documentCursor = fitted ? nil : .openHand } }
+    private var grabbed: (mouse: NSPoint, origin: NSPoint)?
 
     init() {
         super.init(frame: .zero)
@@ -204,8 +213,7 @@ final class FittingScrollView: NSScrollView {
         drawsBackground = false; contentView.drawsBackground = false
         hasVerticalScroller = true; hasHorizontalScroller = true; autohidesScrollers = true
         allowsMagnification = true; minMagnification = 0.01; maxMagnification = 8
-        let twice = NSClickGestureRecognizer(target: self, action: #selector(toggle)); twice.numberOfClicksRequired = 2
-        addGestureRecognizer(twice)
+        picture.owner = self
         NotificationCenter.default.addObserver(self, selector: #selector(pinched), name: NSScrollView.didEndLiveMagnifyNotification, object: self)
     }
     required init?(coder: NSCoder) { fatalError("nicht verwendet") }
@@ -226,9 +234,27 @@ final class FittingScrollView: NSScrollView {
         fitted = next <= fitting * 1.001
         setMagnification(next, centeredAt: NSPoint(x: documentVisibleRect.midX, y: documentVisibleRect.midY))
     }
-    @objc private func toggle(_ g: NSClickGestureRecognizer) {
-        if fitted { fitted = false; setMagnification(max(1, fitting * 2), centeredAt: g.location(in: picture)) } else { fit() }
+    fileprivate func toggle(at p: NSPoint) {
+        if fitted { fitted = false; setMagnification(max(1, fitting * 2), centeredAt: p) } else { fit() }
     }
+    /// Das Bild folgt der Maus, der Rand hält es fest (`CenteringClip`). Punkte in Fensterkoordinaten.
+    fileprivate func grab(_ mouse: NSPoint) { if !fitted { grabbed = (mouse, contentView.bounds.origin); NSCursor.closedHand.set() } }
+    fileprivate func drag(_ mouse: NSPoint) {
+        guard let grabbed else { return }
+        var r = contentView.bounds
+        r.origin = NSPoint(x: grabbed.origin.x - (mouse.x - grabbed.mouse.x) / magnification, y: grabbed.origin.y - (mouse.y - grabbed.mouse.y) / magnification)
+        contentView.scroll(to: contentView.constrainBoundsRect(r).origin); reflectScrolledClipView(contentView)
+    }
+    fileprivate func release() { if grabbed != nil { grabbed = nil; NSCursor.openHand.set() } }
     @objc private func pinched() { if magnification <= fitting * 1.001 { fit() } else { fitted = false } }
     override func setFrameSize(_ s: NSSize) { super.setFrameSize(s); if fitted { magnification = fitting } }
+}
+
+private final class DraggableImage: NSImageView {
+    weak var owner: FittingScrollView?
+    override func mouseDown(with e: NSEvent) {
+        if e.clickCount == 2 { owner?.toggle(at: convert(e.locationInWindow, from: nil)) } else { owner?.grab(e.locationInWindow) }
+    }
+    override func mouseDragged(with e: NSEvent) { owner?.drag(e.locationInWindow) }
+    override func mouseUp(with e: NSEvent) { owner?.release() }
 }

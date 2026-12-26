@@ -139,12 +139,12 @@ Unter **Weitere Treffer** stehen andere Bilder, die passen könnten. Findet sti 
 
 Ein paar Sekunden nach der Antwort schreibt die KI zu jedem Bild einen Satz, warum es passt oder nur vielleicht passt. Darunter stehen die Suchwörter, die wirklich im Bild vorkommen. Bei **So hat sti gesucht** kannst du die Schritte noch einmal nachlesen.
 
-Mit dem Augensymbol (**Details zeigen**) öffnest du ein Bild groß, mit Beschreibung, erkanntem Text und allen Angaben zur Datei. Mit den Pfeilen oben oder auf der Tastatur blätterst du durch die Treffer.
+Mit dem Augensymbol (**Details zeigen**) öffnest du ein Bild groß, mit Beschreibung, erkanntem Text und allen Angaben zur Datei. Mit den Pfeilen oben oder auf der Tastatur blätterst du durch die Treffer. Hast du das Bild vergrößert, verschiebst du den Ausschnitt mit gedrückter Maustaste. **Original öffnen** öffnet die Bilddatei, **Im Finder zeigen** zeigt ihren Speicherort.
 
 - Das geht gut: etwas finden und kurze Auskünfte, die in einem Bild stehen, etwa ein Termin, ein Preis oder eine Nummer.
 - Das geht nicht zuverlässig: Summen, Vergleiche und Zusammenfassungen vieler Bilder.
 
-> Gut zu wissen: Die KI kann sich irren. Steht eine Zahl so nicht im Bild oder passt das Bild vielleicht nicht zur Frage, warnt dich sti. Am besten fragst du in der Sprache, die auf den Bildern steht. Verlass dich bei Wichtigem trotzdem auf das Bild, nicht auf die Antwort.
+> Gut zu wissen: Die KI kann sich irren. Steht eine Zahl so nicht im Bild oder passt das Bild vielleicht nicht zur Frage, warnt dich sti. sti sucht immer mit deutschen und englischen Wörtern. Am besten fragst du trotzdem in der Sprache, die auf den Bildern steht. Verlass dich bei Wichtigem auf das Bild, nicht auf die Antwort.
 
 Für die Abfragen brauchst du das KI-Modell aus den Einstellungen. sti merkt sich deine Fragen nicht.
 

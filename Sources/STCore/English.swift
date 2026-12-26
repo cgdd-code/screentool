@@ -1239,6 +1239,8 @@ let english: [String: String] = [
         "The AI wrote the sentences marked with sparkles afterwards. They may be wrong.",
     "So hat sti gesucht":
         "How sti searched",
+    "Die Originaldatei liegt nicht mehr am gespeicherten Ort.":
+        "The original file is no longer in the stored location.",
     "Details zeigen":
         "Show Details",
     "Gefundene Suchwörter: {0}":

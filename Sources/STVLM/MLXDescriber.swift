@@ -113,7 +113,13 @@ public actor MLXDescriber: DescriptionEngine {
     /// Reine Textaufgabe mit gebundener JSON-Ausgabe (KI-Abfragen).
     func complete(_ prompt: String, schema: String, maxTokens: Int) async throws -> String {
         let (container, grammar) = try await load()
-        return try await Self.generate(container, grammar, prompt: prompt, image: nil, schema: schema, penalized: false, maxTokens: maxTokens)
+        // Wie bei den Beschreibungen: Läuft das Modell in eine Endlosausgabe, einmal mit Wiederholungsstrafe.
+        do { return try await Self.generate(container, grammar, prompt: prompt, image: nil, schema: schema, penalized: false, maxTokens: maxTokens) } catch let e where !(e is CancellationError) {
+            try Task.checkCancellation()
+            do { return try await Self.generate(container, grammar, prompt: prompt, image: nil, schema: schema, penalized: true, maxTokens: maxTokens) } catch let e2 where !(e2 is CancellationError) {
+                throw AnalyzerError(tr("Die KI hat keine brauchbare Antwort geliefert. Bitte stelle die Frage anders."))
+            }
+        }
     }
 
     // MARK: - Betriebssystem

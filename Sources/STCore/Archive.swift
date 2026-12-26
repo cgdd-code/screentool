@@ -170,6 +170,13 @@ public final class Archive {
         return out
     }
 
+    /// Gültige Beschreibungen je Sprache, die Sprache der Oberfläche zuerst.
+    public func descriptions(_ id: Int64, preferring language: UILanguage = .current) throws -> [(language: String, short: String, long: String)] {
+        _ = try required(id)
+        return try db.query("SELECT language, short_desc, long_desc FROM ai_result WHERE image_id = ? AND kind = 'vlm' AND is_primary = 1 ORDER BY language = ? DESC, language, created_at DESC", [id, language.rawValue])
+            .map { ($0["language"].text ?? "", $0["short_desc"].text ?? "", $0["long_desc"].text ?? "") }
+    }
+
     /// Gespeicherte lesbare Vorschau, nie die Originaldatei.
     public func image(_ id: Int64) throws -> (data: Data, mime: String) {
         guard config.mcpImages else { throw LocationError(tr("Bilder sind für KI-Programme nicht freigegeben")) }

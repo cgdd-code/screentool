@@ -1299,6 +1299,9 @@ func mcpTests(base: URL) async throws {
     let haystack = String(repeating: "Zahnarzt Lorem ", count: 300) + "TERMIN beim Zähnärzt am 14.10." + String(repeating: " ipsum", count: 300), cut = AnswerCheck.excerpt(haystack, words: ["termin", "zahnarzt"], length: 200)
     check(cut.count == 200 && cut.contains("14.10.") && AnswerCheck.excerpt("kurz", words: [], length: 200) == "kurz" && AnswerCheck.excerpt(haystack, words: ["fehlt"], length: 200).count == 200, "Ausschnitt trifft die Stelle mit den meisten Suchwörtern")
     check(AnswerCheck.matches(["Zahnarzt", "termin", "ZAHNARZT", "praxis", "am"], in: "Zähnarzt-Termin am Montag") == ["Zahnarzt", "termin"], "gefundene Suchwörter: nur wirklich vorhandene, ohne Dubletten")
+    check(AnswerCheck.keywords(["Igel", " igel", "Bild", "hedgehog", "where"]) == ["Igel", "hedgehog"] && AnswerCheck.keywords(["Foto", "photo"]) == ["Foto", "photo"], "Suchbegriffe ohne Dubletten und Allerweltswörter, aber nie leer")
+    let local = try Archive(local: closed).descriptions(1, preferring: .en)
+    check(local.map(\.language) == ["de"] && local.first?.long == "Rechnung einer Praxis ausführlich", "Beschreibungen für KI-Abfragen: fehlt die gewünschte Sprache, kommt die vorhandene")
     let full = try await store.details(imageID: 1), raw = try await store.details(imageID: 4), none = try await store.details(imageID: 99)
     check(full?.filename == "kopie.png" && full?.descriptions.map(\.long) == ["Rechnung einer Praxis ausführlich"] && full?.tags == ["rechnung"] && full?.categoryDE != nil && full?.text.contains("129,95") == true && full?.textConfidence == 1
           && full?.width == 100 && full?.capturedAtSource == "exif" && full?.stages.contains { $0.name == "ocr" && $0.status == "done" } == true && full?.isPresent == true, "Einzelansicht: Beschreibung, Tags, Text, Datei und Status vollständig")

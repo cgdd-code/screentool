@@ -22,9 +22,16 @@ public enum AnswerCheck {
 
     private static let filler = Set("""
         wann was wer wo wie viel viele hoch lange welche welcher welches welchen welchem warum wem wen ist war sind hat habe hatte hatten wird wurde muss kann soll ich mein meine meinen meiner meinem wir uns unser unsere der die das den dem des \
-        ein eine einen einer einem für beim von vom zum zur mit auf im in am an bei und oder es steht lautet kostet kosten laut mir mich \
-        when what who where how much many long which why whom is was are has have had will must can should do does did my our we us the a an for of to with on in at by and or it i me cost costs
+        ein eine einen einer einem für beim von vom zum zur mit auf im in am an bei und oder es steht lautet kostet kosten laut mir mich zeig zeige bild bilder foto fotos screenshot screenshots ort platz lage \
+        when what who where how much many long which why whom is was are has have had will must can should do does did my our we us the a an for of to with on in at by and or it i me cost costs show image images photo photos picture pictures location place position
         """.split(whereSeparator: \.isWhitespace).map(String.init))
+    /// Suchbegriffe des Modells ohne Dubletten und Allerweltswörter; bliebe nichts übrig, bleiben sie unverändert.
+    public static func keywords(_ all: [String]) -> [String] {
+        var seen = Set<String>()
+        let unique = all.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+        let useful = unique.filter { !filler.contains($0.lowercased()) }
+        return useful.isEmpty ? unique : useful
+    }
     /// Bedeutungstragende Wörter der Frage.
     public static func words(_ question: String) -> [String] {
         question.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count > 1 && !filler.contains($0) }
