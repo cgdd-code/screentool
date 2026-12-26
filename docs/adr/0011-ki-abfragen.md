@@ -1,6 +1,6 @@
 # ADR 0011: KI-Abfragen mit dem lokalen Modell
 
-Status: angenommen (Dezember 2026)
+Status: angenommen (Dezember 2026), Ablauf mit 0.13.0 erweitert, siehe „Nachtrag 0.13.0“
 
 ## Ausgangslage
 Nutzer möchten Fragen zu ihren Screenshots stellen, ohne Inhalte an einen Anbieter zu schicken. Über MCP (ADR 0010) liest meist ein fremder Dienst mit.
@@ -38,6 +38,36 @@ Das Modell für die Bildbeschreibungen (ADR 0003) ist ohnehin vorhanden.
 | Unnötige Warnung | 0 | 2 |
 
 Median 6 s je Frage. Die Regeln entstanden an denselben Fragen; auf echten Daten sind mehr Fehler zu erwarten.
+
+## Nachtrag 0.13.0: breiter suchen, gründlich nur bei Bedarf
+Anlass: „Ich habe schwarze Sneaker gekauft, ich glaube 2019. Wann war das?“ fand nichts, weil im Bild „Sportschuhe“ und ein anderes Jahr standen.
+
+- Das Modell liefert Begriffe in Gruppen (Sache, gesuchte Angabe, Eigenschaften, Synonyme, Oberbegriff), je deutsch und englisch. `QueryTerms` macht daraus ohne Modell mehrere
+  Suchen und vereint die Ranglisten (Reciprocal Rank Fusion). `Archive.search` für MCP bleibt unverändert.
+- Ein Zeitraum gibt nur Vorrang. Die Antwort sagt, wenn der Screenshot nicht daraus stammt (`outside`). Die Frage geht bei unsicherem Jahr ohne dieses Jahr an das Modell, sonst wählt es
+  lieber das falsche Bild im richtigen Jahr.
+- Ohne belegte oder nur mit unsicherer Antwort folgt die gründliche Stufe: weitere Wörter, 30 Beschreibungen überfliegen, höchstens acht plus die drei besten der Suche genau lesen.
+  Der Zwischenstand bleibt sichtbar; „Das genügt mir“ beendet nur diese Stufe.
+- In der gründlichen Stufe gelten strengere Regeln, weil viel nur Ähnliches nachrückt: Der Vergleich von Bild und Frage läuft immer, und ein Datum oder Betrag ohne ein Wort dazu gilt nicht als Beleg.
+- Steht im Bild kein Datum, bildet sti den Satz mit dem Aufnahmetag selbst (`captured`). Eine Antwort auf „Wann“ muss einen Zeitpunkt nennen.
+- Verändert das Modell eine Zahl, zeigt sti statt seines Satzes die Stelle aus dem Bild.
+- Weitere belegte Funde (`alternatives`) sucht sti erst nach der Antwort, damit diese nicht wartet.
+- Den Kontext ganz zu füllen bringt nichts: Das kleine Modell verwechselt bei viel Material mehr, und 10.000 Token kosten rund 1,5 GB zusätzlichen Speicher.
+
+Gemessen mit künstlichen Bildern auf demselben Rechner (Release-Build). „Schwierig“: andere Wörter als im Bild, falsches Jahr, kein Datum, ähnliche Ablenker; 1500 Bilder.
+
+| | 0.12.0 | 0.13.0 |
+|---|---|---|
+| Bisherige Fragen richtig | 33 von 35 | 35 von 35 |
+| Bisherige Fragen, nichts Passendes da: trotzdem Antwort | 3 von 25, davon 2 mit Warnung | 3 von 25, davon 2 mit Warnung |
+| Schwierige Fragen: richtiges Bild dabei | 17 von 24 | 24 von 24 |
+| Schwierige Fragen richtig | 11 von 24 | 21 von 24, übrige ohne Antwort |
+| Schwierige Fragen, nichts Passendes da: trotzdem Antwort | 0 von 8 | 2 von 8, beide mit Warnung |
+| Warnung bei richtiger Antwort | 2 von 35 und 0 von 24 | 4 von 35 und 3 von 24 |
+| Median, längste | 6 s, 12 s | 9 bis 10 s, 24 s |
+| Spitzenspeicher | 4,2 GB | 4,3 GB |
+
+Auch hier entstanden die Regeln an denselben Fragen. Einzelne Ergebnisse hängen zudem davon ab, welche Fragen vorher liefen.
 
 ## Grenzen
 - Am unsichersten sind Fragen in einer anderen Sprache als die Bilder.

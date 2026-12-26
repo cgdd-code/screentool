@@ -7,6 +7,11 @@ public enum AnswerCheck {
         let q = flat(quote)
         return !q.isEmpty && flat(text).contains(q)
     }
+    /// Nennt die Antwort einen Zeitpunkt? „Alle 3 Monate“ beantwortet kein „Wann“.
+    public static func namesTime(_ s: String) -> Bool {
+        let time = #"\d{1,4}[.:/-]\s?\d{1,2}|\b(19|20)\d\d\b|\b\d{1,2}\s?(uhr|h|am|pm|a\.m\.|p\.m\.)(?!\w)|\b(jan(uary?)?|feb(ruary?)?|märz?|mar(ch)?|apr(il)?|mai|may|jun[ie]?|jul[iy]?|aug(ust)?|sept?(ember)?|o[kc]t(ober)?|nov(ember)?|de[zc](ember)?)\b|(mon|diens|donners|frei|sams|sonn)tag|mittwoch|(mon|tues|wednes|thurs|fri|satur|sun)day|heute|morgen|today|tomorrow|mittag|mitternacht|noon|midnight"#
+        return s.lowercased().range(of: time, options: .regularExpression) != nil
+    }
     /// Enthält die Stelle ein richtiges Wort, nicht nur Zahlen, Datum oder Währung?
     public static func hasWord(_ s: String) -> Bool { s.split { !$0.isLetter }.contains { $0.count >= 4 } }
     /// Der Beleg, wie er im Bild steht. Hat das Modell drumherum etwas verändert, zählt nur die echte Zeile mit derselben Kennung (mindestens vier Zeichen, mit Ziffern),

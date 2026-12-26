@@ -92,6 +92,11 @@ final class AIQueries: ObservableObject {
         }
     }
     func cancel() { task?.cancel(); deep?.cancel() }
+    /// Während der gründlichen Suche nur deren Schritte; alle stehen danach unter „So hat sti gesucht“.
+    var deepSteps: [ArchiveQuestion.Step] {
+        let start = deepening ? steps.lastIndex { if case .deepening = $0 { true } else { false } } : nil
+        return Array(steps[(start ?? 0)...])
+    }
     /// Gründliche Suche beenden und das bisher Gefundene behalten.
     func settle() { deep?.cancel() }
 }
@@ -135,12 +140,15 @@ struct QueryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(queries.asked).font(.title3)
-                    StepList(steps: queries.steps, running: true)
                     if queries.deepening {
+                        // Der Knopf steht über den Schritten, damit er beim Klicken nicht wegrutscht.
                         HStack(spacing: 12) {
                             Button(tr("Das genügt mir"), action: queries.settle).buttonStyle(.borderedProminent)
                             Text(tr("Beendet die gründliche Suche und behält, was unten steht.")).font(.caption).foregroundStyle(.secondary)
                         }
+                    }
+                    StepList(steps: queries.deepSteps, running: true)
+                    if queries.deepening {
                         Divider()
                         if let a = queries.answer { ResultContent(answer: a, reasons: [:], interim: true) }
                     } else { Text(model.running ? tr("Das dauert länger, weil gerade Bilder verarbeitet werden.") : tr("Die erste Frage dauert etwas länger.")).font(.caption).foregroundStyle(.secondary) }

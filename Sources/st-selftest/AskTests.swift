@@ -22,6 +22,9 @@ func askTests(base: URL) async throws {
           "erfundener Beleg bleibt ungültig, eine bloße Zahl genügt nicht")
     check(AnswerCheck.hasWord("Bestellt am 14.03.2020") && !AnswerCheck.hasWord("14.03.2020  45,44 EUR"), "Beleg nur aus Zahlen erkannt")
 
+    let times = ["Am 14.03.2020", "2020-03-14", "06/2026", "im Juni 2026", "um 19:30", "8 Uhr", "at 7 pm", "on Tuesday", "immer mittwochs", "3. März", "03 Mar 2026", "seit 2019"]
+    check(times.allSatisfy(AnswerCheck.namesTime) && !["alle 3 Monate für Entwurmung", "5 Jahre", "45,44 EUR", "The market", "every 3 months"].contains(where: AnswerCheck.namesTime), "Zeitpunkt in der Antwort: \(times.filter { !AnswerCheck.namesTime($0) })")
+
     // MARK: Kandidaten
     let path = base.appendingPathComponent("ask.sqlite").path
     let store = try IndexStore(path: path); await store.close()
