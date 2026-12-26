@@ -59,3 +59,10 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
 
 @media (max-width: 860px) { .hero .wrap, .story { grid-template-columns: minmax(0, 1fr); } .story.flip > .shot { order: 0; } .top nav { display: none; } }
 .compare { margin-top: 2.5rem; margin-bottom: 1rem; } .compare table { min-width: 560px; }
+
+.top nav [aria-current] { color: var(--link); font-weight: 650; }
+.toc ol { margin: 0; padding-left: 1.6rem; columns: 2 26rem; column-gap: 3rem; } .toc li { padding: .3rem 0; break-inside: avoid; }
+.faq .wrap { max-width: 860px; } .faq { padding-top: clamp(1.5rem, 4vw, 2.5rem); } .crumb { color: var(--muted); font-size: .9rem; }
+.faq h1 { font-size: clamp(2rem, 4.5vw, 2.9rem); } .faq .toc { margin: 2rem 0 0; } .faq .toc ol { columns: auto; }
+.qa { padding: 2.4rem 0 1.2rem; border-bottom: 1px solid var(--line); } .qa h2 { font-size: clamp(1.35rem, 2.6vw, 1.65rem); } .qa ol { padding-left: 1.5rem; max-width: 66ch; } .qa li { margin: .45rem 0; }
+.more-help { margin-top: 2rem; }

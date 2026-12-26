@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="[[de||en]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[[FAQ: Screenshots auf Mac und iPhone durchsuchen||FAQ: search your screenshots on Mac and iPhone]] | screentool</title>
+<meta name="description" content="[[Wie lange dauert die Indizierung? Wie viel S3-Speicher brauche ich? Wie suche ich auf dem iPhone? Zehn Antworten zu screentool, mit gemessenen Werten.||How long does indexing take? How much S3 storage do I need? How do I search on an iPhone? Ten answers about screentool, with measured figures.]]">
+<link rel="canonical" href="@BASE@[[de/||]]faq/">
+<link rel="alternate" hreflang="en" href="@BASE@faq/">
+<link rel="alternate" hreflang="de" href="@BASE@de/faq/">
+<link rel="alternate" hreflang="x-default" href="@BASE@faq/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="screentool">
+<meta property="og:locale" content="[[de_DE||en_GB]]">
+<meta property="og:locale:alternate" content="[[en_GB||de_DE]]">
+<meta property="og:title" content="[[Häufige Fragen zu screentool||Frequently asked questions about screentool]]">
+<meta property="og:description" content="[[Dauer, Speicherplatz, iPhone, Sprachen und Datenschutz: zehn ausführliche Antworten.||Duration, storage, iPhone, languages and privacy: ten detailed answers.]]">
+<meta property="og:url" content="@BASE@[[de/||]]faq/">
+<meta property="og:image" content="@BASE@img/social-[[de||en]].png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="[[Trefferliste mit Vorschaubildern||Search results with preview images]]">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#AD6533">
+<link rel="icon" href="@ROOT@img/stv.svg" type="image/svg+xml">
+<link rel="stylesheet" href="@ROOT@style.css">
+@SCHEMA@
+</head>
+<body>
+@HEADER@
+
+<!-- Jede Frage ist ein article-Element der Klasse „qa“ mit eigener id. site/build.py erzeugt daraus das Inhaltsverzeichnis, die Liste auf der Startseite und die Daten für Suchmaschinen.
+     Die ids sind Adressen von außen: nicht mehr ändern. Kommt eine Funktion dazu, prüfen, ob sie hier eine Frage verdient oder eine Antwort ändert. -->
+<main id="main">
+<section class="faq"><div class="wrap">
+  <p class="crumb"><a href="@ROOT@[[de/||]]">screentool</a> › [[Häufige Fragen||FAQ]]</p>
+  <h1>[[Häufige Fragen zu screentool||Frequently asked questions about screentool]]</h1>
+  <p class="lead">[[screentool macht Screenshots nach Text und Bildinhalt durchsuchbar. Hier steht, was du dafür brauchst, wie lange es dauert und wie du auch auf dem iPhone suchst.||screentool makes screenshots searchable by text and by what they show. Here you can read what you need, how long it takes and how to search on your iPhone, too.]]</p>
+  <nav class="card toc" aria-label="[[Alle Fragen||All questions]]">@QUESTIONS@</nav>
+
+<article class="qa" id="mac-only"><h2>[[Brauche ich den screentool-viewer (stv), wenn ich nur einen Mac habe?||Do I need screentool-viewer (stv) if I only have one Mac?]]</h2>
+  <p><strong>[[Nein. Auf einem einzelnen Mac genügt der screentool-indexer (sti).||No. On a single Mac, screentool-indexer (sti) is all you need.]]</strong> [[Er liest deine Screenshots nicht nur ein, sondern enthält auch die komplette Suche: Im Bereich „Viewer“ suchst du nach Wörtern und filterst nach Zeitraum, Kategorie und Tags. Unter „KI-Abfragen“ stellst du Fragen in ganzen Sätzen. Diese Abfragen gibt es sogar nur dort.||It does more than read in your screenshots, because the complete search is built in. In the “Viewer” area you search for words and filter by period, category and tags. Under “AI Queries” you ask questions in whole sentences, and that feature is only available there.]]</p>
+  <p>[[Du brauchst dann auch keinen S3-Speicher, keinen WebDAV-Server und kein Konto bei einem Anbieter. Die Datenbank liegt auf deinem Mac, und du durchsuchst sie direkt.||You do not need S3 storage, a WebDAV server or an account with any provider either. The database is on your Mac, and you search it directly.]]</p>
+  <p>[[Der screentool-viewer (stv) lohnt sich, sobald du auch auf anderen Geräten suchen möchtest, etwa auf einem Windows-PC, einem zweiten Mac, einem Tablet oder dem Handy.||screentool-viewer (stv) becomes useful as soon as you want to search on other devices, such as a Windows PC, a second Mac, a tablet or your phone.]]</p></article>
+
+<article class="qa" id="two-languages"><h2>[[Warum sollte ich deutsche und englische Beschreibungen erzeugen, wenn das doppelt so lange dauert?||Why create descriptions in both German and English if it takes twice as long?]]</h2>
+  <p><strong>[[Weil du damit etwas mehr findest.||Because you will find a little more.]]</strong> [[Das KI-Modell, das der screentool-indexer (sti) auf deinem Mac nutzt, beschreibt ein Bild auf Englisch anders als auf Deutsch, und manchmal besser. Mal nennt nur die eine Fassung einen Gegenstand, mal trifft die andere den genaueren Begriff.||The AI model that screentool-indexer (sti) uses on your Mac describes an image differently in English than in German, and sometimes better. In some cases only one version mentions an object, in others the second one uses the more precise word.]]</p>
+  <p>[[Beide Fassungen landen im Suchindex. Ein Bild erscheint also, wenn dein Suchwort in einer der beiden vorkommt: „Fahrrad“ kann es ebenso finden wie „bicycle“. Der Text im Bild selbst ist immer durchsuchbar, egal welche Sprache du einstellst.||Both versions go into the search index. An image therefore shows up if your search term appears in either of them, so “bicycle” can find it just as well as “Fahrrad”. The text in the image itself is always searchable, whichever language you choose.]]</p>
+  <p>[[Du tauschst also eine deutlich längere, aber einmalige Indizierung gegen etwas bessere Suchmöglichkeiten. Bist du unsicher, dann fang mit einer Sprache an. Stellst du später auf beide um, ergänzt „Fehlendes nachholen“ nur die zweite Sprache.||So you trade a much longer but one-time indexing run for slightly better search. If you are not sure, start with one language. If you switch to both later, “Complete Missing Results” only adds the second language.]]</p></article>
+
+<article class="qa" id="iphone"><h2>[[Wie kann ich meine Screenshots auf dem iPhone durchsuchen?||How can I search my screenshots on my iPhone?]]</h2>
+  <p><strong>[[Mit dem screentool-viewer (stv) als Web-App.||With screentool-viewer (stv) as a web app.]]</strong> [[Du legst ihn aus Safari auf den Home-Bildschirm und brauchst dafür keinen App Store. Die Web-App liest eine verschlüsselte Kopie deiner Datenbank aus einem S3-Speicher. S3 ist eine Art Online-Speicher, den viele Firmen anbieten.||You add it to your Home Screen from Safari, without the App Store. The web app reads an encrypted copy of your database from S3 storage, a kind of online storage that many companies offer.]]</p>
+  <p>[[<strong>Zuerst am Mac:</strong> Richte den S3-Speicher im screentool-indexer (sti) ein und veröffentliche deine Datenbank einmal. Ohne diesen Schritt hat das iPhone nichts zum Durchsuchen. <a href="@REPO@/blob/main/docs/anleitung.md#publish">So richtest du den S3-Speicher ein</a>.||<strong>First, on your Mac:</strong> set up the S3 storage in screentool-indexer (sti) and publish your database once. Without this step, the iPhone has nothing to search. <a href="@REPO@/blob/main/docs/guide.md#publish">How to set up the S3 storage</a>.]]</p>
+  <p><strong>[[Dann auf dem iPhone:||Then, on your iPhone:]]</strong></p>
+  <ol>
+    <li>[[Öffne <a href="@ROOT@app/">die Web-App des screentool-viewer (stv)</a> in Safari.||Open <a href="@ROOT@app/">the screentool-viewer (stv) web app</a> in Safari.]]</li>
+    <li>[[Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Je nach iOS-Version steckt „Teilen“ im Menü mit den drei Punkten.||Tap “Share” and then “Add to Home Screen”. Depending on your iOS version, “Share” is inside the menu with the three dots.]]</li>
+    <li>[[Öffne die App über das neue Symbol. Verbinde den Speicher erst jetzt, denn das iPhone merkt sich die Angaben getrennt von Safari.||Open the app from its new icon. Only connect the storage now, because the iPhone keeps the app’s data separate from Safari.]]</li>
+    <li>[[Tippe auf „Mit S3-Speicher verbinden …“ und trage den Lese-Schlüssel und das Passwort der Datenbank ein.||Tap “Connect to S3 storage …” and enter the read-only key and the database password.]]</li>
+  </ol>
+  <p>[[Danach kannst du auf Wunsch Face ID einrichten, damit du das Passwort nicht jedes Mal eintippst. Auf dem iPad geht es genauso, auf Android mit Chrome.||After that you can set up Face ID, so you do not have to type the password every time. It works the same way on an iPad, and with Chrome on Android.]]</p></article>
+
+<article class="qa" id="duration"><h2>[[Wie lange dauert die erste Indizierung meiner Screenshots?||How long does it take to index my screenshots for the first time?]]</h2>
+  <p><strong>[[In einem Test dauerten rund 6.500 Screenshots etwa 28 Stunden.||In a test, around 6,500 screenshots took about 28 hours.]]</strong> [[Gemessen wurde auf einem Mac mini mit M4 Pro und 24 GB Arbeitsspeicher. Die Bilder waren bunt gemischt und hatten sehr unterschiedliche Auflösungen. Alle Funktionen waren eingeschaltet, auch Beschreibungen auf Deutsch und Englisch. Das sind etwa 15 Sekunden pro Bild.||This was measured on a Mac mini with M4 Pro and 24 GB of memory. The images were a mixed collection with very different resolutions. Every feature was turned on, including descriptions in both German and English. That is about 15 seconds per image.]]</p>
+  <p>[[Fast die ganze Zeit brauchen die KI-Beschreibungen. Mit nur einer Sprache dauert es ungefähr halb so lang, auf einem älteren Mac länger. Die reine Texterkennung ist viel schneller. Du kannst sie zuerst laufen lassen, sofort nach Text suchen und die Beschreibungen später nachholen.||Almost all of that time goes into the AI descriptions. With only one language it takes roughly half as long, and on an older Mac it takes longer. Text recognition alone is much faster. You can run it first, search for text right away and add the descriptions later.]]</p>
+  <p>[[Du musst auch nicht daneben sitzen: Abbrechen ist jederzeit möglich, alles Fertige bleibt gespeichert. Danach bearbeitet der screentool-indexer (sti) nur noch neue Bilder, und das geht meist schnell.||You do not have to wait next to it. You can cancel at any time, and everything finished so far is kept. After that, screentool-indexer (sti) only processes new images, which is usually quick.]]</p></article>
+
+<article class="qa" id="s3-size"><h2>[[Wie viel S3-Speicher brauche ich für meine Screenshots?||How much S3 storage do I need for my screenshots?]]</h2>
+  <p><strong>[[Etwa 735 MB für rund 6.500 gemischte Screenshots.||About 735 MB for around 6,500 mixed screenshots.]]</strong> [[Das ist ein gemessener Wert und entspricht gut 110 KB pro Bild. Für 1.000 Screenshots kannst du also grob mit 115 MB rechnen, für 10.000 mit etwas mehr als 1 GB.||This is a measured figure and works out at a little over 110 KB per image. As a rough guide, expect 115 MB for 1,000 screenshots and slightly more than 1 GB for 10,000.]]</p>
+  <p>[[So wenig ist es, weil nicht die Originaldateien hochgeladen werden, sondern verkleinerte Vorschaubilder und die Datenbank mit Texten und Beschreibungen. Alles wird vorher auf deinem Mac verschlüsselt.||It is this little because your original files are not uploaded. Only smaller preview images and the database with texts and descriptions are, and everything is encrypted on your Mac first.]]</p>
+  <p>[[Damit passt die Sammlung in das kostenlose Kontingent einiger S3-Anbieter. Die Bedingungen ändern sich aber, und manche Anbieter berechnen auch Zugriffe oder Datenverkehr. Sieh deshalb vorher in die aktuelle Preisliste. Rechne außerdem etwas Reserve ein: Nach einem Passwortwechsel liegen alte und neue Dateien einige Tage nebeneinander.||A collection like this fits into the free tier of some S3 providers. Terms change, though, and some providers also charge for requests or traffic, so check the current price list first. Leave some headroom as well: after you change the password, old and new files exist side by side for a few days.]]</p></article>
+
+<article class="qa" id="privacy"><h2>[[Werden meine Screenshots in eine Cloud hochgeladen?||Are my screenshots uploaded to a cloud?]]</h2>
+  <p><strong>[[Nein, nicht von selbst.||No, not unless you set it up.]]</strong> [[Texterkennung, Bildbeschreibungen und KI-Abfragen laufen vollständig auf deinem Mac. Nur das KI-Modell wird einmal aus dem Internet geladen, es ist rund 3,1 GB groß.||Text recognition, image descriptions and AI queries run entirely on your Mac. Only the AI model is downloaded from the internet once. It is about 3.1 GB in size.]]</p>
+  <p>[[Eine Kopie verlässt den Mac nur, wenn du das selbst einrichtest, um auf anderen Geräten zu suchen. Auf S3 landet sie immer mit AES-256 verschlüsselt, bei WebDAV ist die Verschlüsselung voreingestellt. Für einen eigenen Ordner, zum Beispiel in einem Cloud-Laufwerk, schaltest du sie selbst ein.||A copy only leaves your Mac if you set that up yourself to search on other devices. On S3 it is always encrypted with AES-256, and for WebDAV encryption is on by default. For a folder of your own, for example in a cloud drive, you turn it on yourself.]]</p>
+  <p>[[Zwei Dinge solltest du wissen: Die Datenbank auf deinem Mac ist nicht verschlüsselt, dafür gibt es FileVault. Und verlierst du das Passwort, kann niemand die verschlüsselten Kopien wieder öffnen.||Two things are worth knowing. The database on your Mac is not encrypted; that is what FileVault is for. And if you lose the password, nobody can open the encrypted copies again.]]</p></article>
+
+<article class="qa" id="requirements"><h2>[[Was kostet screentool, und läuft es auch unter Windows?||What does screentool cost, and does it run on Windows?]]</h2>
+  <p><strong>[[screentool ist kostenlos und Open Source.||screentool is free and open source.]]</strong> [[Es gibt kein Abo, keine Werbung und kein Konto. Der Quellcode steht unter der Apache-Lizenz 2.0. Kosten können nur entstehen, wenn du freiwillig einen S3-Speicher oder WebDAV-Server bei einem Anbieter mietest.||There is no subscription, no advertising and no account. The source code is released under the Apache License 2.0. Costs can only arise if you choose to rent S3 storage or a WebDAV server from a provider.]]</p>
+  <p>[[Zum Einlesen der Screenshots brauchst du einen Mac mit Apple-Chip (M1 oder neuer) und macOS 15 oder neuer. Unter Windows läuft der screentool-indexer (sti) nicht.||To read in your screenshots you need a Mac with an Apple chip (M1 or newer) and macOS 15 or newer. screentool-indexer (sti) does not run on Windows.]]</p>
+  <p>[[Suchen kannst du dagegen fast überall: Den screentool-viewer (stv) gibt es als Programm für Mac und Windows und als Webseite für jeden aktuellen Browser, auch unter Linux.||Searching works almost anywhere, though. screentool-viewer (stv) is available as an app for Mac and Windows and as a web page for any current browser, including on Linux.]]</p></article>
+
+<article class="qa" id="ask-ai"><h2>[[Kann ich meinen Screenshots Fragen stellen oder Claude damit verbinden?||Can I ask my screenshots questions or connect them to Claude?]]</h2>
+  <p><strong>[[Ja, beides geht.||Yes, you can do both.]]</strong> [[Im Bereich „KI-Abfragen“ des screentool-indexer (sti) fragst du zum Beispiel: „Wann ist mein Termin beim Zahnarzt?“ Du bekommst eine kurze Antwort mit der passenden Stelle und dem Bild dazu. Das läuft mit dem lokalen KI-Modell, nichts verlässt deinen Mac.||In the “AI Queries” area of screentool-indexer (sti) you ask, for example: “When is my dentist appointment?” You get a short answer, along with the passage it comes from and the image. This uses the local AI model, and nothing leaves your Mac.]]</p>
+  <p>[[Für schwierigere Fragen kannst du ein eigenes KI-Programm anbinden, etwa Claude oder einen Agenten mit lokalem Modell. Dafür bringt der screentool-indexer (sti) einen MCP-Server mit. MCP ist eine offene Schnittstelle zwischen KI-Programmen und anderen Programmen. Der Zugang liest nur, ist ab Werk aus, und du kannst einzelne Ordner sperren. <a href="@REPO@/blob/main/docs/anleitung.md#agents">So bindest du ein KI-Programm an</a>.||For harder questions you can connect an AI program of your own, such as Claude or an agent with a local model. screentool-indexer (sti) includes an MCP server for this. MCP is an open interface between AI programs and other software. Access is read only and off by default, and you can block individual folders. <a href="@REPO@/blob/main/docs/guide.md#agents">How to connect an AI program</a>.]]</p>
+  <p>[[Bedenke dabei: Ein Online-Dienst wie Claude erhält die Texte und Bilder, die er liest. Und jede KI kann sich irren, deshalb zählt bei Wichtigem immer das Bild.||Keep in mind that an online service such as Claude receives the texts and images it reads. And any AI can make mistakes, so for anything important, trust the image.]]</p></article>
+
+<article class="qa" id="moved-files"><h2>[[Was passiert, wenn ich Screenshots verschiebe, umbenenne oder lösche?||What happens if I move, rename or delete screenshots?]]</h2>
+  <p><strong>[[Verschieben und Umbenennen ist kein Problem.||Moving and renaming is not a problem.]]</strong> [[Der screentool-indexer (sti) erkennt ein Bild am Inhalt und nicht am Namen. Beim nächsten Lauf merkt er sich den neuen Ort, solange er in einem deiner Quellordner liegt. Texterkennung und Beschreibung muss er nicht wiederholen, und auch unter dem früheren Dateinamen findest du das Bild noch.||screentool-indexer (sti) recognizes an image by its content, not its name. On the next run it notes the new location, as long as that is inside one of your source folders. It does not have to repeat text recognition or the description, and you can still find the image by its old file name.]]</p>
+  <p>[[Löschst du eine Datei, bleibt der Eintrag mit Text, Beschreibung und Vorschaubild in der Datenbank. Du findest ihn also weiterhin, nur das Original lässt sich nicht mehr öffnen. Mit dem Filter „nur noch vorhandene Dateien“ blendest du solche Einträge aus. Wichtig für vertrauliche Bilder: Das Löschen der Datei entfernt den Eintrag nicht.||If you delete a file, its entry stays in the database with text, description and preview image. You can still find it, but the original can no longer be opened. A filter hides entries whose files no longer exist. This matters for confidential images: deleting the file does not remove the entry.]]</p>
+  <p>[[Umgekehrt gilt: screentool selbst verschiebt, ändert oder löscht deine Screenshots nie. Es liest sie nur.||The reverse is also true: screentool itself never moves, changes or deletes your screenshots. It only reads them.]]</p></article>
+
+<article class="qa" id="first-start"><h2>[[Warum warnt macOS beim ersten Öffnen von screentool?||Why does macOS show a warning when I first open screentool?]]</h2>
+  <p><strong>[[Weil die Programme nicht von Apple beglaubigt sind.||Because the apps are not notarized by Apple.]]</strong> [[Dafür wäre ein kostenpflichtiges Entwicklerkonto nötig. macOS kann deshalb nicht prüfen, von wem das Programm stammt, und fragt beim ersten Mal nach. Die Meldung allein bedeutet nicht, dass Schadsoftware gefunden wurde.||That would require a paid developer account. macOS therefore cannot check who made the app and asks you the first time. The message alone does not mean that malware was found.]]</p>
+  <ol>
+    <li>[[Öffne das Programm und schließe die Meldung.||Open the app and close the message.]]</li>
+    <li>[[Öffne die Systemeinstellungen und dort „Datenschutz & Sicherheit“.||Open System Settings and go to “Privacy & Security”.]]</li>
+    <li>[[Klicke weiter unten auf „Dennoch öffnen“ und bestätige.||Scroll down, click “Open Anyway” and confirm.]]</li>
+  </ol>
+  <p>[[Lade screentool nur von der <a href="@REPO@/releases/latest">offiziellen Release-Seite</a>. Dort liegt auch eine Liste mit Prüfsummen, mit der du kontrollieren kannst, ob dein Download unverändert ist. Der Quellcode ist öffentlich, du kannst die Programme also auch selbst bauen.||Only download screentool from the <a href="@REPO@/releases/latest">official release page</a>. It also has a list of checksums that lets you verify that your download is unchanged. The source code is public, so you can build the apps yourself, too.]]</p></article>
+
+  <p class="more-help">[[Deine Frage ist nicht dabei? Sieh in die <a href="@REPO@/blob/main/docs/anleitung.md">Anleitung</a> oder <a href="@REPO@/issues">stell sie auf GitHub</a>.||Your question is not here? Have a look at the <a href="@REPO@/blob/main/docs/guide.md">user guide</a> or <a href="@REPO@/issues">ask it on GitHub</a>.]]</p>
+</div></section>
+</main>
+
+@FOOTER@
+</body>
+</html>

@@ -156,7 +156,7 @@ zusätzlich Tag und GitHub-Release an. Fertige Pakete: `screentool-X.Y.Z-macos-a
 
 ## Projektseite (GitHub Pages)
 `web/build.sh && python3 -I site/build.py` baut die Seite nach `dist/site`: Englisch unter `/`, Deutsch unter `/de/`, dazu `stv.html` und die Web-App unter `/app/`. Beide Sprachen stehen
-in `site/template.html`. Veröffentlicht wird nur von Hand mit dem Workflow „Projektseite“ (`.github/workflows/pages.yml`) und Häkchen bei „publish“.
+in `site/template.html`, die häufigen Fragen (`/faq/` und `/de/faq/`) in `site/faq.html`. Veröffentlicht wird nur von Hand mit dem Workflow „Projektseite“ (`.github/workflows/pages.yml`) und Häkchen bei „publish“.
 
 ## Tests
 

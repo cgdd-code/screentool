@@ -36,8 +36,8 @@
 <a class="skip" href="#main">[[Zum Inhalt||Skip to content]]</a>
 <header class="top"><div class="wrap">
   <a class="logo" href="@ROOT@[[de/||]]"><img src="@ROOT@img/stv.svg" width="38" height="38" alt="">screentool</a>
-  <nav aria-label="[[Abschnitte||Sections]]"><a href="#parts">[[Aufbau||How it works]]</a><a href="#privacy">[[Datenschutz||Privacy]]</a><a href="#open">[[Offenheit||Openness]]</a><a href="#benefits">[[Nutzen||Benefits]]</a></nav>
-  <div class="lang" role="group" aria-label="Sprache / Language"><a href="@ROOT@de/" lang="de" hreflang="de"[[ aria-current="true"||]]>Deutsch</a><a href="@ROOT@" lang="en" hreflang="en"[[|| aria-current="true"]]>English</a></div>
+  <nav aria-label="[[Abschnitte||Sections]]"><a href="#parts">[[Aufbau||How it works]]</a><a href="#privacy">[[Datenschutz||Privacy]]</a><a href="#open">[[Offenheit||Openness]]</a><a href="#benefits">[[Nutzen||Benefits]]</a><a href="@ROOT@[[de/||]]faq/">[[Häufige Fragen||FAQ]]</a></nav>
+  <div class="lang" role="group" aria-label="Sprache / Language"><a href="@ROOT@de/@PAGE@" lang="de" hreflang="de"[[ aria-current="true"||]]>Deutsch</a><a href="@ROOT@@PAGE@" lang="en" hreflang="en"[[|| aria-current="true"]]>English</a></div>
 </div></header>
 
 <main id="main">
@@ -125,7 +125,13 @@
   <p class="note">[[Die Seite kommt von GitHub Pages. Deine Zugangsdaten, Passwörter und Bilder gehen nicht dorthin: Dein Browser holt die verschlüsselten Daten direkt aus deinem Speicher und entschlüsselt sie auf deinem Gerät.||The page is served by GitHub Pages. Your access details, passwords and images do not go there: your browser fetches the encrypted data directly from your storage and decrypts it on your device.]] <a href="@REPO@/blob/main/docs/[[anleitung||guide]].md#publish">[[So richtest du es ein||How to set it up]]</a></p>
 </div></section>
 
-<section id="legal"><div class="wrap legal">
+<section id="faq"><div class="wrap">
+  <h2>[[Häufige Fragen||Frequently asked questions]]</h2>
+  <p class="lead">[[Kurz gefragt, ausführlich beantwortet, mit gemessenen Werten zu Dauer und Speicherplatz.||Short questions, detailed answers, with measured figures for duration and storage.]]</p>
+  <div class="card toc">@QUESTIONS@</div>
+</div></section>
+
+<section id="legal" class="tint"><div class="wrap legal">
   <div><h2>[[Mit KI programmiert||Built with AI]]</h2>
     <p>[[screentool ist per Vibe-Coding entstanden: Eine KI hat den Programmcode nach Vorgaben eines Menschen geschrieben. Das gilt auch für die Verschlüsselung, und sie wurde nicht von unabhängigen Fachleuten geprüft.||screentool was vibe-coded: an AI wrote the program code following a human’s instructions. This includes the encryption, which has not been reviewed by independent experts.]]</p></div>
   <div><h2>[[Haftungsausschluss||Disclaimer]]</h2>
@@ -133,7 +139,7 @@
 </div></section>
 
 <!-- Je größerer Version neu schreiben und data-version anpassen; scripts/check-texts.py vergleicht mit der Programmversion. -->
-<section id="new" class="tint" data-version="0.10"><div class="wrap">
+<section id="new" data-version="0.10"><div class="wrap">
   <h2>[[Neue Version @VERSION@||New version @VERSION@]]</h2>
   <div class="cards">
     <article class="card"><h3>[[Frag deine Screenshots||Ask your screenshots]]</h3>
@@ -149,7 +155,7 @@
 </main>
 
 <footer><div class="wrap">
-  <nav aria-label="[[Weitere Links||More links]]"><a href="@ROOT@app/">screentool-viewer (stv)</a><a href="@REPO@">[[Quellcode auf GitHub||Source code on GitHub]]</a><a href="@REPO@/blob/main/docs/[[anleitung||guide]].md">[[Anleitung||User guide]]</a><a href="@REPO@/issues">[[Fehler melden||Report a problem]]</a></nav>
+  <nav aria-label="[[Weitere Links||More links]]"><a href="@ROOT@app/">screentool-viewer (stv)</a><a href="@REPO@">[[Quellcode auf GitHub||Source code on GitHub]]</a><a href="@REPO@/blob/main/docs/[[anleitung||guide]].md">[[Anleitung||User guide]]</a><a href="@ROOT@[[de/||]]faq/">[[Häufige Fragen||FAQ]]</a><a href="@REPO@/issues">[[Fehler melden||Report a problem]]</a></nav>
   <p>[[Diese Seite setzt keine Cookies und lädt nichts von Dritten nach. GitHub liefert sie aus und verarbeitet dabei technisch nötige Daten wie die IP-Adresse (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>).||This page sets no cookies and loads nothing from third parties. GitHub serves it and processes technically necessary data such as the IP address (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>).]]</p>
   <p class="more">[[Weitere Projekte:||More projects:]] <a href="https://cgdd-code.github.io/tv2m4b-pub/">[[Fernsehen zum Hören||Television to listen to]]</a> · <a href="https://cgdd-code.github.io/atemAPNOE/">[[ResMed Stellar 150 Daten visualisieren||Visualize ResMed Stellar 150 data]]</a> · <a href="https://cgdd-code.github.io/checkmate-pulsbit-ecg/">[[Checkme Plus EKG – BT und USB||Checkme Plus ECG – BT and USB]]</a> · <a href="https://cgdd-code.github.io/WikiNachEpub/">[[Dein Epub E-Book aus Wikipedia||Your EPUB e-book from Wikipedia]]</a></p>
 </div></footer>

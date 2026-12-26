@@ -152,7 +152,7 @@ Finished packages: `screentool-X.Y.Z-macos-arm64.dmg` (sti, stv), `sti-cli-X.Y.Z
 
 ## Project website (GitHub Pages)
 `web/build.sh && python3 -I site/build.py` builds the site into `dist/site`: English under `/`, German under `/de/`, plus `stv.html` and the web app under `/app/`. Both languages are
-in `site/template.html`. It is only published by hand, using the workflow “Projektseite” (`.github/workflows/pages.yml`) with “publish” ticked.
+in `site/template.html`, and the FAQ (`/faq/` and `/de/faq/`) is in `site/faq.html`. It is only published by hand, using the workflow “Projektseite” (`.github/workflows/pages.yml`) with “publish” ticked.
 
 ## Tests
 

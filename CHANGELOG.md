@@ -2,7 +2,7 @@
 
 Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/release.sh`.
 
-## 0.10.0 (unveröffentlicht)
+## 0.10.0 (2026-12-26)
 
 ### Neu
 - Neuer Bereich „KI-Abfragen“ in sti: Fragen in ganzen Sätzen stellen, etwa „Wann ist mein Termin beim Zahnarzt?“. Die Antwort kommt mit Beleg und Bild.

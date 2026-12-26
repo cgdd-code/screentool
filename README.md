@@ -43,6 +43,8 @@ All screenshots use made-up data.
 
 You need a Mac with an Apple chip and macOS 15 or newer. Download the `.dmg` file from the [releases](https://github.com/cgdd-code/screentool/releases/latest) and follow the [user guide](docs/guide.md). The apps are not notarized by Apple, so macOS asks for confirmation the first time. For searching on Windows, the same page has a `.zip` with screentool-viewer (stv).
 
+How long indexing takes, how much storage you need and how to search on an iPhone: [frequently asked questions](https://cgdd-code.github.io/screentool/faq/).
+
 Command line, S3 setup, building and tests: [technical reference](docs/reference.md). Architecture decisions: [`docs/adr/`](docs/adr) (in German).
 
 ### Built with AI
@@ -101,6 +103,8 @@ Alle Screenshots zeigen erfundene Daten.
 ### Loslegen
 
 Du brauchst einen Mac mit Apple-Chip und macOS 15 oder neuer. Lade die `.dmg`-Datei aus den [Releases](https://github.com/cgdd-code/screentool/releases/latest) und folge der [Anleitung](docs/anleitung.md). Die Apps sind nicht von Apple beglaubigt, deshalb fragt macOS beim ersten Öffnen nach. Zum Suchen unter Windows liegt dort auch eine `.zip`-Datei mit dem screentool-viewer (stv).
+
+Wie lange die Indizierung dauert, wie viel Speicher du brauchst und wie du auf dem iPhone suchst: [häufige Fragen](https://cgdd-code.github.io/screentool/de/faq/).
 
 Kommandozeile, S3-Einrichtung, Bauen und Tests: [technische Referenz](docs/referenz.md). Architekturentscheidungen: [`docs/adr/`](docs/adr).
 
