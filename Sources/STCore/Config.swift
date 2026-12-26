@@ -65,9 +65,30 @@ public struct Config: Codable, Sendable {
     public var mcpPaths: Bool = true
     public var mcpExcludedFolders: [String] = []
     public var mcpExcludedCategories: [String] = []
+    /// Kennung und Name dieses Macs am Veröffentlichungsziel (ADR 0012). `loadIdentified` vergibt sie; ohne Kennung gilt das Ziel als allein genutzt (Tests).
+    public var macID: String = ""
+    public var macName: String = ""
+    var macHardware: String = ""
     public var fileExtensions: [String] = ["png", "jpg", "jpeg", "heic", "heif", "tif", "tiff", "gif", "bmp", "webp"]
 
     public init() {}
+
+    public var mac: MacIdentity? { MacIdentity(id: macID, name: macName) }
+
+    /// Wie `load`, dazu mit gültiger Kennung für diesen Mac. Kopierte Einstellungen (Umzug, Sicherung) bekommen auf anderer Hardware eine neue.
+    public static func loadIdentified(path: String = defaultPath) throws -> Config {
+        var c = try load(path: path)
+        if c.identify(), FileManager.default.fileExists(atPath: path) { try c.save(path: path) }
+        return c
+    }
+    /// Liefert true, wenn etwas neu vergeben wurde.
+    @discardableResult public mutating func identify(hardware: (String) -> String = MacIdentity.hardware, name: String = MacIdentity.computerName) -> Bool {
+        if mac != nil { let h = hardware(macID); if h.isEmpty || h == macHardware { return false } }
+        let moved = mac != nil
+        macID = MacIdentity.newID(); macHardware = hardware(macID)
+        if moved || macName.isEmpty { macName = name }
+        return true
+    }
 
     public static let smartBackupsMinimum = 3
     public var smartBackupsActive: Bool { smartBackups && keepBackups >= Config.smartBackupsMinimum }

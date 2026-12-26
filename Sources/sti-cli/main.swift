@@ -35,7 +35,9 @@ Befehle:
   db use DATEI [--create]
                        Andere vorhandene Arbeits-Datenbank verwenden (--create: neue, leere anlegen)
   db upgrade           Datenbank einer älteren Version aktualisieren (legt vorher eine Sicherungskopie daneben)
-  publish [DIR]        Snapshot (voll + lite) an alle konfigurierten Ziele; mit DIR nur dorthin
+  publish [DIR] [--join|--replace]
+                       Snapshot (voll + lite) an alle konfigurierten Ziele; mit DIR nur dorthin. Liegt dort schon die Datenbank eines
+                       anderen Macs: --join veröffentlicht daneben (stv durchsucht beide), --replace ersetzt sie
   password publish|webdav|s3 [--generate [--short]|--delete]
                        Passwort im Schlüsselbund ablegen (Eingabe verdeckt oder über stdin)
   webdav-test          Anmeldung und Zielordner auf dem WebDAV-Server prüfen
@@ -88,7 +90,9 @@ Commands:
   db use FILE [--create]
                        Use another existing working database (--create: create a new, empty one)
   db upgrade           Upgrade a database from an older version (places a safety copy next to it first)
-  publish [DIR]        Snapshot (full + lite) to all configured destinations; with DIR only to that folder
+  publish [DIR] [--join|--replace]
+                       Snapshot (full + lite) to all configured destinations; with DIR only to that folder. If another Mac's
+                       database is already there: --join publishes next to it (stv searches both), --replace replaces it
   password publish|webdav|s3 [--generate [--short]|--delete]
                        Store a password in the keychain (hidden input or via stdin)
   webdav-test          Check login and destination folder on the WebDAV server
@@ -152,7 +156,7 @@ let printProgress: ProgressHandler = { e in
 }
 
 @MainActor func loadConfig() throws -> Config {
-    var c = try Config.load(path: configPath)
+    var c = try Config.loadIdentified(path: configPath)
     if let dbOverride { c.workDatabase = dbOverride }
     return c
 }
@@ -190,11 +194,12 @@ func readPassword(_ prompt: String) throws -> String {
 }
 
 /// Veröffentlicht an alle Ziele; meldet Fehler auf stderr und liefert dann false.
-func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
+func publishAll(_ store: IndexStore, _ c: Config, _ choice: MacChoice? = nil) async throws -> Bool {
     let r: Publisher.Report
-    do { r = try await Publisher.publishAll(store: store, config: c, secrets: try PublishSecrets.load(c)) } catch { r = .init(errors: ["\(error)"]) }
+    do { r = try await Publisher.publishAll(store: store, config: c, secrets: try PublishSecrets.load(c), choices: choice.map { x in Dictionary(uniqueKeysWithValues: PublishTarget.allCases.map { ($0, x) }) } ?? [:]) } catch { r = .init(errors: ["\(error)"]) }
     r.messages.forEach { print($0) }
     r.errors.forEach { FileHandle.standardError.write(Data(tr("Nicht vollständig veröffentlicht – \($0)\n").utf8)) }
+    if !r.conflicts.isEmpty { FileHandle.standardError.write(Data(tr("Gemeinsam veröffentlichen: sti-cli publish --join (eigener Bereich, stv durchsucht alle Macs zusammen). Die andere Datenbank ersetzen: sti-cli publish --replace\n").utf8)) }
     return r.errors.isEmpty
 }
 
@@ -230,6 +235,7 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         if let v = take("--s3-region") { c.s3Region = v }
         if let v = take("--s3-key") { c.s3KeyID = v }
         if c.s3Active { let l = try c.s3Location(); c.s3Endpoint = l.endpoint; c.s3Bucket = l.bucket; c.s3Prefix = l.prefix; c.s3Region = l.region; c.s3KeyID = l.keyID }
+        if let v = take("--mac-name") { c.macName = MacIdentity.clean(v) }
         if let db = dbOverride { c.workDatabase = db }
         if let v = try onOff("--mcp") { c.mcpEnabled = v }
         if let v = try onOff("--mcp-text") { c.mcpText = v }
@@ -296,7 +302,7 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         var published = true
         if !noPublish, c.publishAfterRun { published = try await publishAll(store, c) }
         if !noBackup, !cancelled, c.backupAfterRun, let dir = c.backupDirectory {
-            let b = try await Publisher.backup(store: store, to: dir, keep: c.keepBackups, smart: c.smartBackupsActive)
+            let b = try await Publisher.backup(store: store, to: dir, keep: c.keepBackups, smart: c.smartBackupsActive, mac: c.mac)
             print(tr("Backup: \(b)"))
         }
         if !cancelled { print(tr("Fertig in \(fmtDuration(Date().timeIntervalSince(t0))).")) }
@@ -401,11 +407,13 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         }
     case "publish":
         let c = try loadConfig()
+        let join = has("--join"), replace = has("--replace")
+        guard !(join && replace) else { throw CLIError(description: tr("Entweder --join oder --replace")) }
         var t = c
         if let dir = args.first.map(absolute) { t.publishDirectory = dir; t.webdavURL = nil; t.s3Endpoint = nil }
         guard t.hasPublishTarget else { throw CLIError(description: tr("Kein Publish-Ordner und kein WebDAV- oder S3-Ziel angegeben/konfiguriert")) }
         let store = try openStore(c)
-        let ok = try await publishAll(store, t)
+        let ok = try await publishAll(store, t, join ? .join : replace ? .replace : nil)
         await store.close()
         if !ok { exit(4) }
     case "password":
@@ -459,7 +467,7 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         let c = try loadConfig()
         guard let dir = args.first.map(absolute) ?? c.backupDirectory else { throw CLIError(description: tr("Kein Backup-Ordner angegeben/konfiguriert")) }
         let store = try openStore(c)
-        print(tr("Backup: \(try await Publisher.backup(store: store, to: dir, keep: c.keepBackups, smart: c.smartBackupsActive))"))
+        print(tr("Backup: \(try await Publisher.backup(store: store, to: dir, keep: c.keepBackups, smart: c.smartBackupsActive, mac: c.mac))"))
         await store.close()
     case "duplicates":
         let json = has("--json")

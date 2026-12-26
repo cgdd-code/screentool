@@ -553,6 +553,7 @@ func main() async throws {
     try await s3Tests(base: base)
     try await upgradeTests(base: base)
     try await mcpTests(base: base)
+    try await macTests(base: base)
     let bks = try fm.contentsOfDirectory(atPath: backups.path).filter { $0.hasSuffix(".sqlite.gz") }
     check(bks.count == 2, "Backup-Rotation behält 2 (\(bks.count))")
     try smartBackupTests(base.appendingPathComponent("smart").path)
@@ -1649,4 +1650,9 @@ func largeTest(_ dir: String) async throws {
 
 do {
     if let i = CommandLine.arguments.firstIndex(of: "--gross"), CommandLine.arguments.count > i + 1 { try await largeTest(CommandLine.arguments[i + 1]); exit(0) }
+    if CommandLine.arguments.contains("--macs") {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("st-selftest-macs-\(getpid())"); defer { try? FileManager.default.removeItem(at: d) }
+        try await macTests(base: d); print("\(passes) bestanden, \(failures) fehlgeschlagen"); if failures > 0 { throw SealError("fehlgeschlagen") }
+        exit(0)
+    }
     try await !Set(CommandLine.arguments).isDisjoint(with: ["--schnell", "--mcp"]) ? quickTests() : main() } catch { print("ABBRUCH: \(error)"); exit(1) }

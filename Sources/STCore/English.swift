@@ -1391,4 +1391,44 @@ let english: [String: String] = [
         "Deleting failed: {0}",
     "Gelöschte Screenshots: {0} Einträge aus der Datenbank entfernt":
         "Deleted screenshots: {0} entries removed from the database",
+
+    // Mehrere Macs (ADR 0012)
+    "Entweder --join oder --replace":
+        "Either --join or --replace",
+    "Gemeinsam veröffentlichen: sti-cli publish --join (eigener Bereich, stv durchsucht alle Macs zusammen). Die andere Datenbank ersetzen: sti-cli publish --replace\n":
+        "Publish together: sti-cli publish --join (separate area, stv searches all Macs together). Replace the other database: sti-cli publish --replace\n",
+    "Hier liegt schon die Datenbank eines anderen Macs. Es wurde nichts überschrieben. Bitte in sti unter „Übersicht“ entscheiden, wie veröffentlicht werden soll.":
+        "Another Mac's database is already here. Nothing was overwritten. Please decide in sti under “Overview” how to publish.",
+    "Hier sind schon {0} Macs eingetragen, mehr sind nicht vorgesehen.":
+        "{0} Macs are already registered here, which is the maximum.",
+    "Mehrere Macs veröffentlichen gerade gleichzeitig. Bitte später erneut versuchen.":
+        "Several Macs are publishing at the same time. Please try again later.",
+    "WebDAV: „{0}“ ist unerwartet groß":
+        "WebDAV: “{0}” is unexpectedly large",
+    "„{0}“ am Ziel ist nicht lesbar. Zur Sicherheit wurde nichts verändert.":
+        "“{0}” at the destination cannot be read. Nothing was changed, to be safe.",
+    "„{0}“ am Ziel stammt aus einer neueren sti-Version. Bitte sti aktualisieren.":
+        "“{0}” at the destination comes from a newer version of sti. Please update sti.",
+    "„{0}“ ist noch nicht aus der Cloud geladen. Bitte später erneut versuchen.":
+        "“{0}” has not been downloaded from the cloud yet. Please try again later.",
+    "„{0}“ ließ sich am Ziel nicht speichern":
+        "“{0}” could not be saved at the destination",
+    "Ein anderer Mac veröffentlicht schon hierhin: {0}":
+        "Another Mac already publishes here: {0}",
+    "Es wurde nichts überschrieben. Beim gemeinsamen Veröffentlichen bekommt dieser Mac am Ziel einen eigenen Bereich, und stv durchsucht alle Macs zusammen. Verwende dafür auf allen Macs dasselbe Verschlüsselungs-Passwort.":
+        "Nothing was overwritten. When publishing together, this Mac gets its own area at the destination, and stv searches all Macs together. Use the same encryption password on all Macs.",
+    "Gemeinsam veröffentlichen":
+        "Publish Together",
+    "Ersetzen …":
+        "Replace …",
+    "Ersetzen":
+        "Replace",
+    "Datenbank des anderen Macs ersetzen?":
+        "Replace the other Mac's database?",
+    "Betroffen: {0}. Die Datenbank des anderen Macs wird dort durch die dieses Macs ersetzt. Sinnvoll ist das, wenn der andere Mac nicht mehr benutzt wird. Seine Screenshots und seine eigene Datenbank bleiben unberührt.":
+        "Affected: {0}. The other Mac's database is replaced there by this Mac's. This makes sense if the other Mac is no longer used. Its screenshots and its own database are not touched.",
+    "Name dieses Macs":
+        "Name of this Mac",
+    "Steht in stv bei jedem Screenshot, wenn mehrere Macs gemeinsam veröffentlichen.":
+        "Shown in stv next to every screenshot when several Macs publish together.",
 ]

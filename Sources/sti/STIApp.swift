@@ -50,7 +50,7 @@ final class IndexerModel: ObservableObject {
 
     init() {
         Self.removeStaleSnapshots()
-        do { config = try Config.load() } catch { config = Config(); lastError = tr("Konfiguration nicht lesbar: \(error)") }
+        do { config = try Config.loadIdentified() } catch { config = Config(); _ = config.identify(); lastError = tr("Konfiguration nicht lesbar: \(error)") }
     }
 
     static let shared = IndexerModel()
@@ -59,6 +59,8 @@ final class IndexerModel: ObservableObject {
     @Published var uploads: [Publisher.UploadTarget: Publisher.UploadNote] = [:]
     func isActive(_ t: Publisher.UploadTarget) -> Bool { t == .webdav ? config.webdavActive : config.s3Active }
     var uploadFailed: Bool { uploads.contains { $0.value.error != nil && isActive($0.key) } }
+    /// Ziele, an denen die Datenbank eines anderen Macs liegt. Dort wird nichts geschrieben, bis der Nutzer entscheidet.
+    @Published var conflicts: Set<PublishTarget> = []
     /// Fehler eines automatischen Laufs: erscheint in Übersicht und Menüleiste statt als Dialog.
     @Published var autoProblem: String?
     @Published var nextAutoRun: Date?
@@ -81,7 +83,7 @@ final class IndexerModel: ObservableObject {
     /// Gescheiterten Upload (WebDAV, S3) zwischen zwei Läufen nachholen. Nicht nach abgelehnter Anmeldung: Das könnte das Konto sperren.
     private func retryUpload() async {
         let due = uploads.filter { t, u in
-            guard isActive(t), let e = u.error, !["(401)", "(403)"].contains(where: e.contains), let at = u.attempt.flatMap(ISOTime.parse) else { return false }
+            guard isActive(t), !conflicts.contains(where: { $0.rawValue == t.rawValue }), let e = u.error, !["(401)", "(403)"].contains(where: e.contains), let at = u.attempt.flatMap(ISOTime.parse) else { return false }
             return at.timeIntervalSinceNow < -600
         }
         guard config.publishAfterRun, uploadRetries < 3, !due.isEmpty else { return }
@@ -338,11 +340,11 @@ final class IndexerModel: ObservableObject {
                 try await s.checkpoint()
                 if cfg.publishAfterRun {
                     let due = try await Publisher.isPublishDue(store: s, config: cfg, passwordStamp: PublishSecrets.passwordStamp(cfg))
-                    if !auto || due { await publish(s, cfg, report) } else if cfg.hasPublishTarget { appendLog(tr("Nichts Neues zu veröffentlichen")) }
+                    if !auto || due { await publish(s, cfg, [:], report) } else if cfg.hasPublishTarget { appendLog(tr("Nichts Neues zu veröffentlichen")) }
                 }
                 let backupDue = try await Publisher.isBackupDue(store: s)
                 if cfg.backupAfterRun, !auto || backupDue, let dir = cfg.backupDirectory {
-                    appendLog(tr("Backup: \(try await Publisher.backup(store: s, to: dir, keep: cfg.keepBackups, smart: cfg.smartBackupsActive))"))
+                    appendLog(tr("Backup: \(try await Publisher.backup(store: s, to: dir, keep: cfg.keepBackups, smart: cfg.smartBackupsActive, mac: cfg.mac))"))
                 }
                 appendLog(tr("Fertig"))
             } catch is CancellationError {
@@ -352,7 +354,7 @@ final class IndexerModel: ObservableObject {
                     try await s.endJob()
                     try await s.checkpoint()
                     // Eigener Task: Der Lauf ist abgebrochen, der Zwischenstand soll trotzdem vollständig hinausgehen.
-                    if !quitting, cfg.publishAfterRun { await Task { await publish(s, cfg, report) }.value }
+                    if !quitting, cfg.publishAfterRun { await Task { await publish(s, cfg, [:], report) }.value }
                 } catch { report("\(error)"); appendLog(tr("Fehler: \(error)")) }
             } catch {
                 report("\(error)")
@@ -390,21 +392,24 @@ final class IndexerModel: ObservableObject {
         message = e.message ?? ""
     }
 
-    func publishNow() async {
+    /// `choice` gilt nur für die Ziele, an denen der Konflikt angezeigt wurde.
+    func publishNow(_ choice: MacChoice? = nil) async {
         guard config.hasPublishTarget, !publishing, databaseReady() else { return }
-        do { await publish(try openStore(), config) { self.lastError = $0 } } catch { lastError = "\(error)" }
+        let choices = choice.map { c in Dictionary(uniqueKeysWithValues: conflicts.map { ($0, c) }) } ?? [:]
+        do { await publish(try openStore(), config, choices) { self.lastError = $0 } } catch { lastError = "\(error)" }
         await refresh()
     }
 
     /// Veröffentlicht an alle Ziele. Fehler erscheinen in der Oberfläche und im Protokoll, bereits Gespeichertes bleibt unberührt.
-    private func publish(_ s: IndexStore, _ cfg: Config, _ report: (String) -> Void) async {
+    private func publish(_ s: IndexStore, _ cfg: Config, _ choices: [PublishTarget: MacChoice] = [:], _ report: (String) -> Void) async {
         guard cfg.hasPublishTarget else { return }
         publishing = true
         defer { publishing = false }
         if cfg.webdavActive { appendLog(tr("Lade auf den WebDAV-Server hoch …")) }
         if cfg.s3Active { appendLog(tr("Lade auf den S3-Speicher hoch …")) }
         do {
-            let r = try await Publisher.publishAll(store: s, config: cfg, secrets: try await Task.detached { try PublishSecrets.load(cfg) }.value)
+            let r = try await Publisher.publishAll(store: s, config: cfg, secrets: try await Task.detached { try PublishSecrets.load(cfg) }.value, choices: choices)
+            conflicts = Set(r.conflicts)
             r.messages.forEach(appendLog)
             r.errors.forEach { appendLog(tr("Nicht vollständig veröffentlicht – \($0)")) }
             if !r.errors.isEmpty { report(tr("Nicht vollständig veröffentlicht:\n") + r.errors.joined(separator: "\n")) }
@@ -414,7 +419,7 @@ final class IndexerModel: ObservableObject {
     func backupNow() async {
         guard databaseReady() else { return }
         guard let dir = config.backupDirectory else { lastError = tr("Kein Backup-Ordner konfiguriert"); return }
-        do { appendLog(tr("Backup: \(try await Publisher.backup(store: try openStore(), to: dir, keep: config.keepBackups, smart: config.smartBackupsActive))")) }
+        do { appendLog(tr("Backup: \(try await Publisher.backup(store: try openStore(), to: dir, keep: config.keepBackups, smart: config.smartBackupsActive, mac: config.mac))")) }
         catch { lastError = "\(error)" }
     }
 
@@ -589,6 +594,7 @@ struct OverviewView: View {
                     }
                     .padding(12).background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
                 }
+                MacConflictBox()
                 let s = model.stats
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                     StatTile(title: tr("Screenshots"), value: "\(s["images"] ?? 0)")
@@ -629,6 +635,34 @@ struct OverviewView: View {
     func phaseName(_ p: String) -> String {
         ["enumerate": tr("Dateien suchen"), "ingest": tr("Einlesen (Hash, Metadaten, Vorschau)"), "ocr": tr("Texterkennung & Labels"),
          "vlm": tr("KI-Beschreibung"), "publish": tr("Veröffentlichen"), "backup": tr("Backup")][p] ?? p
+    }
+}
+
+/// Am Ziel liegt die Datenbank eines anderen Macs: gemeinsam veröffentlichen oder ersetzen?
+struct MacConflictBox: View {
+    @EnvironmentObject var model: IndexerModel
+    @State private var asking = false
+    var body: some View {
+        if !model.conflicts.isEmpty {
+            let places = model.conflicts.map(\.title).sorted().joined(separator: ", ")
+            VStack(alignment: .leading, spacing: 10) {
+                Label(tr("Ein anderer Mac veröffentlicht schon hierhin: \(places)"), systemImage: "exclamationmark.triangle").font(.headline)
+                Text(tr("Es wurde nichts überschrieben. Beim gemeinsamen Veröffentlichen bekommt dieser Mac am Ziel einen eigenen Bereich, und stv durchsucht alle Macs zusammen. Verwende dafür auf allen Macs dasselbe Verschlüsselungs-Passwort."))
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button(tr("Gemeinsam veröffentlichen")) { Task { await model.publishNow(.join) } }.buttonStyle(.borderedProminent)
+                    Button(tr("Ersetzen …")) { asking = true }
+                }.disabled(model.running || model.publishing || model.relocating)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12).background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+            .alert(tr("Datenbank des anderen Macs ersetzen?"), isPresented: $asking) {
+                Button(tr("Ersetzen"), role: .destructive) { Task { await model.publishNow(.replace) } }
+                Button(tr("Abbrechen"), role: .cancel) {}.keyboardShortcut(.defaultAction)   // Eingabetaste bricht ab
+            } message: {
+                Text(tr("Betroffen: \(places). Die Datenbank des anderen Macs wird dort durch die dieses Macs ersetzt. Sinnvoll ist das, wenn der andere Mac nicht mehr benutzt wird. Seine Screenshots und seine eigene Datenbank bleiben unberührt."))
+            }
+        }
     }
 }
 
@@ -901,6 +935,8 @@ struct CompletenessBox: View {
 
 struct SettingsView: View {
     @EnvironmentObject var model: IndexerModel
+    @State private var macName = ""
+    @FocusState private var macNameFocused: Bool
     var body: some View {
         Form {
             Section { LanguagePicker() }
@@ -940,6 +976,14 @@ struct SettingsView: View {
             Section(tr("Veröffentlichen & Backup")) {
                 pathRow(tr("Publish-Ordner (darf im Sync-Ordner liegen)"), path: \.publishDirectory)
                 Toggle(tr("Nach jedem Lauf veröffentlichen"), isOn: $model.config.publishAfterRun)
+                TextField(text: $macName, prompt: Text(verbatim: MacIdentity.computerName)) {
+                    Text(tr("Name dieses Macs"))
+                    Text(tr("Steht in stv bei jedem Screenshot, wenn mehrere Macs gemeinsam veröffentlichen.")).font(.caption).foregroundStyle(.secondary)
+                }
+                .onAppear { macName = model.config.macName }
+                .onSubmit(saveMacName)
+                .onChange(of: macNameFocused) { if !macNameFocused { saveMacName() } }
+                .focused($macNameFocused)
                 pathRow(tr("Backup-Ordner"), path: \.backupDirectory)
                 Stepper(tr("Backups behalten: \(model.config.keepBackups)"), value: $model.config.keepBackups, in: 1...200)
                 Toggle(isOn: Binding(get: { model.config.smartBackupsActive }, set: { model.config.smartBackups = $0 })) {
@@ -950,6 +994,11 @@ struct SettingsView: View {
             }
             PublishSecuritySection()
             S3Section()
+    }
+
+    private func saveMacName() {
+        macName = macName.trimmingCharacters(in: .whitespaces).isEmpty ? MacIdentity.computerName : MacIdentity.clean(macName)
+        if model.config.macName != macName { model.config.macName = macName; model.saveConfig() }
     }
 
     private var smartHint: String {

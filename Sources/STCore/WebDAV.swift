@@ -19,6 +19,8 @@ public struct RemoteFile: Codable, Sendable, Equatable {
 public final class WebDAVClient: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     public let base: URL
     private let user: String, password: String
+    /// Teil des Zwischennamens beim Hochladen, damit sich zwei Macs nicht in die Quere kommen.
+    var uploadTag = ""
     private var session: URLSession!
 
     public init(url: String, user: String, password: String) throws {
@@ -60,7 +62,7 @@ public final class WebDAVClient: NSObject, URLSessionTaskDelegate, @unchecked Se
 
     /// Lädt unter einem Zwischennamen hoch, prüft die Größe und benennt dann um: Leser sehen nie eine halbe Datei.
     public func upload(_ file: String, as name: String) async throws {
-        let target = base.appendingPathComponent(name), part = base.appendingPathComponent(".\(name).part")
+        let target = base.appendingPathComponent(name), part = base.appendingPathComponent(".\(name)\(uploadTag.isEmpty ? "" : "." + uploadTag).part")
         let size = Publisher.fileSize(file)
         do {
             let s = try await send("PUT", part, ["Content-Type": "application/octet-stream"], file: file).statusCode
@@ -80,7 +82,30 @@ public final class WebDAVClient: NSObject, URLSessionTaskDelegate, @unchecked Se
 
     public func exists(_ name: String) async throws -> Bool { try await send("HEAD", base.appendingPathComponent(name)).statusCode == 200 }
 
+    /// Wie `exists`, aber unklare Antworten sind ein Fehler: Danach wird entschieden, ob etwas überschrieben werden darf.
+    func present(_ name: String) async throws -> Bool {
+        let s = try await send("HEAD", base.appendingPathComponent(name)).statusCode
+        guard s == 200 || s == 404 else { throw Self.problem(tr("Abfragen"), s) }
+        return s == 200
+    }
+
     // MARK: Lesen (stv)
+
+    /// Kleine Datei in den Speicher laden; nil = nicht vorhanden.
+    func small(_ name: String, limit: Int) async throws -> Data? {
+        var r = URLRequest(url: base.appendingPathComponent(name))
+        r.setValue("screentool", forHTTPHeaderField: "User-Agent")
+        do {
+            let (d, response) = try await session.data(for: r), s = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if s == 404 { return nil }
+            guard s == 200 else { throw Self.problem(tr("Abfragen"), s) }
+            guard d.count <= limit else { throw SealError(tr("WebDAV: „\(name)“ ist unerwartet groß")) }
+            return d
+        } catch let e as URLError {
+            if e.code == .cancelled, Task.isCancelled { throw CancellationError() }
+            throw SealError(tr("WebDAV: \(e.localizedDescription) (\(base.host ?? ""))"))
+        }
+    }
 
     /// Prüft Anmeldung und ob im Ordner eine Datenbank liegt. Anders als `prepare()` ohne jede Änderung am Server.
     public func checkReadable() async throws {

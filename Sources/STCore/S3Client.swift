@@ -37,6 +37,11 @@ public struct S3Location: Sendable, Equatable {
         self.endpoint = "\(scheme)://\(server)" + (path.isEmpty ? "" : "/" + path)
     }
 
+    /// Derselbe Speicher, ein Ordner tiefer.
+    func within(_ area: String) throws -> S3Location {
+        area.isEmpty ? self : try S3Location(endpoint: endpoint, bucket: bucket, prefix: key(area), region: region, keyID: keyID)
+    }
+
     /// Schlüsselbund-Eintrag; ein Schlüssel geht nie an einen anderen Server oder Bucket.
     public var account: String { "s3:\(keyID)@\(host)/\(bucket)" }
     /// Kennung für den Stand des Hochladens.
@@ -71,6 +76,15 @@ public final class S3Client: NSObject, URLSessionTaskDelegate, @unchecked Sendab
     }
     public func put(file: String, as name: String) async throws {
         _ = try await send("PUT", location.key(name), payload: try fileSHA256(file), what: tr("Hochladen"), body: .file(URL(fileURLWithPath: file)))
+    }
+    /// Kleines Objekt; nil = nicht vorhanden.
+    func small(_ name: String) async throws -> Data? {
+        let (d, h) = try await send("GET", location.key(name), what: tr("Abfragen"), allowed: [404])
+        if h.statusCode == 404 {
+            if String(decoding: d.prefix(4096), as: UTF8.self).contains("NoSuchBucket") { throw Self.problem(tr("Abfragen"), 404, d) }
+            return nil
+        }
+        return d
     }
     /// Fehlt das Objekt, gilt das als gelöscht.
     public func delete(_ name: String) async throws { _ = try await send("DELETE", location.key(name), what: tr("Löschen"), allowed: [404]) }
