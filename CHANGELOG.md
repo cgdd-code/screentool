@@ -2,7 +2,7 @@
 
 Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/release.sh`.
 
-## 0.11.0 (unveröffentlicht)
+## 0.11.0 (2026-12-26)
 
 ### Neu
 - Der Bereich „Duplikate“ in sti heißt jetzt „Duplikate & Gelöschtes“ und hat zwei Registerkarten. Neu ist die Liste der Screenshots, deren Datei es nicht mehr gibt.
