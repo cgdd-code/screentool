@@ -47,7 +47,7 @@ public final class Indexer: Sendable {
     let analyzer: ImageAnalyzer
     let progress: ProgressHandler
     let describer: DescriptionEngine?
-    public static let appVersion = "0.11.0"
+    public static let appVersion = "0.12.0"
 
     public init(config: Config, store: IndexStore, describer: DescriptionEngine? = nil, progress: @escaping ProgressHandler = { _ in }) {
         self.config = config

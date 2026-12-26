@@ -65,6 +65,20 @@ Andere Anbieter: Region laut Anbieter statt `auto`. Steht der Bucket nicht im Ho
 .build/release/sti-cli password s3 && .build/release/sti-cli s3-test
 ```
 
+### Mehrere Macs am selben Ziel
+Der erste Mac veröffentlicht wie immer. Jeder weitere bekommt `macs/<Kennung>/` mit demselben Aufbau; `macs.json` im Hauptordner nennt alle Kennungen. Solange ein Mac nicht
+eingetragen ist und das Ziel einem anderen gehört, schreibt sti dort nichts, und `sti-cli publish` endet mit Code 4.
+
+```sh
+.build/release/sti-cli init --mac-name "Büro"     # Name, der in stv erscheint (Vorgabe: Computername)
+.build/release/sti-cli publish --join             # eigener Bereich neben dem anderen Mac
+.build/release/sti-cli publish --replace          # Hauptbereich übernehmen, die Datenbank des anderen Macs wird ersetzt
+```
+
+Einen ausgemusterten Mac entfernen: seinen Ordner unter `macs/` löschen und die Kennung aus `macs.json` streichen, danach in stv die Verbindung trennen bzw. „Gemerktes löschen“ und neu verbinden.
+Die Kennung eines Macs zeigt dort `sti-cli config` (`macID`). Alle Datenbanken liegen in stv im Arbeitsspeicher. Über 1 GB insgesamt laden stv.app und stv.exe von weiteren Macs die kompakte Fassung.
+Details: `adr/0012-mehrere-macs.md`.
+
 ### Speicherort der Arbeits-Datenbank
 Standard ist `~/Library/Application Support/screentool/work.sqlite`. In sti unter „Quellen & Einstellungen → Arbeits-Datenbank“
 lässt sie sich verschieben, wechseln oder neu anlegen, alternativ per CLI (sti dabei beenden):
@@ -94,6 +108,7 @@ Mit „Smart“ (`init --backup-smart on`) verteilt es sie über die Zeit:
 | ab 11 | letzte 7 Tage je eines, davor das neueste je Woche |
 
 Überzählige löscht sti nach dem nächsten Backup. Um einen Stand dauerhaft zu behalten, die Datei umbenennen: Andere Namen rührt sti nicht an.
+Teilen sich mehrere Macs den Backup-Ordner, räumt jeder nur seine eigenen auf (Kennung im Dateinamen).
 
 ### Zeitplan und Hintergrund
 In sti unter „Quellen & Einstellungen → Zeitplan & Hintergrund“: automatisch indizieren und veröffentlichen, in der Menüleiste

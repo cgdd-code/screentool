@@ -1,6 +1,6 @@
 # Anleitung zu screentool
 
-Stand: Version 0.11.0 · [English version](guide.md)
+Stand: Version 0.12.0 · [English version](guide.md)
 
 Diese Anleitung ist für alle gedacht, die screentool einfach benutzen möchten. Technische Vorkenntnisse brauchst du nicht. Du findest sie jederzeit im Menü „Hilfe“ von sti und stv, über den Knopf „?“ in der Suche und dort auch mit der Taste F1. Fachwörter erklärt das [kleine Wörterbuch](#words) am Ende. Fett gedruckt sind immer Beschriftungen, die du genau so im Programm findest.
 
@@ -109,6 +109,7 @@ Links stehen die Filter. Fehlen sie, blendet sie der Trichter oben rechts ein.
 |---|---|
 | **Dateiname** | Teil des Dateinamens, auch eines früheren |
 | **Zeitraum** | Nur Bilder aus bestimmten Tagen, zum Beispiel **30 Tage** |
+| **Mac** | Nur Bilder von einem bestimmten Mac. Erscheint, wenn du [mehrere Macs](#macs) zusammen durchsuchst |
 | **Kategorie** | Zum Beispiel nur Rechnungen, Chats oder Karten |
 | **Tags** | Stichwörter, die sti vergeben hat. Ein Klick wählt sie aus, ein zweiter wieder ab |
 | **nur noch vorhandene Dateien** | Blendet Bilder aus, deren Datei es nicht mehr gibt |
@@ -255,6 +256,27 @@ S3 ist eine Art Online-Speicher, den viele Firmen anbieten. Das Einrichten ist e
 
 Mit **auf diesem Gerät merken** genügt beim nächsten Mal das Passwort, und die Suche geht auch ohne Internet. Auf fremden oder gemeinsam genutzten Geräten schalte das nicht ein.
 
+<a id="macs"></a>
+### Mehrere Macs gemeinsam
+
+Du sammelst Screenshots auf zwei oder mehr Macs? Dann kann sti auf jedem davon laufen und alles an dasselbe Ziel veröffentlichen. stv durchsucht sie zusammen.
+
+1. Richte sti auf dem ersten Mac ein und veröffentliche wie oben beschrieben.
+2. Trage auf dem zweiten Mac dasselbe Ziel ein und bei **Verschlüsselung** dasselbe Passwort.
+3. Gib jedem Mac bei **Name dieses Macs** einen Namen, den du wiedererkennst, zum Beispiel „Büro“.
+4. Klicke auf dem zweiten Mac in der Übersicht auf **Jetzt veröffentlichen**. sti meldet, dass dort schon ein anderer Mac veröffentlicht, und überschreibt nichts.
+5. Klicke auf **Gemeinsam veröffentlichen**. Der zweite Mac bekommt am Ziel einen eigenen Bereich. Das fragt sti nur einmal.
+
+In stv steht bei jedem Bild, auf welchem Mac es liegt. Durchgestrichen heißt: Es wurde dort gefunden, die Datei gibt es aber nicht mehr. Haben mehrere Macs dasselbe Bild, erscheint es nur einmal, mit allen Namen. Links unter **Mac** schränkst du die Suche auf einzelne Macs ein.
+
+- **Ersetzen …** ist nur richtig, wenn der andere Mac nicht mehr benutzt wird. Seine veröffentlichte Datenbank wird dann durch die neue ersetzt.
+- Mit einem Ordner findet stv für Mac und Windows die anderen Macs von selbst. Im Browser wählst du bei **Öffnen…** alle Datenbanken auf einmal aus. Die weiteren liegen im Unterordner `macs`.
+- Hat ein Mac ein anderes Passwort, fragt stv jedes Mal eigens danach.
+- Die Suche und die **KI-Abfragen** in sti zeigen weiterhin nur die Bilder dieses Macs.
+- Auch der Backup-Ordner darf derselbe sein. Jeder Mac räumt nur seine eigenen Kopien auf.
+
+> Wichtig: Aktualisiere sti auf allen Macs auf Version 0.12 oder neuer, bevor du sie zusammenlegst. Ältere Versionen kennen den Schutz nicht und überschreiben sich gegenseitig.
+
 ### stv als App auf Handy und Tablet
 
 Aus der Webseite von stv wird mit wenigen Schritten eine App. Sie hat ein eigenes Symbol und startet auch ohne Internet. Du brauchst dafür Weg 3, also den S3-Speicher, und die Adresse, unter der stv als Web-App liegt.
@@ -346,6 +368,8 @@ Manchmal braucht eine neue Version ein neues Datenbankformat. Dann fragt sti: **
 | Auf dem anderen Gerät fehlen neue Bilder | In sti **Jetzt veröffentlichen** klicken und warten, bis die Cloud fertig ist. In stv dann **Neu laden** |
 | Ein Upload ist gescheitert | In der Übersicht steht unter **Veröffentlichen & Zeitplan** der Grund. Oft hilft **Speichern und testen** |
 | Das Passwort wird nicht angenommen | Auf Groß- und Kleinschreibung achten. Nach einem Wechsel gilt das neue erst, wenn sti neu veröffentlicht hat |
+| sti meldet einen anderen Mac am Ziel | Das ist ein Schutz, nichts wurde überschrieben. Meist ist **Gemeinsam veröffentlichen** richtig, siehe [Mehrere Macs](#macs) |
+| In stv fehlt ein Mac | Über den Treffern steht der Grund. Oft hat dieser Mac ein anderes Passwort, oder die Cloud ist noch nicht fertig |
 | Face ID oder Fingerabdruck geht nicht | Das Passwort eingeben. Danach im Fenster **S3-Speicher …** ausschalten und neu einrichten |
 | Der Mac ist während der KI langsam | Unter **KI-Beschreibungen pro Lauf** eine kleinere Zahl wählen oder nachts laufen lassen |
 | Das KI-Programm findet nichts | Prüfen, ob **KI-Programme dürfen in den Screenshots suchen** an ist. Hast du sti verschoben, die **Einrichtung kopieren** und neu eintragen |

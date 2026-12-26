@@ -20,6 +20,9 @@
   Passwörter nur im Schlüsselbund (Windows: Anmeldeinformationen), nie in Konfiguration, Protokoll oder Fehlermeldung; nie auf Klartext ausweichen.
 - **Web-App (ADR 0009):** `dist/webapp` ist dieselbe Seite wie `stv.html` plus Manifest und Service Worker. Der Service Worker speichert nur Programmdateien, nie Daten
   oder S3-Antworten. Face ID/Fingerabdruck nur über WebAuthn „prf“, nie als bloße Abfrage ohne Schlüssel. Prüfung: `web/test/test_webapp.py`.
+- **Mehrere Macs (ADR 0012):** Jeder Mac schreibt nur in seinen Bereich, `macs.json` vorher lesen, bei Konflikt nichts schreiben und fragen. Dreifach vorhanden, synchron halten: Liste lesen
+  (`MacRegistry.swift`, `macs.js`, `ViewerMacs.cs`) und weitere Datenbanken finden (`ViewerMacs.swift`, `ViewerMacs.cs`). Der Name eines Macs steht nur in der Datenbank. Bildnummern in
+  `app.js` gelten über alle Datenbanken: vor SQL mit `STVMacs.split` zerlegen. Prüfung: `st-selftest --macs`, `web/test/test_macs.py`.
 - **Zugang für KI-Programme (ADR 0010):** `Sources/STCore/MCPServer.swift` (Protokoll) und `Archive.swift` (Daten). Nur lesend, ohne Port, ab Werk aus. Jede Freigabe gilt in
   `Archive` und auch für die Suche, sonst lässt sich Gesperrtes erraten; jede neue Abfrage braucht `visible`. Kein freies SQL. Auf stdout nur Protokoll. Prüfung: `swift run st-selftest --mcp`.
 - **KI-Abfragen (ADR 0011):** `Sources/STVLM/ArchiveQuestion.swift`, Prüfungen ohne Modell in `Sources/STCore/AnswerCheck.swift`, Oberfläche `Sources/sti/QueryView.swift`. Ohne wörtlichen

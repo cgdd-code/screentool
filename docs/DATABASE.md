@@ -26,13 +26,22 @@ auswerten oder erweitern. Das maßgebliche SQL steht in [`schema.sql`](schema.sq
 | `screentool.sqlite.enc`, `screentool-lite.sqlite.enc` | Publish-Ordner und/oder WebDAV-Server | sti | dieselben Snapshots, verschlüsselt (siehe unten); ersetzen dann die unverschlüsselten |
 | `screentool-text.sqlite.gz.enc` | S3-Speicher | sti | Snapshot **ohne** `preview`, mit gefüllten Tabellen `pack`/`pack_item` (`meta.variant='text'`); erst gzip, dann STVENC01 |
 | `packs/<32 Hex-Zeichen>` | S3-Speicher | sti | verschlüsselte Vorschaupakete (siehe unten) |
-| `screentool-YYYYMMDD-HHMMSS.sqlite.gz` | Backup-Ordner | sti | gzip-komprimierter Snapshot, höchstens N; wahlweise „Smart“ (je Tag, ab 11 zusätzlich je Woche). Zeitstempel in UTC |
+| `macs.json` | Hauptbereich jedes Ziels | sti | Verzeichnis der Macs an diesem Ziel (siehe unten) |
+| `macs/<Kennung>/…` | jedes Ziel | sti auf diesem Mac | Bereich eines weiteren Macs, darin dieselben Dateien wie im Hauptbereich |
+| `screentool-YYYYMMDD-HHMMSS-<Kennung>.sqlite.gz` (bis 0.11 ohne Kennung) | Backup-Ordner | sti | gzip-komprimierter Snapshot, höchstens N; wahlweise „Smart“ (je Tag, ab 11 zusätzlich je Woche). Zeitstempel in UTC |
 
 **Regeln für Sync-Ordner (OneDrive, Dropbox, Proton Drive, WebDAV):**
 - Veröffentlichte Snapshots werden nie „in place“ verändert: sti schreibt `.<name>.tmp-xxxx` und benennt atomar um.
 - Leser öffnen Snapshots ausschließlich lesend, idealerweise `file:screentool.sqlite?mode=ro&immutable=1`
   (erzeugt keine `-journal`/`-wal`-Dateien).
 - Nie eine Arbeits-DB im WAL-Modus in einen Sync-Ordner legen.
+
+## Mehrere Macs am selben Ziel (ab 0.12)
+Jeder Mac schreibt nur in seinen Bereich; keine Datenbank wird je in eine andere geschrieben. Gemischt wird erst bei der Anzeige in stv, gleiche Bilder anhand von `image.sha256`.
+
+`macs.json`: `{"v":1,"root":"<Kennung>","macs":["<Kennung>",…]}`. `root` ist der Mac im Hauptbereich (kann fehlen), `macs` sind die weiteren, höchstens 32. Eine Kennung sind 16 zufällige
+Hex-Zeichen (klein). Leser weisen alles andere ab, auch Dateien über 16 KB. Die Datei ist unverschlüsselt und enthält deshalb keine Namen.
+Vor jedem Schreiben prüft sti, ob der eigene Bereich eingetragen ist, und schreibt sonst nichts. In `macs/<Kennung>/` muss `meta.mac_id` zur Kennung passen, sonst öffnet stv die Datenbank nicht.
 
 ## Verschlüsselte Snapshots (`*.enc`, Format STVENC01)
 
@@ -61,6 +70,7 @@ Nonce = 8 Nullbytes + `position` (4 Bytes, big-endian), AAD = `STVPACK1|<image.s
 
 ### `meta` – Schlüssel/Wert
 Schlüssel: `format`, `schema_version`, `created_at`, `updated_at`, `db_uuid`, `published_at` (nur Snapshots),
+`mac_id` und `mac_name` (nur Snapshots und Backups ab 0.12: Kennung und Name des Macs; der Name ist frei wählbar, also nicht vertrauenswürdig),
 `variant` (`lite`, `text` oder fehlt), `entities_version` (Regelstand für `fqdns`/`emails`; sti wertet bei Änderung vorhandenen OCR-Text neu aus). Von sti geführt: `content_revision` (Zähler inhaltlicher
 Änderungen), `published_state` und `backup_revision` (Stand des letzten Veröffentlichens/Backups), `webdav_last_attempt`, `webdav_last_success` (UTC), `webdav_last_error`
 und `webdav_last_warning` (Ergebnis des letzten WebDAV-Uploads; Versuch, Fehler und Warnung fehlen in Snapshots, `webdav_last_success` nennt dort den Upload davor), ebenso `s3_last_*` für S3, `pack_password_check` (Prüfwert zum Erkennen eines Passwortwechsels, nie in Snapshots). Weitere Schlüssel dürfen ergänzt werden; Leser ignorieren Unbekanntes.

@@ -10,6 +10,7 @@ sti-cli \(Indexer.appVersion) – screentool indexer
 
 Befehle:
   init --source DIR [--source DIR …] [--publish DIR] [--backup DIR] [--keep N] [--backup-smart on|off] [--lang 1|2|3]
+       [--mac-name NAME]
        [--publish-encrypt on|off] [--webdav https://SERVER/ORDNER|off] [--webdav-user NAME] [--webdav-encrypt on|off]
        [--s3 https://SERVER|off] [--s3-bucket NAME] [--s3-prefix ORDNER] [--s3-region REGION] [--s3-key SCHLÜSSEL-ID]
        [--mcp on|off] [--mcp-text on|off] [--mcp-images on|off] [--mcp-paths on|off]
@@ -65,6 +66,7 @@ sti-cli \(Indexer.appVersion) – screentool indexer
 
 Commands:
   init --source DIR [--source DIR …] [--publish DIR] [--backup DIR] [--keep N] [--backup-smart on|off] [--lang 1|2|3]
+       [--mac-name NAME]
        [--publish-encrypt on|off] [--webdav https://SERVER/FOLDER|off] [--webdav-user NAME] [--webdav-encrypt on|off]
        [--s3 https://SERVER|off] [--s3-bucket NAME] [--s3-prefix FOLDER] [--s3-region REGION] [--s3-key KEY-ID]
        [--mcp on|off] [--mcp-text on|off] [--mcp-images on|off] [--mcp-paths on|off]

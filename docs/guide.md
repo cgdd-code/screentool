@@ -1,6 +1,6 @@
 # screentool User Guide
 
-As of version 0.11.0 · [Deutsche Fassung](anleitung.md)
+As of version 0.12.0 · [Deutsche Fassung](anleitung.md)
 
 This guide is for everyone who simply wants to use screentool. You do not need any technical knowledge. You can open it at any time from the “Help” menu of sti and stv, with the “?” button in the search, and there also with the F1 key. The [short glossary](#words) at the end explains special terms. Words in bold are always labels that you will find in the program exactly as written.
 
@@ -109,6 +109,7 @@ The filters are on the left. If they are missing, the funnel at the top right sh
 |---|---|
 | **File name** | Part of the file name, including an earlier one |
 | **Period** | Only images from certain days, for example **30 days** |
+| **Mac** | Only images from a certain Mac. Appears when you search [several Macs](#macs) together |
 | **Category** | For example only invoices, chats or maps |
 | **Tags** | Keywords assigned by sti. One click selects them, a second click deselects them |
 | **only files that still exist** | Hides images whose file no longer exists |
@@ -255,6 +256,27 @@ S3 is a kind of online storage offered by many companies. Setting it up takes a 
 
 With **remember on this device**, the password is enough next time, and searching also works without internet. Do not turn this on on devices that belong to others or are shared.
 
+<a id="macs"></a>
+### Several Macs together
+
+Do you collect screenshots on two or more Macs? Then sti can run on each of them and publish everything to the same place. stv searches them together.
+
+1. Set up sti on the first Mac and publish as described above.
+2. On the second Mac, enter the same destination and, under **Encryption**, the same password.
+3. Under **Name of this Mac**, give each Mac a name that you will recognize, for example “Office”.
+4. On the second Mac, click **Publish Now** in the overview. sti tells you that another Mac already publishes there, and does not overwrite anything.
+5. Click **Publish Together**. The second Mac gets its own area at the destination. sti only asks this once.
+
+In stv, every image shows which Mac it is on. Crossed out means: it was found there, but the file no longer exists. If several Macs have the same image, it appears only once, with all the names. On the left, under **Mac**, you can limit the search to certain Macs.
+
+- **Replace …** is only right if the other Mac is no longer used. Its published database is then replaced by the new one.
+- With a folder, stv for Mac and Windows finds the other Macs by itself. In the browser, select all databases at once under **Open…**. The others are in the subfolder `macs`.
+- If a Mac has a different password, stv asks for it separately every time.
+- The search and the **AI Queries** in sti still only show the images of this Mac.
+- The backup folder may be the same one, too. Each Mac only tidies up its own copies.
+
+> Important: Update sti to version 0.12 or newer on all Macs before you combine them. Older versions do not have this protection and overwrite each other.
+
 ### stv as an app on your phone or tablet
 
 A few steps turn the stv web page into an app. It has its own icon and also starts without internet. You need way 3 for this, the S3 storage, and the address where stv is available as a web app.
@@ -346,6 +368,8 @@ Sometimes a new version needs a new database format. sti then asks: **Upgrade da
 | New images are missing on the other device | In sti, click **Publish Now** and wait until the cloud has finished. Then click **Reload** in stv |
 | An upload failed | The overview shows the reason under **Publishing & schedule**. **Save and Test** often helps |
 | The password is not accepted | Mind upper and lower case. After a change, the new one only applies once sti has published again |
+| sti reports another Mac at the destination | This is a safeguard, nothing was overwritten. Usually **Publish Together** is right, see [Several Macs](#macs) |
+| A Mac is missing in stv | The reason is shown above the results. Often this Mac has a different password, or the cloud has not finished yet |
 | Face ID or fingerprint does not work | Enter the password. Then turn it off in the **S3 storage …** window and set it up again |
 | The Mac is slow while the AI is working | Choose a smaller number under **AI descriptions per run** or let it run at night |
 | The AI program finds nothing | Check that **AI programs may search the screenshots** is on. If you moved sti, use **Copy Setup** and enter it again |

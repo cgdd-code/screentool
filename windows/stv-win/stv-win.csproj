@@ -6,7 +6,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>stv</AssemblyName>
     <RootNamespace>ScreenTool.Viewer</RootNamespace>
-    <Version>0.11.0</Version>
+    <Version>0.12.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- WebView2 verweist auf WPF-Bibliotheken, die hier nicht verwendet werden (WindowsBase-Konflikt) -->

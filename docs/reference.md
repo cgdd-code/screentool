@@ -62,6 +62,20 @@ Other providers: use the region your provider names instead of `auto`. If the bu
 .build/release/sti-cli password s3 && .build/release/sti-cli s3-test
 ```
 
+### Several Macs at the same destination
+The first Mac publishes as always. Every further one gets `macs/<ID>/` with the same layout; `macs.json` in the main folder lists all IDs. As long as a Mac is not
+registered and the destination belongs to another one, sti writes nothing there, and `sti-cli publish` exits with code 4.
+
+```sh
+.build/release/sti-cli init --mac-name "Office"   # name shown in stv (default: computer name)
+.build/release/sti-cli publish --join             # own area next to the other Mac
+.build/release/sti-cli publish --replace          # take over the main area, the other Mac's database is replaced
+```
+
+To remove a retired Mac, delete its folder under `macs/` and take its ID out of `macs.json`, then disconnect in stv or use “Delete remembered data” and connect again.
+On each Mac, `sti-cli config` shows its ID (`macID`). stv keeps all databases in memory. Above 1 GB in total, stv.app and stv.exe load the compact version from further Macs.
+Details: `adr/0012-mehrere-macs.md` (in German).
+
 ### Location of the working database
 The default is `~/Library/Application Support/screentool/work.sqlite`. In sti under “Sources & Settings → Working database” you can move it,
 switch to another one or create a new one, or use the command line (quit sti first):
@@ -91,6 +105,7 @@ With “Smart” (`init --backup-smart on`) it spreads them over time:
 | 11 or more | one for each of the last 7 days, before that the latest per week |
 
 sti deletes surplus backups after the next one. To keep a state permanently, rename the file: sti does not touch other names.
+If several Macs share the backup folder, each one only tidies up its own (ID in the file name).
 
 ### Schedule and background
 In sti under “Sources & Settings → Schedule & background”: index and publish automatically, keep running in the menu bar, start at login.

@@ -2,6 +2,30 @@
 
 Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/release.sh`.
 
+## 0.12.0 (2026-12-26)
+
+### Neu
+- Mehrere Macs können an dasselbe Ziel veröffentlichen, egal ob Ordner, WebDAV oder S3. Jeder bekommt einen eigenen Bereich, und stv durchsucht alle zusammen.
+  Bei jedem Bild steht, auf welchem Mac es liegt oder gefunden wurde. Dazu gibt es den Filter „Mac“. Gleiche Bilder erscheinen nur einmal.
+- sti überschreibt am Ziel nie mehr still die Datenbank eines anderen Macs, sondern fragt: gemeinsam veröffentlichen oder ersetzen. Kommandozeile: `publish --join`, `publish --replace`.
+- Im Browser lassen sich mehrere Datenbanken auf einmal öffnen.
+
+### Behoben
+- Teilten sich zwei Macs einen Backup-Ordner, löschte jeder auch die Backups des anderen. Jetzt räumt sti nur die eigenen auf.
+- Die Sortierung nach Relevanz brauchte bei vielen Treffern mehrere Sekunden, jetzt Millisekunden.
+
+### Hinweis
+- Bitte sti auf allen Macs aktualisieren, bevor sie dasselbe Ziel nutzen. Ältere Versionen kennen den Schutz nicht.
+
+### English
+- Several Macs can publish to the same destination, whether folder, WebDAV or S3. Each gets its own area, and stv searches them all together.
+  Every image shows which Mac it is on or was found on, and there is a “Mac” filter. Identical images appear only once.
+- sti no longer silently overwrites another Mac's database at the destination. It asks whether to publish together or replace. Command line: `publish --join`, `publish --replace`.
+- In the browser you can open several databases at once.
+- Fixed: two Macs sharing a backup folder deleted each other's backups. sti now only tidies up its own.
+- Fixed: sorting by relevance took several seconds with many results, now milliseconds.
+- Please update sti on all Macs before they use the same destination. Older versions do not have this protection.
+
 ## 0.11.0 (2026-12-26)
 
 ### Neu
