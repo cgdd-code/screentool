@@ -526,6 +526,9 @@ func main() async throws {
         let n = try await store.rows(sql, params).count
         check(minHits == 0 ? n == 0 : n >= minHits, "Suche „\(q)“ → \(n) Treffer")
     }
+    let areaHits = { (q: String, w: Set<SearchQuery.Area>) in let (sql, params) = SearchQuery.build(q, without: w); return try await store.rows(sql, params).count }
+    let renamed = try await (areaHits("umbenannt", []), areaHits("umbenannt", [.name]), areaHits("mbenann", [.name])), station = try await (areaHits("bahnhof", [.name]), areaHits("bahnhof", [.name, .text, .description, .tags]))
+    check(renamed.0 >= 1 && renamed.1 == 0 && renamed.2 == 0 && station.0 >= 1 && station.1 == 0, "Suchbereiche lassen sich abwählen, auch Wortteile in Dateinamen")
     let captured = try await store.rows("SELECT captured_at, captured_at_source FROM image i JOIN file_location f ON f.image_id = i.id WHERE f.filename LIKE 'Bildschirmfoto%'").first
     check(captured?["captured_at_source"].text == "filename", "Aufnahmezeit aus Dateiname erkannt (\(captured?["captured_at"].text ?? "nil"))")
     let previewMax = try await store.rows("SELECT max(byte_size) AS m, avg(byte_size) AS a FROM preview WHERE kind = 'readable'").first

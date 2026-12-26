@@ -44,6 +44,8 @@ for lang, group, folder, up in (("de", 1, "de/", "../"), ("en", 2, "", "./")):
         for f in set(re.findall(r'img/([\w-]+\.png)', page)): shutil.copy(ROOT / "docs/bilder" / f, OUT / "img" / f)   # fehlt ein Bild, bricht der Bau ab
         (OUT / folder / sub / "index.html").write_text(page, encoding="utf-8")
 
+for f in ("index.html", "de/index.html"):   # Bing prüft den Nachweis immer wieder, er muss in jeder Fassung im Kopf stehen
+    assert '<meta name="msvalidate.01" content="FAEB2E672D676FDFBBD193542A453BAC">' in (OUT / f).read_text(encoding="utf-8").split("</head>")[0], f"{f}: Nachweis für Bing fehlt"
 for f in ("sti.svg", "stv.svg"): shutil.copy(ROOT / "assets/icons" / f, OUT / "img" / f)
 shutil.copy(SITE / "style.css", OUT); shutil.copy(ROOT / "dist/stv.html", OUT); shutil.copytree(ROOT / "dist/webapp", OUT / "app")
 links = lambda sub: "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{BASE}{p}{sub}"/>' for l, p in (("en", ""), ("de", "de/"), ("x-default", "")))

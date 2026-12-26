@@ -1432,6 +1432,10 @@ let english: [String: String] = [
         "Replace the other Mac's database?",
     "Betroffen: {0}. Die Datenbank des anderen Macs wird dort durch die dieses Macs ersetzt. Sinnvoll ist das, wenn der andere Mac nicht mehr benutzt wird. Seine Screenshots und seine eigene Datenbank bleiben unberührt.":
         "Affected: {0}. The other Mac's database is replaced there by this Mac's. This makes sense if the other Mac is no longer used. Its screenshots and its own database are not touched.",
+    "Unbekannter Suchbereich „{0}“ (möglich: {1})":
+        "Unknown search area “{0}” (possible: {1})",
+    "Mindestens ein Suchbereich muss übrig bleiben.":
+        "At least one search area must remain.",
     "Name dieses Macs":
         "Name of this Mac",
     "Steht in stv bei jedem Screenshot, wenn mehrere Macs gemeinsam veröffentlichen.":

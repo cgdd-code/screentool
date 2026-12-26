@@ -9,6 +9,7 @@ Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/relea
   Bei jedem Bild steht, auf welchem Mac es liegt oder gefunden wurde. Dazu gibt es den Filter „Mac“. Gleiche Bilder erscheinen nur einmal.
 - sti überschreibt am Ziel nie mehr still die Datenbank eines anderen Macs, sondern fragt: gemeinsam veröffentlichen oder ersetzen. Kommandozeile: `publish --join`, `publish --replace`.
 - Im Browser lassen sich mehrere Datenbanken auf einmal öffnen.
+- Suchbereiche abwählen: Unter „Suchen in“ legst du fest, was das Suchfeld durchsucht, zum Beispiel alles außer Dateinamen und Ordnern. Kommandozeile: `search --without name`.
 
 ### Behoben
 - Teilten sich zwei Macs einen Backup-Ordner, löschte jeder auch die Backups des anderen. Jetzt räumt sti nur die eigenen auf.
@@ -22,6 +23,7 @@ Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/relea
   Every image shows which Mac it is on or was found on, and there is a “Mac” filter. Identical images appear only once.
 - sti no longer silently overwrites another Mac's database at the destination. It asks whether to publish together or replace. Command line: `publish --join`, `publish --replace`.
 - In the browser you can open several databases at once.
+- Choose what to search: under “Search in” you decide which areas the search field covers, for example everything except file names and folders. Command line: `search --without name`.
 - Fixed: two Macs sharing a backup folder deleted each other's backups. sti now only tidies up its own.
 - Fixed: sorting by relevance took several seconds with many results, now milliseconds.
 - Please update sti on all Macs before they use the same destination. Older versions do not have this protection.

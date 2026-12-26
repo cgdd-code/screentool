@@ -62,6 +62,8 @@ def files_checks(browser, data, tmp, shots):
         page.locator("#f-macs input").nth(n).check(); settle(page); check(count(page) == want, f"Filter Mac {n + 1}: {want} Treffer"); page.locator("#f-macs input").nth(n).uncheck(); settle(page)
     page.fill("#q", "bahnhof"); settle(page); one_hit = count(page); page.select_option("#sort", "relevance"); settle(page)
     check(one_hit in (1, 2) and count(page) == one_hit, f"Suche über beide, auch nach Relevanz ({one_hit})")
+    page.uncheck("#f-areas input[value=text]"); page.uncheck("#f-areas input[value=description]"); page.uncheck("#f-areas input[value=name]"); page.uncheck("#f-areas input[value=tags]"); settle(page)
+    check(count(page) == 0, "Suchbereiche gelten für beide Macs"); page.click("#f-areas-all"); settle(page); check(count(page) == one_hit, "wieder alles durchsucht")
     page.fill("#q", ""); page.select_option("#sort", "date_desc"); settle(page)
     # Herkunft in der Einzelansicht
     seen = {"beide": 0, "weg": 0, "nur": 0}

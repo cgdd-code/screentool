@@ -17,6 +17,7 @@ swift build -c release
 .build/release/sti-cli duplicates   # byte-identische Dateien auflisten (ändert nichts; in sti unter „Duplikate & Gelöschtes“)
 .build/release/sti-cli status
 .build/release/sti-cli search rechnung 2024
+.build/release/sti-cli search --without name macbook   # Dateinamen und Ordner nicht durchsuchen (auch: text, description, tags, category)
 .build/release/sti-cli describe bild.png   # ein Bild testweise beschreiben (ohne Datenbank)
 ```
 

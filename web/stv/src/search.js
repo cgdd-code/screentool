@@ -15,6 +15,16 @@ const STVSearch = (() => {
     relevance: null, // Sonderfall: bm25
   };
 
+  /** Bereiche, die sich abwählen lassen → Spalten in search_fts. Pfade enthalten den Dateinamen, deshalb gehören beide zusammen. */
+  const AREAS = { name: ["filename", "paths"], text: ["ocr"], description: ["short_desc", "long_desc"], tags: ["tags"], category: ["category"] };
+
+  /** Schränkt einen FTS-Ausdruck auf die übrigen Spalten ein; nur feste Spaltennamen, nie Eingaben. */
+  function within(fts, without) {
+    const keep = Object.keys(AREAS).filter((k) => !without.includes(k));
+    if (!fts || keep.length === Object.keys(AREAS).length || !keep.length) return fts;
+    return `{${keep.flatMap((k) => AREAS[k]).join(" ")}} : (${fts})`;
+  }
+
   function tokens(q) {
     return (q || "").split(/\s+/).map((t) => t.replace(/"/g, "")).filter(Boolean);
   }
@@ -29,14 +39,15 @@ const STVSearch = (() => {
   }
 
   /**
-   * @param {object} f Filter: text, filename, from (YYYY-MM-DD), to, categories[], tags[], presentOnly, sort
+   * @param {object} f Filter: text, without[] (abgewählte Bereiche, siehe AREAS), filename, from (YYYY-MM-DD), to, categories[], tags[], presentOnly, sort
    * @returns {{where: string, params: any[], order: string, orderParams: any[]}}
    */
   function build(f) {
     const where = [];
     const params = [];
-    const fts = ftsExpression(f.text);
-    const tri = trigramExpression(f.text);
+    const without = f.without || [];
+    const fts = within(ftsExpression(f.text), without);
+    const tri = without.includes("name") ? null : trigramExpression(f.text);
     if (fts || tri) {
       const parts = [];
       if (fts) { parts.push("SELECT rowid FROM search_fts WHERE search_fts MATCH ?"); params.push(fts); }
@@ -88,7 +99,7 @@ const STVSearch = (() => {
     return dt.toISOString().replace(/\.\d{3}Z$/, "Z");
   }
 
-  return { tokens, ftsExpression, trigramExpression, build, SORTS, localDayStartUTC };
+  return { tokens, ftsExpression, trigramExpression, within, AREAS, build, SORTS, localDayStartUTC };
 })();
 
 if (typeof module !== "undefined") module.exports = STVSearch;

@@ -59,6 +59,7 @@ The software is provided free of charge and without any warranty. You use it at 
 ### New version 0.12.0
 
 - **Search several Macs together.** Do you take screenshots on more than one Mac? screentool-indexer (sti) can now publish from each of them to the same place, whether that is a folder, a WebDAV server or S3 storage. screentool-viewer (stv) searches them all at once and shows which Mac each image is on. No Mac overwrites another one's database without asking any more. [How to combine several Macs](docs/guide.md#macs)
+- **Choose what to search.** Does your search word turn up in countless file names? Now you can leave out individual areas, for example file names, and search only the text in the image, descriptions or tags. By default, everything is searched. [How to narrow down the results](docs/guide.md#search)
 
 New since version 0.10:
 
@@ -125,6 +126,7 @@ Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt. Die Nu
 ### Neue Version 0.12.0
 
 - **Mehrere Macs gemeinsam durchsuchen.** Du machst Screenshots auf mehr als einem Mac? Der screentool-indexer (sti) kann jetzt von jedem aus an dasselbe Ziel veröffentlichen, ob Ordner, WebDAV-Server oder S3-Speicher. Der screentool-viewer (stv) durchsucht alle auf einmal und zeigt, auf welchem Mac ein Bild liegt. Kein Mac überschreibt mehr ungefragt die Datenbank eines anderen. [So legst du mehrere Macs zusammen](docs/anleitung.md#macs)
+- **Suchbereiche abwählen.** Dein Suchwort steht in unzähligen Dateinamen? Jetzt kannst du einzelne Bereiche auslassen, etwa die Dateinamen, und nur im Text der Bilder, in Beschreibungen oder Tags suchen. Ab Werk wird alles durchsucht. [So grenzt du Treffer ein](docs/anleitung.md#search)
 
 Seit Version 0.10 neu:
 

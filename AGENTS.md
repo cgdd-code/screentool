@@ -7,7 +7,8 @@
 - **Vorhandene Datenbanken müssen jedes Update überstehen.** Verbindlicher Ablauf mit Checkliste: `docs/adr/0007-datenbank-upgrade.md`.
   Kurz: Migration plus Satz in `Schema.changes`, veröffentlichte Migrationen nie ändern, `docs/schema.sql` neu erzeugen, Prüfsumme in
   `upgradeTests` anhängen. sti hebt nur nach Zustimmung und mit Sicherungskopie an (`DatabaseUpgrade`), nie still beim Öffnen.
-- Suchlogik existiert zweimal (Swift `Sources/STCore/Search.swift`, JS `web/stv/src/search.js`) – synchron halten.
+- Suchlogik existiert zweimal (Swift `Sources/STCore/Search.swift`, JS `web/stv/src/search.js`) – synchron halten,
+  auch die abwählbaren Bereiche (`Area`/`AREAS`): Eine neue Spalte in `search_fts` gehört in genau einen davon.
 - Keine Netzwerkzugriffe zur Laufzeit (Ausnahmen: einmaliger Modell-Download auf Knopfdruck, `Sources/STCore/ModelInstaller.swift`; WebDAV-Upload in sti, nur wenn der
   Nutzer ihn einrichtet, ADR 0004; lesender WebDAV-Zugriff in stv.app und stv.exe, ADR 0005; S3-Upload in sti und S3-Lesen in der Oberfläche von stv, nur zur eingetragenen Adresse, ADR 0006). Keine neuen
   Abhängigkeiten ohne Lizenzprüfung (nur MIT/BSD/Apache-2.0/Public Domain) und Eintrag in `THIRD_PARTY_LICENSES.md`.
@@ -34,6 +35,7 @@
   `scripts/check-texts.py` prüft das und die Version im Kopf bei jedem `web/build.sh`; ohne Durchsicht kein neues Release.
 - **README und Projektseite** (`README.md`, `site/template.html`) sind zweisprachig und inhaltlich gleich; dort immer „screentool-indexer (sti)“ und „screentool-viewer (stv)“
   schreiben. Technisches steht in `docs/referenz.md` und `docs/reference.md`. Die Seite wird nur von Hand veröffentlicht.
+  Der Meta-Eintrag `msvalidate.01` (Bing) im Kopf von `site/template.html` bleibt immer stehen; ohne ihn bricht `site/build.py` ab.
   Bei jeder größeren Version den Bereich „Neue Version“ (roter Stern oben, Abschnitt vor dem Footer bzw. am Ende jeder README-Sprache) mit den neuen Funktionen neu schreiben;
   `scripts/check-texts.py` vergleicht ihn mit der Programmversion.
 - **Häufige Fragen** (`site/faq.html`, zweisprachig): Bei jeder neuen oder geänderten Funktion prüfen, ob sie eine neue Frage rechtfertigt oder eine Antwort überholt

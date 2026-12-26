@@ -17,6 +17,7 @@ swift build -c release
 .build/release/sti-cli duplicates   # list byte-identical files (changes nothing; in sti under “Duplicates & Deleted”)
 .build/release/sti-cli status
 .build/release/sti-cli search invoice 2024
+.build/release/sti-cli search --without name macbook   # leave out file names and folders (also: text, description, tags, category)
 .build/release/sti-cli describe image.png   # describe one image as a test (without a database)
 ```
 

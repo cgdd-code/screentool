@@ -107,12 +107,15 @@ The filters are on the left. If they are missing, the funnel at the top right sh
 
 | Filter | What it is for |
 |---|---|
+| **Search in** | Which areas the search field at the top covers. At first, all of them |
 | **File name** | Part of the file name, including an earlier one |
 | **Period** | Only images from certain days, for example **30 days** |
 | **Mac** | Only images from a certain Mac. Appears when you search [several Macs](#macs) together |
 | **Category** | For example only invoices, chats or maps |
 | **Tags** | Keywords assigned by sti. One click selects them, a second click deselects them |
 | **only files that still exist** | Hides images whose file no longer exists |
+
+Too many results, for example because your search word is in many file names? Then untick **File name and folder** under **Search in**. Next to the number of results it then says “not searched everywhere”. **Search everything** turns all areas on again, and so does every restart.
 
 Above the results, choose the order under **Sort by**. **List** and **Cards** switch between a table and large preview images. In the table, **Columns ▾** determines what is shown.
 

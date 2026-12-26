@@ -35,6 +35,17 @@
 
 <div class="layout">
   <aside id="filters" class="filters" aria-label="Filter">
+    <section id="f-areas-box">
+      <h3>Suchen in</h3>
+      <div class="chips"><button id="f-areas-all" class="on" aria-pressed="true" disabled>Alles durchsuchen</button></div>
+      <div id="f-areas" class="checklist">
+        <label><input type="checkbox" value="name" checked disabled> <span>Dateiname und Ordner</span></label>
+        <label><input type="checkbox" value="text" checked disabled> <span>Text im Bild</span></label>
+        <label><input type="checkbox" value="description" checked disabled> <span>Beschreibung</span></label>
+        <label><input type="checkbox" value="tags" checked disabled> <span>Tags</span></label>
+        <label><input type="checkbox" value="category" checked disabled> <span>Kategorie und System</span></label>
+      </div>
+    </section>
     <section>
       <h3>Dateiname</h3>
       <input id="f-filename" type="search" placeholder="Teil des Dateinamens" disabled>

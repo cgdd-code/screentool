@@ -10,15 +10,15 @@
   const COLUMNS = [
     { key: "thumb", label: "Vorschau", cls: "thumb", fixed: false, render: (r) => `<img data-thumb="${esc(r.id)}" alt="">` },
     { key: "date", label: "Datum", cls: "wrap", sort: ["date_desc", "date_asc"], render: (r) => esc(fmtDate(r.captured_at || r.first_indexed_at)) },
-    { key: "filename", label: "Dateiname", cls: "name", sort: ["name_asc", "name_desc"], render: (r) => `<span class="${r.is_present ? "" : "gone"}" title="${r.is_present ? "" : T`Datei nicht mehr am letzten Ort`}">${hl(r.filename)}</span>` },
+    { key: "filename", label: "Dateiname", cls: "name", sort: ["name_asc", "name_desc"], render: (r) => `<span class="${r.is_present ? "" : "gone"}" title="${r.is_present ? "" : T`Datei nicht mehr am letzten Ort`}">${hl(r.filename, "name")}</span>` },
     { key: "mac", label: "Mac", cls: "wrap", render: (r) => macNames(r) },
     { key: "category", label: "Kategorie", cls: "wrap", sort: ["category_asc"], render: (r) => esc(catLabel(r.category_key)) },
-    { key: "short", label: "Kurzbeschreibung", cls: "desc", render: (r) => hl(shortDesc(r)) },
+    { key: "short", label: "Kurzbeschreibung", cls: "desc", render: (r) => hl(shortDesc(r), "description") },
     { key: "tags", label: "Tags", cls: "clip", render: (r) => esc(r.tags || "") },
-    { key: "ocr", label: "Text (OCR)", cls: "clip", render: (r) => hl(snippet(r.ocr_text)) },
-    { key: "os", label: "System", cls: "nowrap", render: (r) => hl(r.os || "") },
-    { key: "fqdns", label: "Domains", cls: "clip", render: (r) => hl(r.fqdns || "") },
-    { key: "emails", label: "E-Mail", cls: "clip", render: (r) => hl(r.emails || "") },
+    { key: "ocr", label: "Text (OCR)", cls: "clip", render: (r) => hl(snippet(r.ocr_text), "text") },
+    { key: "os", label: "System", cls: "nowrap", render: (r) => hl(r.os || "", "category") },
+    { key: "fqdns", label: "Domains", cls: "clip", render: (r) => hl(r.fqdns || "", "text") },
+    { key: "emails", label: "E-Mail", cls: "clip", render: (r) => hl(r.emails || "", "text") },
     { key: "size", label: "Größe", cls: "nowrap", sort: ["size_desc", "size_asc"], render: (r) => fmtBytes(r.byte_size) },
     { key: "dims", label: "Pixel", cls: "nowrap", render: (r) => (r.width ? esc(`${r.width}×${r.height}`) : "") },
     { key: "path", label: "Pfad", cls: "path", render: (r) => esc(r.abs_path || "") },
@@ -29,7 +29,7 @@
 
   const settings = Object.assign({ view: "list", cols: DEFAULT_COLS, sort: "date_desc", card: 220, filtersHidden: false, longClosed: [], lang: "both", tagsOpen: false, filterTagsOpen: false },
     safeJSON(localStorage.getItem(LS)));
-  const filters = { text: "", filename: "", from: "", to: "", categories: [], tags: [], macs: [], presentOnly: false, sort: settings.sort };
+  const filters = { text: "", without: [], filename: "", from: "", to: "", categories: [], tags: [], macs: [], presentOnly: false, sort: settings.sort };
   let categories = {};
   let meta = {};
   let macs = [];      // je offener Datenbank { id, name, meta, area, version }; mehr als eine nur bei mehreren Macs
@@ -64,15 +64,16 @@
     if (!t) return "";
     const flat = t.replace(/\s+/g, " ");
     const tok = STVSearch.tokens(filters.text)[0];
-    if (tok) {
+    if (tok && !filters.without.includes("text")) {
       const i = flat.toLowerCase().indexOf(tok.toLowerCase());
       if (i > 40) return "… " + flat.slice(i - 30, i + 160);
     }
     return flat.slice(0, 190);
   }
-  /** HTML-escape + Suchwörter markieren. */
-  function hl(s) {
+  /** HTML-escape + Suchwörter markieren, außer in abgewählten Suchbereichen. */
+  function hl(s, area) {
     const text = esc(s);
+    if (filters.without.includes(area)) return text;
     const toks = STVSearch.tokens(filters.text).filter((t) => t.length >= 2).map((t) => esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     if (!toks.length) return text;
     return text.replace(new RegExp(`(${toks.join("|")})`, "gi"), "<mark>$1</mark>");
@@ -298,7 +299,7 @@
     readCategories();
     filters.categories = []; filters.tags = []; filters.macs = [];
     if (keep) Object.assign(filters, kept);
-    document.querySelectorAll("input, select, button").forEach((el) => (el.disabled = false));
+    document.querySelectorAll("input, select, button").forEach((el) => (el.disabled = false)); showAreas();
     $("#origins-row").hidden = !NATIVE;
     $("#dropzone").hidden = true; $("#results").hidden = false;
     buildMacFilter(); buildCategoryFilter(); buildTagFilter(); dbInfo(name, bytes.byteLength);
@@ -690,6 +691,12 @@
   }
 
   // ---------- Suche ----------
+  /** Suchbereiche anzeigen. Der letzte lässt sich nicht abwählen, sonst gäbe es nie Treffer. */
+  function showAreas() {
+    const boxes = [...document.querySelectorAll("#f-areas input")], open = STVDB.isOpen(), all = !filters.without.length;
+    for (const b of boxes) { b.checked = !filters.without.includes(b.value); b.disabled = !open || (b.checked && filters.without.length === boxes.length - 1); }
+    $("#f-areas-all").classList.toggle("on", all); $("#f-areas-all").setAttribute("aria-pressed", all);
+  }
   let timer = 0;
   function debounced() { clearTimeout(timer); timer = setTimeout(search, 160); }
 
@@ -709,6 +716,7 @@
     }
     render(true);
     $("#count").textContent = T`${total.toLocaleString(STVText.locale)} Treffer · ${Math.round(performance.now() - t0)} ms`;
+    if (filters.without.length && filters.text.trim()) $("#count").textContent += " · " + T`nicht überall gesucht`;
   }
 
   /** Seite aus den gemischten Treffern: Zeilen je Datenbank holen, dann in die gemeinsame Reihenfolge bringen. */
@@ -791,9 +799,9 @@
       <article class="card" data-i="${from + i}" tabindex="0">
         <div class="img"><img data-thumb="${esc(r.id)}" alt=""></div>
         <div class="body">
-          <div class="name ${r.is_present ? "" : "gone"}" title="${esc(r.filename)}">${hl(r.filename)}</div>
+          <div class="name ${r.is_present ? "" : "gone"}" title="${esc(r.filename)}">${hl(r.filename, "name")}</div>
           <div class="meta">${esc(fmtDate(r.captured_at || r.first_indexed_at))}${r.category_key ? ` <span class="chip">${esc(catLabel(r.category_key))}</span>` : ""}${r.copies ? ` <span class="chip mac">${macNames(r)}</span>` : ""}</div>
-          ${shortDesc(r) ? `<div class="desc">${hl(shortDesc(r))}</div>` : r.ocr_text ? `<div class="desc muted">${hl(snippet(r.ocr_text))}</div>` : ""}
+          ${shortDesc(r) ? `<div class="desc">${hl(shortDesc(r), "description")}</div>` : r.ocr_text ? `<div class="desc muted">${hl(snippet(r.ocr_text), "text")}</div>` : ""}
         </div>
       </article>`).join("");
     $("#cards").insertAdjacentHTML("beforeend", html);
@@ -966,9 +974,9 @@
     if (vlm.length) {
       const lang = (a) => langName(a.language);
       const missing = settings.lang !== "both" && !other && vlm[0].language !== settings.lang;
-      h += `<h4>${T`Kurzbeschreibung`}${other ? ` <button id="d-lang" title="${T`Beschreibung auf ${esc(lang(other))} zeigen`}">${esc(lang(other))}</button>` : missing ? ` <span class="d-note">${T`nur auf ${esc(lang(vlm[0]))} vorhanden`}</span>` : ""}</h4>${vlm.map((a) => `<p class="d-short">${vlm.length > 1 ? `<span class="muted">${esc(lang(a))}:</span> ` : ""}<b>${hl(a.short_desc)}</b></p>`).join("")}`;
+      h += `<h4>${T`Kurzbeschreibung`}${other ? ` <button id="d-lang" title="${T`Beschreibung auf ${esc(lang(other))} zeigen`}">${esc(lang(other))}</button>` : missing ? ` <span class="d-note">${T`nur auf ${esc(lang(vlm[0]))} vorhanden`}</span>` : ""}</h4>${vlm.map((a) => `<p class="d-short">${vlm.length > 1 ? `<span class="muted">${esc(lang(a))}:</span> ` : ""}<b>${hl(a.short_desc, "description")}</b></p>`).join("")}`;
       h += vlm.filter((a) => a.long_desc).map((a) => `<details class="d-long" data-lang="${esc(a.language)}" ${settings.longClosed.includes(a.language) ? "" : "open"}>
-        <summary>${T`Langbeschreibung`}${vlm.length > 1 ? ` (${esc(lang(a))})` : ""}</summary><p>${hl(a.long_desc)}</p></details>`).join("");
+        <summary>${T`Langbeschreibung`}${vlm.length > 1 ? ` (${esc(lang(a))})` : ""}</summary><p>${hl(a.long_desc, "description")}</p></details>`).join("");
       h += `<p class="muted">${T`Kategorie: ${esc(catLabel(vlm[0].category_key))} · Modell ${esc(vlm[0].model)}`}</p>`;
     } else {
       h += `<h4>${T`Beschreibung`}</h4><p class="muted">${T`Noch keine KI-Beschreibung.`}</p>`;
@@ -982,14 +990,14 @@
       <tr><td>${T`Indiziert`}</td><td>${esc(fmtDate(r.first_indexed_at))}</td></tr>
       <tr><td>SHA-256</td><td><code>${esc(r.sha256)}</code></td></tr></table>`;
     if (r.os || r.fqdns || r.emails) {
-      const chips = (s) => `<div class="chips">${s.split(", ").map((x) => `<span class="chip">${hl(x)}</span>`).join("")}</div>`;
+      const chips = (s) => `<div class="chips">${s.split(", ").map((x) => `<span class="chip">${hl(x, "text")}</span>`).join("")}</div>`;
       h += `<h4>${T`Erkannt`}</h4><table>
-        ${r.os ? `<tr><td>${T`System`}</td><td>${hl(r.os)}${r.os_source === "metadata" ? ` <span class="muted">${T`(aus Dateiname/Metadaten)`}</span>` : ""}</td></tr>` : ""}
+        ${r.os ? `<tr><td>${T`System`}</td><td>${hl(r.os, "category")}${r.os_source === "metadata" ? ` <span class="muted">${T`(aus Dateiname/Metadaten)`}</span>` : ""}</td></tr>` : ""}
         ${r.fqdns ? `<tr><td>${T`Domains`}</td><td>${chips(r.fqdns)}</td></tr>` : ""}
         ${r.emails ? `<tr><td>${T`E-Mail`}</td><td>${chips(r.emails)}</td></tr>` : ""}</table>`;
     }
     h += `<h4>${T`Dateihistorie (${locs.length})`}</h4><table>${locs.map((l) => `<tr><td>${esc(fmtDate(l.first_seen_at))}</td><td class="${l.is_current ? "" : "gone"}">${l.mac ? `<b>${esc(l.mac)}</b>: ` : ""}${esc(l.abs_path)}${l.is_current ? "" : ` <span class="muted">${T`(weg seit ${esc(fmtDate(l.gone_at))})`}</span>`}</td></tr>`).join("")}</table>`;
-    h += `<h4>${T`Text (OCR)`}</h4>` + (ocr.length && ocr[0].text ? `<pre>${hl(ocr[0].text)}</pre><p class="muted">${esc(ocr[0].engine)} ${esc(ocr[0].engine_version)}${ocr[0].mean_confidence ? T` · Ø Konfidenz ${Math.round(ocr[0].mean_confidence * 100)} %` : ""}</p>` : `<p class="muted">${T`kein Text erkannt`}</p>`);
+    h += `<h4>${T`Text (OCR)`}</h4>` + (ocr.length && ocr[0].text ? `<pre>${hl(ocr[0].text, "text")}</pre><p class="muted">${esc(ocr[0].engine)} ${esc(ocr[0].engine_version)}${ocr[0].mean_confidence ? T` · Ø Konfidenz ${Math.round(ocr[0].mean_confidence * 100)} %` : ""}</p>` : `<p class="muted">${T`kein Text erkannt`}</p>`);
     if (labels) h += `<details><summary>${T`Bild-Labels (Apple Vision)`}</summary><p>${esc(safeLabels(labels.raw_json))}</p></details>`;
     h += `<details><summary>${T`Metadaten (${md.length})`}</summary><table>${md.map((m) => `<tr><td>${esc(m.namespace)}:${esc(m.key)}</td><td>${esc(m.value)}</td></tr>`).join("")}</table></details>`;
     h += `<details><summary>${T`Verarbeitungsstatus`}</summary><table>${stages.map((s) => `<tr><td>${esc(s.stage)}</td><td>${esc(s.status)} ${s.last_error ? '<span class="error">' + esc(s.last_error) + "</span>" : ""} <span class="muted">${esc(fmtDate(s.updated_at))}</span></td></tr>`).join("")}</table></details>`;
@@ -1010,6 +1018,8 @@
 
   // ---------- Ereignisse ----------
   $("#q").addEventListener("input", (e) => { filters.text = e.target.value; debounced(); });
+  $("#f-areas").addEventListener("change", () => { filters.without = [...document.querySelectorAll("#f-areas input:not(:checked)")].map((b) => b.value); showAreas(); search(); });
+  $("#f-areas-all").onclick = () => { filters.without = []; showAreas(); search(); };
   $("#f-filename").addEventListener("input", (e) => { filters.filename = e.target.value; debounced(); });
   $("#f-from").addEventListener("change", (e) => { filters.from = e.target.value; search(); });
   $("#f-to").addEventListener("change", (e) => { filters.to = e.target.value; search(); });

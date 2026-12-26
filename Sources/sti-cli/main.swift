@@ -47,7 +47,8 @@ Befehle:
   backup [DIR]         Komprimiertes Backup erzeugen und rotieren
   duplicates [--json]  Byte-identische Dateien in den Quellordnern auflisten (ändert nichts)
   verify               Integritäts- und Konsistenzprüfung
-  search TEXT          Testsuche (Volltext + Dateiname)
+  search [--without BEREICH …] TEXT
+                       Testsuche in allen Bereichen; --without lässt einen aus: name, text, description, tags, category
   ask [--json] [--reasons] FRAGE …
                        Fragen zu den Screenshots mit dem lokalen KI-Modell beantworten (alles bleibt auf dem Mac)
   mcp                  MCP-Server für KI-Programme (nur lesend, über stdio; das KI-Programm startet ihn selbst)
@@ -104,7 +105,8 @@ Commands:
   backup [DIR]         Create a compressed backup and rotate
   duplicates [--json]  List byte-identical files in the source folders (changes nothing)
   verify               Integrity and consistency check
-  search TEXT          Test search (full text + file name)
+  search [--without AREA …] TEXT
+                       Test search in all areas; --without leaves one out: name, text, description, tags, category
   ask [--json] [--reasons] QUESTION …
                        Answer questions about the screenshots with the local AI model (everything stays on the Mac)
   mcp                  MCP server for AI programs (read only, via stdio; the AI program starts it itself)
@@ -498,11 +500,16 @@ func publishAll(_ store: IndexStore, _ c: Config, _ choice: MacChoice? = nil) as
         await store.close()
         if !problems.isEmpty { exit(2) }
     case "search":
+        let without = try Set(takeAll("--without").map { key in
+            guard let area = SearchQuery.Area(rawValue: key) else { throw CLIError(description: tr("Unbekannter Suchbereich „\(key)“ (möglich: \(SearchQuery.Area.allCases.map(\.rawValue).joined(separator: ", ")))")) }
+            return area
+        })
+        guard without.count < SearchQuery.Area.allCases.count else { throw CLIError(description: tr("Mindestens ein Suchbereich muss übrig bleiben.")) }
         let q = args.joined(separator: " ")
         guard !q.isEmpty else { throw CLIError(description: tr("Suchtext fehlt")) }
         let c = try loadConfig()
         let store = try openStore(c)
-        let (sql, params) = SearchQuery.build(q, limit: 50)
+        let (sql, params) = SearchQuery.build(q, limit: 50, without: without)
         let rows = try await store.rows(sql, params)
         for r in rows {
             print("#\(r["id"].int ?? 0)  \(r["captured_at"].text ?? "—")  \(r["filename"].text ?? "")  \(r["short_desc"].text ?? "")")

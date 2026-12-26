@@ -107,12 +107,15 @@ Links stehen die Filter. Fehlen sie, blendet sie der Trichter oben rechts ein.
 
 | Filter | Wofür |
 |---|---|
+| **Suchen in** | Welche Bereiche das Suchfeld oben durchsucht. Anfangs sind es alle |
 | **Dateiname** | Teil des Dateinamens, auch eines früheren |
 | **Zeitraum** | Nur Bilder aus bestimmten Tagen, zum Beispiel **30 Tage** |
 | **Mac** | Nur Bilder von einem bestimmten Mac. Erscheint, wenn du [mehrere Macs](#macs) zusammen durchsuchst |
 | **Kategorie** | Zum Beispiel nur Rechnungen, Chats oder Karten |
 | **Tags** | Stichwörter, die sti vergeben hat. Ein Klick wählt sie aus, ein zweiter wieder ab |
 | **nur noch vorhandene Dateien** | Blendet Bilder aus, deren Datei es nicht mehr gibt |
+
+Findest du zu viel, zum Beispiel weil dein Suchwort in vielen Dateinamen steht? Dann entferne unter **Suchen in** das Häkchen bei **Dateiname und Ordner**. Neben der Trefferzahl steht dann „nicht überall gesucht“. **Alles durchsuchen** schaltet wieder alle Bereiche ein, ebenso jeder Neustart.
 
 Über der Trefferliste stellst du die **Sortierung** ein. **Liste** und **Karten** wechseln zwischen Tabelle und großen Vorschaubildern. In der Tabelle bestimmst du unter **Spalten ▾**, was angezeigt wird.
 
