@@ -14,7 +14,7 @@ swift build -c release
 .build/release/sti-cli init --source ~/Screenshots --publish ~/Sync/screentool --backup ~/Backups/screentool --keep 10
 .build/release/sti-cli index        # scannen, OCR, KI-Beschreibung, Publish, Backup (mit Fortschritt und Restzeit)
 .build/release/sti-cli resume       # fehlende/fehlgeschlagene OCR- und KI-Ergebnisse nachholen, ohne neu zu scannen
-.build/release/sti-cli duplicates   # byte-identische Dateien auflisten (ändert nichts; in sti unter „Duplikate“)
+.build/release/sti-cli duplicates   # byte-identische Dateien auflisten (ändert nichts; in sti unter „Duplikate & Gelöschtes“)
 .build/release/sti-cli status
 .build/release/sti-cli search rechnung 2024
 .build/release/sti-cli describe bild.png   # ein Bild testweise beschreiben (ohne Datenbank)

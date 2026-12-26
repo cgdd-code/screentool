@@ -1,6 +1,6 @@
 # screentool User Guide
 
-As of version 0.10.0 · [Deutsche Fassung](anleitung.md)
+As of version 0.11.0 · [Deutsche Fassung](anleitung.md)
 
 This guide is for everyone who simply wants to use screentool. You do not need any technical knowledge. You can open it at any time from the “Help” menu of sti and stv, with the “?” button in the search, and there also with the F1 key. The [short glossary](#words) at the end explains special terms. Words in bold are always labels that you will find in the program exactly as written.
 
@@ -157,7 +157,7 @@ Choose the area on the left of the window:
 |---|---|
 | **Overview** | Starting, progress, recent runs and what is still missing |
 | **Sources & Settings** | Everything you can set |
-| **Duplicates** | Files that exist more than once. sti only shows them and deletes nothing |
+| **Duplicates & Deleted** | Files that exist more than once, and entries whose file no longer exists |
 | **Errors** | Images that caused a problem. **Try Again** starts a new attempt. You can accept permanent errors |
 | **Viewer** | The search |
 | **AI Queries** | Ask questions in whole sentences |
@@ -167,6 +167,19 @@ Choose the area on the left of the window:
 In the overview, the **Completeness** box shows how many images are finished. **Complete Missing Results** adds what is missing, for example after cancelling or if you downloaded the AI model later. **OCR and Labels Only** leaves out the slow descriptions.
 
 Some errors are permanent, for example with images that are only a few pixels in size. In the **Errors** area you can tick them off with **Accept Selected** or **Accept All**. sti then stops trying them, and the overview shows green ticks again. **Show** next to them takes you to the list. There, **Reopen Selected** brings them back.
+
+### Duplicates and deleted screenshots
+
+The **Duplicates & Deleted** area has two tabs.
+
+- **Duplicates** shows files that exist more than once. sti does not delete any of them.
+- **Deleted** shows screenshots that are no longer in any source folder, for example because you deleted the file. They are still in the database, with text, description and preview image. That is why you can still find them when searching.
+
+Use the eye symbol (**Show Details**) or a double-click to look at an entry closely. If you want to remove it from the database as well, click **Delete Entry …** there. In the list you can do this for several at once with **Delete Selected …** or **Delete All …**. sti asks every time before it removes anything.
+
+> Caution: Deleting cannot be undone. It only affects the database, never your files. Existing backups keep the data. Published copies only change the next time you publish, and on S3 the old preview images disappear about a week after that.
+
+The list matches the last run. If you have only just deleted something, first click **Index** in the overview.
 
 ### Important settings
 

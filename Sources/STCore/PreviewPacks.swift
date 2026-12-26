@@ -63,7 +63,7 @@ extension IndexStore {
     /// Der Inhalt passt nicht mehr zum Paket: ausmustern, damit der nächste Lauf mit neuem Schlüssel packt.
     func retirePack(_ id: Int64) throws { try db.transaction { try retirePacks("SELECT id FROM pack WHERE id = \(id)", ISOTime.now()) } }
 
-    private func retirePacks(_ select: String, _ now: String) throws {
+    func retirePacks(_ select: String, _ now: String) throws {
         for r in try db.query(select) {
             let id = r.values[0].int!
             try db.run("DELETE FROM pack_item WHERE pack_id = ?", id)

@@ -2,13 +2,16 @@ import SwiftUI
 import AppKit
 import STCore
 
-/// Einzelansicht der Treffer in KI-Abfragen, aufgebaut wie die Detailansicht in stv: Bild links, Angaben rechts, Blättern mit den Pfeilen.
+/// Einzelansicht der Treffer in KI-Abfragen und der gelöschten Screenshots, aufgebaut wie die Detailansicht in stv: Bild links, Angaben rechts, Blättern mit den Pfeilen.
 struct HitDetail: View {
     struct Item: Identifiable { var id: Int; var reason: String?; var matched: [String] }
     @EnvironmentObject var model: IndexerModel
     @Environment(\.dismiss) private var dismiss
-    let items: [Item]
+    @State var items: [Item]
     @State var index: Int
+    /// Gesetzt: Der Eintrag lässt sich nach Rückfrage löschen. Liefert, ob es geklappt hat.
+    var delete: ((Int64) async -> Bool)?
+    @State private var asking: [Int64]?
     @State private var details: ImageDetails?
     @State private var image: NSImage?
     @State private var loaded = false
@@ -32,11 +35,16 @@ struct HitDetail: View {
                 Button { dismiss() } label: { Image(systemName: "xmark") }.keyboardShortcut(.cancelAction).help(tr("Schließen (Esc)")).accessibilityLabel(tr("Schließen (Esc)"))
             }.padding(12)
             HStack(spacing: 8) {
-                Button { if let original, !NSWorkspace.shared.open(original) { NSSound.beep() } } label: { Label(tr("Original öffnen"), systemImage: "arrow.up.forward.app") }
-                Button { if let original { NSWorkspace.shared.activateFileViewerSelecting([original]) } } label: { Label(tr("Im Finder zeigen"), systemImage: "folder") }
+                Group {
+                    Button { if let original, !NSWorkspace.shared.open(original) { NSSound.beep() } } label: { Label(tr("Original öffnen"), systemImage: "arrow.up.forward.app") }
+                    Button { if let original { NSWorkspace.shared.activateFileViewerSelecting([original]) } } label: { Label(tr("Im Finder zeigen"), systemImage: "folder") }
+                }.disabled(original == nil)
                 if checked, original == nil { Text(tr("Die Originaldatei liegt nicht mehr am gespeicherten Ort.")).font(.callout).foregroundStyle(.secondary) }
                 Spacer()
-            }.disabled(original == nil).padding(.horizontal, 12).padding(.bottom, 10)
+                if delete != nil {
+                    Button(role: .destructive) { asking = [Int64(item.id)] } label: { Label(tr("Eintrag löschen …"), systemImage: "trash") }.disabled(!model.canDelete)
+                }
+            }.padding(.horizontal, 12).padding(.bottom, 10)
             Divider()
             HStack(spacing: 0) {
                 VStack(spacing: 8) {
@@ -62,6 +70,14 @@ struct HitDetail: View {
             }
         }
         .frame(minWidth: 820, idealWidth: 1080, minHeight: 520, idealHeight: 720)
+        .confirmDeletion($asking) { ids in
+            Task {
+                guard let delete, let id = ids.first, await delete(id) else { return }
+                if items.count == 1 { dismiss(); return }
+                let rest = items.filter { $0.id != Int(id) }
+                index = min(index, rest.count - 1); items = rest   // weiter mit dem nächsten Bild
+            }
+        }
         .task(id: item.id) {
             let id = Int64(item.id)
             let d = await model.details(id)

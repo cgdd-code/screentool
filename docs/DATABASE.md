@@ -92,7 +92,7 @@ Ein Bild kann mehrere Orte haben (Kopien) und eine Historie (Umbenennungen, Vers
 | `rel_path`, `abs_path`, `filename`, `extension` | Pfad relativ zum Quellordner, absolut, Name, Endung (klein). Mit `rel_path`, Größe und `image.sha256` findet stv Originale auf anderen Geräten wieder. Vor sti 0.3.0 war `rel_path` hinter Symlinks absolut |
 | `fs_created_at`, `fs_modified_at`, `fs_size`, `fs_file_id` | Dateisystemdaten (Erstellung, Änderung, Größe, Inode) |
 | `first_seen_at`, `last_seen_at` | erster/letzter Scan, bei dem die Datei an diesem Ort lag |
-| `is_current` | 1 = liegt (Stand letzter Scan) noch dort; 0 = verschoben/umbenannt/gelöscht/ersetzt |
+| `is_current` | 1 = liegt (Stand letzter Scan) noch dort; 0 = verschoben/umbenannt/gelöscht/ersetzt. Bilder ganz ohne aktuellen Ort kann der Nutzer in sti endgültig löschen (ab 0.11): `image` samt allem, was daran hängt, Suchindex und unbenutzte Tags; ihre Vorschaupakete werden ersetzt. Die `id` kann danach neu vergeben werden, dauerhaft eindeutig ist `sha256` |
 | `gone_at` | Zeitpunkt, an dem sie dort nicht mehr gefunden wurde |
 
 Interpretation: Aktueller Name = Zeile mit `is_current=1` (bei mehreren: Kopien). Historie = alle Zeilen nach

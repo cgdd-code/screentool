@@ -2,6 +2,16 @@
 
 Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/release.sh`.
 
+## 0.11.0 (unveröffentlicht)
+
+### Neu
+- Der Bereich „Duplikate“ in sti heißt jetzt „Duplikate & Gelöschtes“ und hat zwei Registerkarten. Neu ist die Liste der Screenshots, deren Datei es nicht mehr gibt.
+  Sie lassen sich in der Einzelansicht ansehen und nach einer Sicherheitsabfrage einzeln oder gesammelt aus der Datenbank löschen, samt Text, Beschreibung und Vorschau.
+
+### English
+- The “Duplicates” area in sti is now called “Duplicates & Deleted” and has two tabs. The new one lists screenshots whose file no longer exists.
+  You can open them in the detail view and, after a confirmation prompt, delete them from the database one by one or all together, including text, description and preview.
+
 ## 0.10.0 (2026-12-26)
 
 ### Neu

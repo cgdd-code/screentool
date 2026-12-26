@@ -225,7 +225,7 @@ private struct HitCaption: View {
 }
 
 /// In der Datenbank gespeicherte Vorschau; das Original wird nicht geöffnet.
-private struct StoredImage: View {
+struct StoredImage: View {
     @EnvironmentObject var model: IndexerModel
     let id: Int, full: Bool
     @State private var image: NSImage?

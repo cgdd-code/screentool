@@ -363,7 +363,7 @@ public actor IndexStore {
     /// Zählt inhaltliche Änderungen. Damit erkennt sti, ob seit dem letzten Veröffentlichen oder Backup etwas Neues dazukam.
     public func revision() throws -> String { try meta("content_revision") ?? "0" }
 
-    private func bumpRevision() throws {
+    func bumpRevision() throws {
         try db.run("INSERT INTO meta(key,value) VALUES('content_revision','1') ON CONFLICT(key) DO UPDATE SET value = CAST(value AS INTEGER) + 1")
     }
 

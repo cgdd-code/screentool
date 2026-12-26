@@ -226,6 +226,48 @@ func main() async throws {
     check(dup.groups.isEmpty && dup.outdated.count == 2, "nach dem Lauf gelöschte/geänderte Dateien gelten nicht mehr als identisch (\(dup.outdated.count) veraltet)")
     await dupStore.close()
 
+    print("4c) Gelöschte Screenshots")
+    let delDir = base.appendingPathComponent("del/quelle"); try fm.createDirectory(at: delDir, withIntermediateDirectories: true)
+    for (i, n) in ["a", "b", "c", "d"].enumerated() { try fm.copyItem(at: src.appendingPathComponent(["Bildschirmfoto 2024-05-01 um 12.34.56.png", "chat_umbenannt.jpg", "kalender.gif", "2024/error-dialog.tiff"][i]), to: delDir.appendingPathComponent(n + ".png")) }
+    var delConfig = config; delConfig.sources = [delDir.path]; delConfig.workDatabase = base.appendingPathComponent("work/del.sqlite").path
+    let delStore = try IndexStore(path: delConfig.workDatabase), delIndexer = Indexer(config: delConfig, store: delStore)
+    _ = try await delIndexer.scan()
+    func delID(_ n: String) async throws -> Int64 { try await delStore.rows("SELECT image_id FROM file_location WHERE filename = ? ORDER BY is_current LIMIT 1", [n])[0]["image_id"].int! }
+    let ids = try await [delID("a.png"), delID("b.png"), delID("c.png"), delID("d.png")]
+    try await delStore.saveOCR(OCRResult(engine: "test", engineVersion: "1", languages: ["de"], text: "Quastenflosser gestreift", meanConfidence: 1, blocksJSON: "[]", durationMs: 1), imageID: ids[0])
+    check(try await Deleted.find(store: delStore).images.isEmpty, "solange alle Dateien da sind, ist nichts gelöscht")
+    try fm.removeItem(at: delDir.appendingPathComponent("a.png"))
+    try fm.moveItem(at: delDir.appendingPathComponent("b.png"), to: delDir.appendingPathComponent("umbenannt.png"))
+    try fm.removeItem(at: delDir.appendingPathComponent("c.png"))
+    let cBytes = try Data(contentsOf: src.appendingPathComponent("kalender.gif"))
+    try await check(Deleted.find(store: delStore).images.isEmpty, "vor dem nächsten Lauf gilt noch nichts als gelöscht")
+    _ = try await delIndexer.scan()
+    var del = try await Deleted.find(store: delStore)
+    check(Set(del.images.map(\.id)) == [ids[0], ids[2]] && del.images.allSatisfy { $0.goneAt != nil } && del.returned == 0, "gelöschte Bilder gefunden, umbenannte und vorhandene nicht")
+    try cBytes.write(to: delDir.appendingPathComponent("c.png"))
+    del = try await Deleted.find(store: delStore)
+    check(del.images.map(\.id) == [ids[0]] && del.returned == 1, "liegt dort wieder eine Datei, wird der Eintrag nicht angeboten")
+    let delBefore = try fingerprint(delDir), rev = try await delStore.revision()
+    let none = try await Deleted.remove(store: delStore, ids: [ids[1], ids[2], ids[3]])
+    let still = try await delStore.rows("SELECT id FROM image").count
+    check(none == 0 && still == 4, "Einträge mit Datei lassen sich nicht löschen")
+    let one = try await Deleted.remove(store: delStore, ids: Set(ids)), kept4 = try await delStore.rows("SELECT id FROM image").count
+    var remains = 0
+    for t in ["file_location", "image_meta", "preview", "ocr_result", "ai_result", "image_tag", "pipeline_state"] { remains += try await delStore.rows("SELECT 1 FROM \(t) WHERE image_id = ?", [ids[0]]).count }
+    for t in ["search_fts", "search_trigram"] { remains += try await delStore.rows("SELECT 1 FROM \(t) WHERE rowid = ?", [ids[0]]).count }
+    let revised = try await delStore.revision()
+    check(one == 1 && kept4 == 3 && remains == 0 && revised != rev, "nur der Eintrag ohne Datei ist weg, vollständig und als Änderung vermerkt")
+    let delCopy = base.appendingPathComponent("work/del-kopie.sqlite")
+    try await delStore.snapshot(to: delCopy.path)
+    var traces = 0
+    for f in [delCopy.path, delConfig.workDatabase, delConfig.workDatabase + "-wal"] { let d = (try? Data(contentsOf: URL(fileURLWithPath: f))) ?? Data(); for w in ["uastenflosser", "gestreift"] where d.range(of: Data(w.utf8)) != nil { traces += 1 } }
+    check(traces == 0, "gelöschter Text steht weder in der Datenbankdatei noch in einer Kopie")
+    check(try fingerprint(delDir) == delBefore, "Löschen verändert keine Datei im Quellordner")
+    try fm.copyItem(at: src.appendingPathComponent("Bildschirmfoto 2024-05-01 um 12.34.56.png"), to: delDir.appendingPathComponent("a.png"))
+    let returned = try await delIndexer.scan()
+    check(returned.new == 1, "kommt die Datei zurück, wird sie neu eingelesen (\(returned.new))")
+    await delStore.close()
+
     print("5) OCR + Labels (Apple Vision)")
     t0 = Date()
     let v = try await indexer.runVisionStages()
@@ -1101,6 +1143,15 @@ func s3Tests(base: URL) async throws {
     try fm.removeItem(atPath: folder + gone); n = puts()
     r = try await publish()
     check(try packs().contains(gone) && puts() == n + 2, "auf dem Server gelöschtes Paket wird ersetzt")
+
+    // Gelöschter Screenshot: sein Paket wird ersetzt, damit die Vorschau nicht auf dem Server bleibt
+    try await add(50..<51); r = try await publish()
+    let doomed = try await store.imageID(sha256: String(format: "%064x", 50))!
+    let holding = Set(try await store.rows("SELECT p.name FROM pack p JOIN pack_item i ON i.pack_id = p.id WHERE i.image_id = ?", [doomed]).compactMap { $0["name"].text })
+    _ = try await store.markGone(sourceRoot: "/q", seenPaths: (1..<13).map { "/q/\($0).png" }, at: ISOTime.now())
+    let wiped = try await Deleted.remove(store: store, ids: [doomed]), due = try await Publisher.isPublishDue(store: store, config: c)
+    r = try await publish()
+    check(try await all(wiped == 1, due, holding.count == 2, r.errors.isEmpty, active().isDisjoint(with: holding), readBack(pw, images: 12)), "gelöschter Screenshot: Pakete ersetzt, nächste Veröffentlichung fällig und lesbar \(r.errors)")
     let other = dir + "/anders.sqlite"
     try await store.snapshot(to: other)
 

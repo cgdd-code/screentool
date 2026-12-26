@@ -1343,4 +1343,52 @@ let english: [String: String] = [
         "Only problems that you have accepted are left.",
     " · akzeptierte Probleme: {0}":
         " · accepted problems: {0}",
+    "Duplikate & Gelöschtes":
+        "Duplicates & Deleted",
+    "Gelöscht":
+        "Deleted",
+    "Gelöscht ({0})":
+        "Deleted ({0})",
+    "Suche gelöschte Screenshots …":
+        "Looking for deleted screenshots …",
+    "Screenshots ohne Datei: {0}":
+        "Screenshots without a file: {0}",
+    "Diese Bilder liegen in keinem Quellordner mehr (Stand: letzter Lauf). In der Datenbank sind sie noch und bleiben durchsuchbar, bis du sie hier löschst.":
+        "These images are no longer in any source folder (as of the last run). They are still in the database and stay searchable until you delete them here.",
+    "{0} weitere nicht aufgeführt, weil dort wieder eine Datei liegt – bitte neu indizieren.":
+        "{0} more not listed because there is a file in that place again – please index again.",
+    "{0} weitere nicht prüfbar und deshalb nicht aufgeführt.":
+        "{0} more could not be checked and are therefore not listed.",
+    "Löschen geht erst, wenn der laufende Vorgang fertig ist.":
+        "You can delete once the current task has finished.",
+    "Auswahl löschen …":
+        "Delete Selected …",
+    "Alle löschen …":
+        "Delete All …",
+    "Nichts Gelöschtes":
+        "Nothing deleted",
+    "Zu jedem Screenshot in der Datenbank gibt es noch eine Datei.":
+        "Every screenshot in the database still has a file.",
+    "Vorschau":
+        "Preview",
+    "Verschwunden seit":
+        "Missing since",
+    "Diesen Eintrag endgültig löschen?":
+        "Permanently delete this entry?",
+    "{0} Einträge endgültig löschen?":
+        "Permanently delete {0} entries?",
+    "Endgültig löschen":
+        "Delete Permanently",
+    "Erkannter Text, Beschreibungen und Vorschaubilder werden aus der Datenbank entfernt. Die Originaldatei fehlt bereits, das lässt sich also nicht rückgängig machen.\n\nVorhandene Backups behalten die Daten. Veröffentlichte Kopien ändern sich erst beim nächsten Veröffentlichen.":
+        "Recognized text, descriptions and preview images are removed from the database. The original file is already missing, so this cannot be undone.\n\nExisting backups keep the data. Published copies only change the next time you publish.",
+    "Eintrag löschen …":
+        "Delete Entry …",
+    "Suche nach gelöschten Screenshots fehlgeschlagen: {0}":
+        "Looking for deleted screenshots failed: {0}",
+    "{0} Einträge wurden nicht gelöscht, weil ihre Datei wieder da ist oder sich nicht prüfen ließ.":
+        "{0} entries were not deleted because their file is back or could not be checked.",
+    "Löschen fehlgeschlagen: {0}":
+        "Deleting failed: {0}",
+    "Gelöschte Screenshots: {0} Einträge aus der Datenbank entfernt":
+        "Deleted screenshots: {0} entries removed from the database",
 ]

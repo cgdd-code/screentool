@@ -3,7 +3,7 @@
 [English](#english) · [Deutsch](#deutsch)
 
 <a id="english"></a>
-<a href="#new"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>New version 0.10.0</b></a>
+<a href="#new"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>New version 0.11.0</b></a>
 
 ## Find every screenshot again
 
@@ -56,7 +56,11 @@ screentool was vibe-coded: an AI wrote the program code following a human's inst
 The software is provided free of charge and without any warranty. You use it at your own risk. To the extent permitted by law, all liability for damages is excluded, for example from data loss, wrong results or errors in the encryption. Please keep your own backups. The [Apache License 2.0](LICENSE), sections 7 and 8, is authoritative.
 
 <a id="new"></a>
-### New version 0.10.0
+### New version 0.11.0
+
+- **Clear out deleted screenshots.** screentool-indexer (sti) now shows you every screenshot whose file no longer exists. You can take another look at each one and then remove it from the database for good, one by one or all together. sti always asks first. [How to clean up](docs/guide.md#sti)
+
+New since version 0.10:
 
 - **Ask your screenshots.** Ask screentool-indexer (sti) a question in a whole sentence, such as “When is my dentist appointment?”. It uses the AI model that already describes your images. You get a short answer, along with the passage it comes from and the image. You can follow each step of the search, and every image comes with a note on why it might match. Everything stays on your Mac. The AI can make mistakes, so compare the answer with the image. [How AI queries work](docs/guide.md#ask)
 - **Connect your own AI agents.** screentool-indexer (sti) includes an MCP server. Through this open interface, AI programs can search your screenshots, for example your own agent with a local model, or Claude. Access is read only and off by default, and you decide what is visible. With a local model, everything stays on your Mac. An online service such as Claude, however, receives the content it reads. [How to connect an AI program](docs/guide.md#agents)
@@ -64,7 +68,7 @@ The software is provided free of charge and without any warranty. You use it at 
 ---
 
 <a id="deutsch"></a>
-<a href="#neu"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>Neue Version 0.10.0</b></a>
+<a href="#neu"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>Neue Version 0.11.0</b></a>
 
 ## Finde jeden Screenshot wieder
 
@@ -117,7 +121,11 @@ screentool ist per Vibe-Coding entstanden: Eine KI hat den Programmcode nach Vor
 Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Soweit gesetzlich zulässig, ist jede Haftung für Schäden ausgeschlossen, etwa durch Datenverlust, falsche Ergebnisse oder Fehler in der Verschlüsselung. Bitte sichere deine Daten selbst. Maßgeblich ist die [Apache-Lizenz 2.0](LICENSE), Abschnitte 7 und 8.
 
 <a id="neu"></a>
-### Neue Version 0.10.0
+### Neue Version 0.11.0
+
+- **Gelöschte Screenshots aufräumen.** Der screentool-indexer (sti) zeigt dir jetzt alle Screenshots, deren Datei es nicht mehr gibt. Du kannst jeden noch einmal ansehen und dann endgültig aus der Datenbank entfernen, einzeln oder gesammelt. sti fragt vorher immer nach. [So räumst du auf](docs/anleitung.md#sti)
+
+Seit Version 0.10 neu:
 
 - **Frag deine Screenshots.** Stell screentool-indexer (sti) eine Frage in ganzen Sätzen, etwa „Wann ist mein Termin beim Zahnarzt?“. Dafür nutzt er das KI-Modell, das schon deine Bilder beschreibt. Du bekommst eine kurze Antwort mit der passenden Stelle und dem Bild dazu. Jeden Suchschritt kannst du mitlesen, und zu jedem Bild steht, warum es passen könnte. Alles bleibt auf deinem Mac. Die KI kann sich irren, vergleiche die Antwort deshalb mit dem Bild. [So funktionieren KI-Abfragen](docs/anleitung.md#ask)
 - **Eigene KI-Agenten anbinden.** screentool-indexer (sti) bringt einen MCP-Server mit. Über diese offene Schnittstelle können KI-Programme in deinen Screenshots suchen, zum Beispiel ein eigener Agent mit lokalem Modell oder Claude. Der Zugang liest nur und ist ab Werk aus, und du legst fest, was sichtbar ist. Mit einem lokalen Modell bleibt alles auf deinem Mac. Ein Online-Dienst wie Claude erhält dagegen die Inhalte, die er liest. [So bindest du ein KI-Programm an](docs/anleitung.md#agents)

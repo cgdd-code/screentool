@@ -1,6 +1,6 @@
 # Anleitung zu screentool
 
-Stand: Version 0.10.0 · [English version](guide.md)
+Stand: Version 0.11.0 · [English version](guide.md)
 
 Diese Anleitung ist für alle gedacht, die screentool einfach benutzen möchten. Technische Vorkenntnisse brauchst du nicht. Du findest sie jederzeit im Menü „Hilfe“ von sti und stv, über den Knopf „?“ in der Suche und dort auch mit der Taste F1. Fachwörter erklärt das [kleine Wörterbuch](#words) am Ende. Fett gedruckt sind immer Beschriftungen, die du genau so im Programm findest.
 
@@ -157,7 +157,7 @@ Links im Fenster wählst du den Bereich:
 |---|---|
 | **Übersicht** | Starten, Fortschritt, letzte Läufe und was noch fehlt |
 | **Quellen & Einstellungen** | Alles, was du festlegen kannst |
-| **Duplikate** | Dateien, die mehrfach vorhanden sind. sti zeigt sie nur an und löscht nichts |
+| **Duplikate & Gelöschtes** | Dateien, die mehrfach vorhanden sind, und Einträge, zu denen es keine Datei mehr gibt |
 | **Fehler** | Bilder, mit denen etwas nicht geklappt hat. **Erneut versuchen** startet einen neuen Anlauf. Dauerhafte Fehler kannst du akzeptieren |
 | **Viewer** | Die Suche |
 | **KI-Abfragen** | Fragen in ganzen Sätzen stellen |
@@ -167,6 +167,19 @@ Links im Fenster wählst du den Bereich:
 In der Übersicht zeigt der Kasten **Vollständigkeit**, wie viele Bilder schon fertig sind. **Fehlendes nachholen** ergänzt, was fehlt, zum Beispiel nach einem Abbruch oder wenn du das KI-Modell erst später geladen hast. **Nur OCR und Labels** lässt die langsamen Beschreibungen aus.
 
 Manche Fehler bleiben dauerhaft, zum Beispiel bei Bildern, die nur wenige Pixel groß sind. Im Bereich **Fehler** kannst du sie mit **Auswahl akzeptieren** oder **Alle akzeptieren** abhaken. sti versucht sie dann nicht mehr, und die Übersicht zeigt wieder grüne Haken. Mit **Anzeigen** dahinter kommst du zur Liste. Dort holst du sie mit **Auswahl wieder öffnen** zurück.
+
+### Duplikate und Gelöschtes
+
+Der Bereich **Duplikate & Gelöschtes** hat zwei Registerkarten.
+
+- **Duplikate** zeigt Dateien, die mehrfach vorhanden sind. sti löscht davon nichts.
+- **Gelöscht** zeigt Screenshots, die in keinem Quellordner mehr liegen, zum Beispiel weil du die Datei gelöscht hast. In der Datenbank sind sie noch, mit Text, Beschreibung und Vorschaubild. Deshalb findest du sie auch weiterhin in der Suche.
+
+Mit dem Augensymbol (**Details zeigen**) oder einem Doppelklick siehst du dir einen Eintrag genau an. Willst du ihn auch aus der Datenbank entfernen, klicke dort auf **Eintrag löschen …**. In der Liste geht das für mehrere zugleich mit **Auswahl löschen …** oder **Alle löschen …**. sti fragt jedes Mal nach, bevor es etwas entfernt.
+
+> Achtung: Das Löschen lässt sich nicht rückgängig machen. Es betrifft nur die Datenbank, nie deine Dateien. Vorhandene Backups behalten die Daten. Veröffentlichte Kopien ändern sich erst beim nächsten Veröffentlichen, und auf S3 verschwinden die alten Vorschaubilder ungefähr eine Woche danach.
+
+Die Liste entspricht dem letzten Lauf. Hast du gerade erst etwas gelöscht, klicke zuerst in der Übersicht auf **Indizieren**.
 
 ### Wichtige Einstellungen
 

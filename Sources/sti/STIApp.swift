@@ -33,6 +33,7 @@ final class IndexerModel: ObservableObject {
     @Published var showAccepted = false
     @Published var runs: [RunRow] = []
     @Published var duplicates: DuplicateReport?
+    @Published var deleted: DeletedReport?
     @Published var viewerDB: URL?
     @Published var viewerToken = 0
     @Published var lastError: String?
@@ -258,6 +259,31 @@ final class IndexerModel: ObservableObject {
         catch { lastError = tr("Duplikatsuche fehlgeschlagen: \(error)") }
     }
 
+    func findDeleted() async {
+        guard !relocating, databaseReady() else { return }
+        do { deleted = try await Deleted.find(store: try openStore()) }
+        catch { lastError = tr("Suche nach gelöschten Screenshots fehlgeschlagen: \(error)") }
+    }
+
+    /// Nicht während eines Laufs oder Uploads: Beide halten Bildnummern und Vorschaupakete fest.
+    var canDelete: Bool { !running && !publishing && !relocating }
+
+    /// Endgültig, die Rückfrage stellt die Oberfläche. Liefert, ob alle Einträge entfernt wurden.
+    func deleteEntries(_ ids: [Int64]) async -> Bool {
+        guard !ids.isEmpty, canDelete, databaseReady() else { return false }
+        var n = 0
+        do {
+            n = try await Deleted.remove(store: try openStore(), ids: Set(ids))
+            if n < ids.count { lastError = tr("\(ids.count - n) Einträge wurden nicht gelöscht, weil ihre Datei wieder da ist oder sich nicht prüfen ließ.") }
+        } catch { lastError = tr("Löschen fehlgeschlagen: \(error)") }
+        if n > 0 {
+            appendLog(tr("Gelöschte Screenshots: \(n) Einträge aus der Datenbank entfernt"))
+            viewerDB = nil; try? FileManager.default.removeItem(at: Self.viewerSnapshot)   // enthält sie noch; „Viewer“ erzeugt ihn neu
+        }
+        await findDeleted(); await refresh()
+        return n == ids.count
+    }
+
     func details(_ imageID: Int64) async -> ImageDetails? { try? await store?.details(imageID: imageID) }
 
     func thumbnail(_ imageID: Int64, readable: Bool = false) async -> NSImage? {
@@ -421,7 +447,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case overview, settings, duplicates, errors, viewer, queries
     var id: Self { self }
     var title: String {
-        switch self { case .overview: tr("Übersicht"); case .settings: tr("Quellen & Einstellungen"); case .duplicates: tr("Duplikate"); case .errors: tr("Fehler"); case .viewer: tr("Viewer"); case .queries: tr("KI-Abfragen") }
+        switch self { case .overview: tr("Übersicht"); case .settings: tr("Quellen & Einstellungen"); case .duplicates: tr("Duplikate & Gelöschtes"); case .errors: tr("Fehler"); case .viewer: tr("Viewer"); case .queries: tr("KI-Abfragen") }
     }
     var icon: String {
         switch self { case .overview: "gauge.with.dots.needle.33percent"; case .settings: "folder.badge.gearshape"
@@ -438,7 +464,7 @@ struct RootView: View {
             List(SidebarItem.allCases, selection: $section) { s in
                 Label(s.title, systemImage: s.icon).tag(s)
             }
-            .navigationSplitViewColumnWidth(min: 210, ideal: 210)
+            .navigationSplitViewColumnWidth(min: 230, ideal: 230)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 8) {
                     Button { HelpWindow.show() } label: { Label(tr("Anleitung"), systemImage: "questionmark.circle") }
@@ -452,7 +478,7 @@ struct RootView: View {
                     switch section ?? .overview {
                     case .overview: OverviewView(openAccepted: { model.showAccepted = true; section = .errors })
                     case .settings: SettingsView()
-                    case .duplicates: DuplicatesView()
+                    case .duplicates: CleanupView()
                     case .errors: ErrorsView()
                     case .viewer: ViewerTab()
                     case .queries: QueryView(openSettings: { section = .settings })
@@ -1314,7 +1340,7 @@ struct DuplicatesView: View {
             if let groups = model.duplicates?.groups, !groups.isEmpty {
                 List(groups) { DuplicateGroupRow(group: $0) }
             } else if model.duplicates != nil {
-                ContentUnavailableView(tr("Keine doppelten Dateien"), systemImage: "checkmark.circle")
+                ContentUnavailableView(tr("Keine doppelten Dateien"), systemImage: "checkmark.circle").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -1388,8 +1414,10 @@ struct ErrorsView: View {
                  : tr("Bleibt ein Fehler dauerhaft, etwa bei winzigen Bildern, kannst du ihn akzeptieren. Das lässt sich jederzeit rückgängig machen."))
                 .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 12)
             if rows.isEmpty {
-                if model.showAccepted { ContentUnavailableView(tr("Nichts akzeptiert"), systemImage: "tray") }
-                else { ContentUnavailableView(tr("Keine Fehler"), systemImage: "checkmark.circle", description: Text(model.acceptedErrors.isEmpty ? tr("Alle verarbeiteten Bilder sind fehlerfrei.") : tr("Es gibt nur noch Probleme, die du akzeptiert hast."))) }
+                Group {
+                    if model.showAccepted { ContentUnavailableView(tr("Nichts akzeptiert"), systemImage: "tray") }
+                    else { ContentUnavailableView(tr("Keine Fehler"), systemImage: "checkmark.circle", description: Text(model.acceptedErrors.isEmpty ? tr("Alle verarbeiteten Bilder sind fehlerfrei.") : tr("Es gibt nur noch Probleme, die du akzeptiert hast."))) }
+                }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Table(rows, selection: $selection) {
                     TableColumn(tr("Datei")) { e in Text(e.path).lineLimit(3).truncationMode(.middle).help(e.path) }
