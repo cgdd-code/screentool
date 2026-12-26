@@ -27,14 +27,16 @@ final class IndexerModel: ObservableObject {
     @Published var message = ""
     @Published var log: [String] = []
     @Published var stats: [String: Int] = [:]
-    @Published var errors: [ErrorRow] = []
+    @Published var errors: [IndexStore.Problem] = []
+    @Published var acceptedErrors: [IndexStore.Problem] = []
+    /// Im Bereich „Fehler“ die akzeptierten statt der offenen zeigen.
+    @Published var showAccepted = false
     @Published var runs: [RunRow] = []
     @Published var duplicates: DuplicateReport?
     @Published var viewerDB: URL?
     @Published var viewerToken = 0
     @Published var lastError: String?
 
-    struct ErrorRow: Identifiable { let id = UUID(); let path: String; let stage: String; let error: String }
     struct RunRow: Identifiable { let id: Int64; let started: String; let status: String; let summary: String }
 
     /// Die Arbeits-DB stammt aus einer älteren Version: Bis zur Zustimmung läuft nichts, was sie braucht.
@@ -232,10 +234,8 @@ final class IndexerModel: ObservableObject {
             stats = try await s.stats()
             for t in Publisher.UploadTarget.allCases { uploads[t] = try await Publisher.UploadNote.load(s, t) }
             completeness = try await s.completeness(languages: config.languageMode.descriptionLanguages)
-            errors = try await s.rows("""
-                SELECT coalesce((SELECT abs_path FROM file_location f WHERE f.image_id = p.image_id ORDER BY is_current DESC LIMIT 1), '#' || p.image_id) AS path,
-                       p.stage, p.last_error FROM pipeline_state p WHERE p.status = 'error' ORDER BY p.updated_at DESC LIMIT 300
-                """).map { ErrorRow(path: $0["path"].text ?? "", stage: $0["stage"].text ?? "", error: $0["last_error"].text ?? "") }
+            errors = try await s.problems(accepted: false)
+            acceptedErrors = try await s.problems(accepted: true)
             runs = try await s.rows("SELECT id, started_at, status, files_seen, files_new, files_moved, files_gone, files_error, notes FROM index_run ORDER BY id DESC LIMIT 20").map {
                 RunRow(id: $0["id"].int ?? 0, started: $0["started_at"].text ?? "", status: $0["status"].text ?? "",
                        summary: tr("gesehen \($0["files_seen"].int ?? 0) · neu \($0["files_new"].int ?? 0) · verschoben \($0["files_moved"].int ?? 0) · weg \($0["files_gone"].int ?? 0) · Fehler \($0["files_error"].int ?? 0)"))
@@ -244,6 +244,12 @@ final class IndexerModel: ObservableObject {
         } catch {
             lastError = "\(error)"
         }
+    }
+
+    func setAccepted(_ accepted: Bool, _ problems: [IndexStore.Problem]) async {
+        guard !problems.isEmpty, !relocating, databaseReady() else { return }
+        do { try await openStore().setAccepted(accepted, problems) } catch { lastError = "\(error)" }
+        await refresh()
     }
 
     func findDuplicates() async {
@@ -444,7 +450,7 @@ struct RootView: View {
                 Divider()
                 Group {
                     switch section ?? .overview {
-                    case .overview: OverviewView()
+                    case .overview: OverviewView(openAccepted: { model.showAccepted = true; section = .errors })
                     case .settings: SettingsView()
                     case .duplicates: DuplicatesView()
                     case .errors: ErrorsView()
@@ -518,6 +524,7 @@ struct StatTile: View {
 
 struct OverviewView: View {
     @EnvironmentObject var model: IndexerModel
+    let openAccepted: () -> Void
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -560,10 +567,10 @@ struct OverviewView: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                     StatTile(title: tr("Screenshots"), value: "\(s["images"] ?? 0)")
                     StatTile(title: tr("Dateiorte aktuell"), value: "\(s["locations_current"] ?? 0)")
-                    StatTile(title: tr("Fehler"), value: "\((s["ocr_error"] ?? 0) + (s["labels_error"] ?? 0) + (s["vlm_error"] ?? 0))")
+                    StatTile(title: tr("Fehler"), value: "\(Stage.allCases.reduce(0) { $0 + (s["\($1.rawValue)_error"] ?? 0) })")
                     StatTile(title: tr("Vorschauen"), value: ByteCountFormatter.string(fromByteCount: Int64(s["preview_bytes"] ?? 0), countStyle: .file))
                 }
-                CompletenessBox()
+                CompletenessBox(openAccepted: openAccepted)
                 AutomationBox()
                 HStack {
                     Button(tr("Jetzt veröffentlichen")) { Task { await model.publishNow() } }.disabled(model.running || model.relocating || model.publishing || !model.config.hasPublishTarget)
@@ -812,6 +819,7 @@ struct StrengthView: View {
 /// Zeigt je Analyse-Stufe, was fehlt, und holt es auf Knopfdruck nach.
 struct CompletenessBox: View {
     @EnvironmentObject var model: IndexerModel
+    let openAccepted: () -> Void
     private let names: [(Stage, String)] = [(.ocr, tr("Texterkennung (OCR)")), (.labels, tr("Bild-Labels")), (.os, tr("Betriebssystem")), (.vlm, tr("KI-Beschreibung"))]
     var body: some View {
         let missing = model.completeness.values.reduce(0) { $0 + $1.missing }
@@ -828,7 +836,12 @@ struct CompletenessBox: View {
                             Image(systemName: c.missing == 0 ? "checkmark.circle.fill" : "circle.dotted").foregroundStyle(c.missing == 0 ? .green : .orange)
                             Text(name).frame(width: 150, alignment: .leading)
                             Text(tr("\(c.complete) von \(c.total)")).monospacedDigit().frame(width: 110, alignment: .leading)
-                            Text(detail(c)).foregroundStyle(.secondary)
+                            let d = detail(c)
+                            if !d.isEmpty { Text(d).foregroundStyle(.secondary) }
+                            if c.accepted > 0 {
+                                Text(c.accepted == 1 ? tr("1 Problem durch Nutzer geprüft und akzeptiert") : tr("\(c.accepted) Probleme durch Nutzer geprüft und akzeptiert")).foregroundStyle(.secondary)
+                                Button(tr("Anzeigen"), action: openAccepted).buttonStyle(.link).help(tr("Liste der akzeptierten Probleme öffnen"))
+                            }
                         }.font(.callout)
                     }
                 }
@@ -1349,27 +1362,46 @@ struct DuplicateGroupRow: View {
 
 struct ErrorsView: View {
     @EnvironmentObject var model: IndexerModel
+    @State private var selection = Set<IndexStore.Problem.ID>()
+    private var rows: [IndexStore.Problem] { model.showAccepted ? model.acceptedErrors : model.errors }
+    private var chosen: [IndexStore.Problem] { rows.filter { selection.contains($0.id) } }
+
     var body: some View {
-        VStack(alignment: .leading) {
-            if model.errors.isEmpty {
-                ContentUnavailableView(tr("Keine Fehler"), systemImage: "checkmark.circle", description: Text(tr("Alle verarbeiteten Bilder sind fehlerfrei.")))
-            } else {
-                HStack {
-                    Text(tr("\(model.errors.count) Fehler")).font(.headline)
-                    Spacer()
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Picker(tr("Fehler"), selection: $model.showAccepted) {
+                    Text(tr("Offen (\(model.errors.count))")).tag(false)
+                    Text(tr("Akzeptiert (\(model.acceptedErrors.count))")).tag(true)
+                }.pickerStyle(.segmented).labelsHidden().fixedSize()
+                Spacer()
+                if model.showAccepted {
+                    Button(tr("Auswahl wieder öffnen")) { set(false, chosen) }.disabled(chosen.isEmpty || model.relocating).help(tr("Führt die markierten Einträge wieder als offene Fehler"))
+                    Button(tr("Alle wieder öffnen")) { set(false, rows) }.disabled(rows.isEmpty || model.relocating)
+                } else {
+                    Button(tr("Auswahl akzeptieren")) { set(true, chosen) }.disabled(chosen.isEmpty || model.relocating).help(tr("Mehrere Zeilen markierst du mit gedrückter ⌘- oder Umschalttaste"))
+                    Button(tr("Alle akzeptieren")) { set(true, rows) }.disabled(rows.isEmpty || model.relocating)
                     Button { model.start(catchUp: true) } label: { Label(tr("Erneut versuchen"), systemImage: "arrow.clockwise") }
-                        .help(tr("Holt fehlgeschlagene und fehlende Ergebnisse nach"))
-                        .disabled(model.running || model.relocating)
-                }.padding([.horizontal, .top], 12)
-                Table(model.errors) {
+                        .help(tr("Holt fehlgeschlagene und fehlende Ergebnisse nach")).disabled(rows.isEmpty || model.running || model.relocating)
+                }
+            }.padding([.horizontal, .top], 12)
+            Text(model.showAccepted ? tr("Diese Probleme hast du geprüft und akzeptiert. sti versucht sie nicht erneut und zählt sie nicht mehr als fehlend.")
+                 : tr("Bleibt ein Fehler dauerhaft, etwa bei winzigen Bildern, kannst du ihn akzeptieren. Das lässt sich jederzeit rückgängig machen."))
+                .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 12)
+            if rows.isEmpty {
+                if model.showAccepted { ContentUnavailableView(tr("Nichts akzeptiert"), systemImage: "tray") }
+                else { ContentUnavailableView(tr("Keine Fehler"), systemImage: "checkmark.circle", description: Text(model.acceptedErrors.isEmpty ? tr("Alle verarbeiteten Bilder sind fehlerfrei.") : tr("Es gibt nur noch Probleme, die du akzeptiert hast."))) }
+            } else {
+                Table(rows, selection: $selection) {
                     TableColumn(tr("Datei")) { e in Text(e.path).lineLimit(3).truncationMode(.middle).help(e.path) }
                     TableColumn(tr("Stufe"), value: \.stage).width(70)
                     TableColumn(tr("Fehler")) { e in Text(e.error).lineLimit(3).help(e.error) }
                 }
             }
         }
+        .onChange(of: model.showAccepted) { selection = [] }
         .task { await model.refresh() }
     }
+    private func set(_ accepted: Bool, _ p: [IndexStore.Problem]) { selection = []; Task { await model.setAccepted(accepted, p) } }
 }
 
 struct ViewerTab: View {

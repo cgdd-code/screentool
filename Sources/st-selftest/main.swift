@@ -327,6 +327,22 @@ func main() async throws {
     let idle = try await fix.requeueIncomplete()
     check(idle == 0, "vollständige Bilder werden nicht erneut eingeplant")
 
+    // Fehler akzeptieren: gilt als erledigt, wird nicht nachgeholt, überlebt das Schließen und lässt sich zurücknehmen
+    for id in 1...2 { try await acStore.setStage(.vlm, imageID: Int64(id), status: "error", error: "zu klein") }
+    let open2 = try await acStore.problems(accepted: false)
+    let took = try await acStore.setAccepted(true, [open2.first { $0.imageID == 1 }!])
+    let partly = try await acStore.completeness(.vlm, languages: ["de"])
+    check(open2.count == 2 && took == 1 && partly.accepted == 1 && partly.failed == 1 && partly.missing == 1, "einzelner Fehler akzeptiert, der andere bleibt offen")
+    let again2 = try await fix.requeueIncomplete(), redo = try await fix.runDescriptionStage(retryErrors: true)
+    await acStore.close(); acStore = try IndexStore(path: ac.workDatabase)
+    let kept = try await acStore.problems(accepted: true), whole = try await acStore.completeness(.vlm, languages: ["de", "en"])
+    check(again2 == 1 && redo.done == 1 && kept.count == 1 && kept.first?.error == "zu klein" && whole.accepted == 1, "Nachholen lässt Akzeptiertes in Ruhe, Grund und Entscheidung bleiben gespeichert (\(again2), \(redo.done))")
+    let single = try await acStore.completeness(.vlm, languages: ["de"])
+    check(single.missing == 0 && single.open == 0 && single.complete == total5 - 1, "mit akzeptierten Fehlern gilt die Stufe als vollständig, die Zahl der fertigen Bilder bleibt ehrlich")
+    let wrong = try await acStore.setAccepted(true, kept), back = try await acStore.setAccepted(false, kept), reopened = try await acStore.completeness(.vlm, languages: ["de"])
+    check(wrong == 0 && back == 1 && reopened.failed == 1 && reopened.accepted == 0, "Akzeptieren lässt sich zurücknehmen")
+    _ = try await Indexer(config: ac, store: acStore, describer: FakeDescriber()).runDescriptionStage(retryErrors: true)
+
     // Absturzschutz: ein Bild, bei dem sti dreimal beendet wird, blockiert die übrigen nicht
     _ = try await acStore.resetStage(.vlm)
     _ = try await Indexer(config: ac, store: acStore, describer: FakeDescriber(cancels: true)).runDescriptionStageCancelled()

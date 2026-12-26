@@ -158,13 +158,15 @@ Choose the area on the left of the window:
 | **Overview** | Starting, progress, recent runs and what is still missing |
 | **Sources & Settings** | Everything you can set |
 | **Duplicates** | Files that exist more than once. sti only shows them and deletes nothing |
-| **Errors** | Images that caused a problem. **Try Again** starts a new attempt |
+| **Errors** | Images that caused a problem. **Try Again** starts a new attempt. You can accept permanent errors |
 | **Viewer** | The search |
 | **AI Queries** | Ask questions in whole sentences |
 
 ### Completeness
 
 In the overview, the **Completeness** box shows how many images are finished. **Complete Missing Results** adds what is missing, for example after cancelling or if you downloaded the AI model later. **OCR and Labels Only** leaves out the slow descriptions.
+
+Some errors are permanent, for example with images that are only a few pixels in size. In the **Errors** area you can tick them off with **Accept Selected** or **Accept All**. sti then stops trying them, and the overview shows green ticks again. **Show** next to them takes you to the list. There, **Reopen Selected** brings them back.
 
 ### Important settings
 
@@ -335,7 +337,7 @@ Sometimes a new version needs a new database format. sti then asks: **Upgrade da
 | The Mac is slow while the AI is working | Choose a smaller number under **AI descriptions per run** or let it run at night |
 | The AI program finds nothing | Check that **AI programs may search the screenshots** is on. If you moved sti, use **Copy Setup** and enter it again |
 | **AI Queries** find nothing | Try other words, ideally ones that appear in the image. Check that the image has already been indexed |
-| Some errors remain | The **Errors** area shows the reason for each image |
+| Some errors remain | The **Errors** area shows the reason for each image. If it cannot be fixed, accept it there |
 
 <a id="words"></a>
 ## Short glossary

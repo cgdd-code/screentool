@@ -158,13 +158,15 @@ Links im Fenster wählst du den Bereich:
 | **Übersicht** | Starten, Fortschritt, letzte Läufe und was noch fehlt |
 | **Quellen & Einstellungen** | Alles, was du festlegen kannst |
 | **Duplikate** | Dateien, die mehrfach vorhanden sind. sti zeigt sie nur an und löscht nichts |
-| **Fehler** | Bilder, mit denen etwas nicht geklappt hat. **Erneut versuchen** startet einen neuen Anlauf |
+| **Fehler** | Bilder, mit denen etwas nicht geklappt hat. **Erneut versuchen** startet einen neuen Anlauf. Dauerhafte Fehler kannst du akzeptieren |
 | **Viewer** | Die Suche |
 | **KI-Abfragen** | Fragen in ganzen Sätzen stellen |
 
 ### Vollständigkeit
 
 In der Übersicht zeigt der Kasten **Vollständigkeit**, wie viele Bilder schon fertig sind. **Fehlendes nachholen** ergänzt, was fehlt, zum Beispiel nach einem Abbruch oder wenn du das KI-Modell erst später geladen hast. **Nur OCR und Labels** lässt die langsamen Beschreibungen aus.
+
+Manche Fehler bleiben dauerhaft, zum Beispiel bei Bildern, die nur wenige Pixel groß sind. Im Bereich **Fehler** kannst du sie mit **Auswahl akzeptieren** oder **Alle akzeptieren** abhaken. sti versucht sie dann nicht mehr, und die Übersicht zeigt wieder grüne Haken. Mit **Anzeigen** dahinter kommst du zur Liste. Dort holst du sie mit **Auswahl wieder öffnen** zurück.
 
 ### Wichtige Einstellungen
 
@@ -335,7 +337,7 @@ Manchmal braucht eine neue Version ein neues Datenbankformat. Dann fragt sti: **
 | Der Mac ist während der KI langsam | Unter **KI-Beschreibungen pro Lauf** eine kleinere Zahl wählen oder nachts laufen lassen |
 | Das KI-Programm findet nichts | Prüfen, ob **KI-Programme dürfen in den Screenshots suchen** an ist. Hast du sti verschoben, die **Einrichtung kopieren** und neu eintragen |
 | **KI-Abfragen** finden nichts | Andere Wörter probieren, am besten solche, die auf dem Bild stehen. Prüfen, ob das Bild schon indiziert ist |
-| Es bleiben Fehler übrig | Im Bereich **Fehler** steht bei jedem Bild der Grund |
+| Es bleiben Fehler übrig | Im Bereich **Fehler** steht bei jedem Bild der Grund. Lässt er sich nicht beheben, akzeptiere ihn dort |
 
 <a id="words"></a>
 ## Kleines Wörterbuch

@@ -845,8 +845,6 @@ let english: [String: String] = [
         "No errors",
     "Alle verarbeiteten Bilder sind fehlerfrei.":
         "All processed images are free of errors.",
-    "{0} Fehler":
-        "{0} errors",
     "Erneut versuchen":
         "Try Again",
     "Holt fehlgeschlagene und fehlende Ergebnisse nach":
@@ -1311,4 +1309,38 @@ let english: [String: String] = [
         "Metadata ({0})",
     "Verarbeitungsstatus":
         "Processing status",
+    "1 Problem durch Nutzer geprüft und akzeptiert":
+        "1 problem reviewed and accepted by the user",
+    "{0} Probleme durch Nutzer geprüft und akzeptiert":
+        "{0} problems reviewed and accepted by the user",
+    "Anzeigen":
+        "Show",
+    "Liste der akzeptierten Probleme öffnen":
+        "Open the list of accepted problems",
+    "Offen ({0})":
+        "Open ({0})",
+    "Akzeptiert ({0})":
+        "Accepted ({0})",
+    "Auswahl wieder öffnen":
+        "Reopen Selected",
+    "Führt die markierten Einträge wieder als offene Fehler":
+        "Lists the selected entries as open errors again",
+    "Alle wieder öffnen":
+        "Reopen All",
+    "Auswahl akzeptieren":
+        "Accept Selected",
+    "Mehrere Zeilen markierst du mit gedrückter ⌘- oder Umschalttaste":
+        "Hold down ⌘ or Shift to select several rows",
+    "Alle akzeptieren":
+        "Accept All",
+    "Diese Probleme hast du geprüft und akzeptiert. sti versucht sie nicht erneut und zählt sie nicht mehr als fehlend.":
+        "You have reviewed and accepted these problems. sti does not try them again and no longer counts them as missing.",
+    "Bleibt ein Fehler dauerhaft, etwa bei winzigen Bildern, kannst du ihn akzeptieren. Das lässt sich jederzeit rückgängig machen.":
+        "If an error is permanent, for example with tiny images, you can accept it. You can undo this at any time.",
+    "Nichts akzeptiert":
+        "Nothing accepted",
+    "Es gibt nur noch Probleme, die du akzeptiert hast.":
+        "Only problems that you have accepted are left.",
+    " · akzeptierte Probleme: {0}":
+        " · accepted problems: {0}",
 ]

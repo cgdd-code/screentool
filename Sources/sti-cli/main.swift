@@ -369,7 +369,8 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         for st in Stage.allCases {
             let k = try await store.completeness(st, languages: c.languageMode.descriptionLanguages)
             print(tr("  \(st.rawValue.padding(toLength: 7, withPad: " ", startingAt: 0)) vollständig \(k.complete) von \(k.total) · fehlt \(k.open) · Fehler \(k.failed)")
-                  + (k.languageMissing > 0 ? tr(" · davon nur in einer Sprache beschrieben: \(k.languageMissing)") : ""))
+                  + (k.languageMissing > 0 ? tr(" · davon nur in einer Sprache beschrieben: \(k.languageMissing)") : "")
+                  + (k.accepted > 0 ? tr(" · akzeptierte Probleme: \(k.accepted)") : ""))
         }
         let runs = try await store.rows("SELECT started_at, finished_at, status, files_seen, files_new, files_moved, files_gone, files_error FROM index_run ORDER BY id DESC LIMIT 5")
         if !runs.isEmpty { print(tr("Letzte Läufe:")) }

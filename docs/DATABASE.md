@@ -134,7 +134,8 @@ Freie Schlagwörter (klein geschrieben, eindeutig ohne Groß/Klein). `image_tag.
 
 ### `pipeline_state` – Verarbeitungsstand
 `(image_id, stage)` mit `stage` ∈ `ocr`, `labels`, `os` (ab v2), `vlm`; `status` ∈ `pending`, `done`, `error`, `skipped`;
-`attempts`, `last_error`, `engine_version`. Neuberechnung: Status auf `pending` setzen (`sti-cli reset-stage`).
+`attempts`, `last_error`, `engine_version`. `skipped` (ab sti 0.10): Der Nutzer hat den Fehler geprüft und akzeptiert; `last_error` behält den Grund,
+`updated_at` ist der Zeitpunkt. Solche Bilder zählen nicht als fehlend und werden nicht nachgeholt, `reset-stage` plant sie wieder ein. Neuberechnung: Status auf `pending` setzen (`sti-cli reset-stage`).
 Fehlendes nachholen: `sti-cli resume` plant Bilder mit `error`, ohne Eintrag oder ohne gespeichertes Ergebnis neu ein.
 Wird sti dreimal während desselben Bildes beendet, wechselt dessen Status von `pending` auf `error`.
 

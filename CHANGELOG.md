@@ -12,6 +12,10 @@ Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/relea
 - KI-Programme wie Claude können auf Wunsch in den Screenshots suchen (Model Context Protocol, MCP). Der Zugang liest nur und ist ab Werk aus.
   Einschalten in sti unter „Quellen & Einstellungen“ oder mit `sti-cli init --mcp on`.
   Text, Bilder, Dateipfade, einzelne Ordner und Kategorien lassen sich sperren.
+- Dauerhafte Fehler, etwa bei winzigen Bildern, lassen sich im Bereich „Fehler“ einzeln oder alle akzeptieren. Die Übersicht gilt dann als vollständig und verlinkt die Liste.
+
+### Behoben
+- Die Zahl „Fehler“ in der Übersicht ließ Fehler bei der Betriebssystem-Erkennung aus.
 
 ### English
 - New “AI Queries” area in sti: ask questions in whole sentences, such as “When is my dentist appointment?”. The answer comes with its source and the image.
@@ -21,6 +25,8 @@ Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/relea
 - AI programs such as Claude can search the screenshots if you allow it (Model Context Protocol, MCP). Access is read only and off by default.
   Turn it on in sti under “Sources & Settings” or with `sti-cli init --mcp on`.
   Text, images, file paths, individual folders and categories can be withheld.
+- Permanent errors, for example with tiny images, can be accepted in the “Errors” area, one by one or all at once. The overview then counts as complete and links to the list.
+- Fixed: the “Errors” number in the overview left out errors in detecting the operating system.
 
 ## 0.9.0 (2026-12-25)
 
