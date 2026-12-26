@@ -43,6 +43,7 @@
 <main id="main">
 <section class="hero"><div class="wrap">
   <div>
+    <a class="star" href="#new"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 64.1 30.6 95.6 35.2 72.8 57.4 78.2 88.8 50 74 21.8 88.8 27.2 57.4 4.4 35.2 35.9 30.6Z"/></svg><span>[[Neue Version||New version]] <b>@VERSION@</b></span></a>
     <h1>[[Finde jeden Screenshot wieder||Find every screenshot again]]</h1>
     <p class="lead">[[screentool liest den Text in deinen Screenshots und beschreibt, was darauf zu sehen ist. Danach genügt ein Stichwort. Die gesamte Auswertung läuft auf deinem eigenen Mac.||screentool reads the text in your screenshots and describes what they show. After that, a keyword is all you need. All of the analysis runs on your own Mac.]]</p>
     <div class="buttons"><a class="button" href="@ROOT@app/">[[screentool-viewer (stv) öffnen||Open screentool-viewer (stv)]]</a><a class="button plain" href="@REPO@/releases/latest">[[screentool-indexer (sti) für den Mac laden||Get screentool-indexer (sti) for Mac]]</a></div>
@@ -129,6 +130,21 @@
     <p>[[screentool ist per Vibe-Coding entstanden: Eine KI hat den Programmcode nach Vorgaben eines Menschen geschrieben. Das gilt auch für die Verschlüsselung, und sie wurde nicht von unabhängigen Fachleuten geprüft.||screentool was vibe-coded: an AI wrote the program code following a human’s instructions. This includes the encryption, which has not been reviewed by independent experts.]]</p></div>
   <div><h2>[[Haftungsausschluss||Disclaimer]]</h2>
     <p>[[Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Soweit gesetzlich zulässig, ist jede Haftung für Schäden ausgeschlossen, etwa durch Datenverlust, falsche Ergebnisse oder Fehler in der Verschlüsselung. Bitte sichere deine Daten selbst. Maßgeblich ist die <a href="@REPO@/blob/main/LICENSE">Apache-Lizenz 2.0</a>, Abschnitte 7 und 8.||The software is provided free of charge and without any warranty. You use it at your own risk. To the extent permitted by law, all liability for damages is excluded, for example from data loss, wrong results or errors in the encryption. Please keep your own backups. The <a href="@REPO@/blob/main/LICENSE">Apache License 2.0</a>, sections 7 and 8, is authoritative.]]</p></div>
+</div></section>
+
+<!-- Je größerer Version neu schreiben und data-version anpassen; scripts/check-texts.py vergleicht mit der Programmversion. -->
+<section id="new" class="tint" data-version="0.10"><div class="wrap">
+  <h2>[[Neue Version @VERSION@||New version @VERSION@]]</h2>
+  <div class="cards">
+    <article class="card"><h3>[[Frag deine Screenshots||Ask your screenshots]]</h3>
+      <p>[[Stell screentool-indexer (sti) eine Frage in ganzen Sätzen, etwa „Wann ist mein Termin beim Zahnarzt?“. Dafür nutzt er das KI-Modell, das schon deine Bilder beschreibt. Du bekommst eine kurze Antwort mit der passenden Stelle und dem Bild dazu.||Ask screentool-indexer (sti) a question in a whole sentence, such as “When is my dentist appointment?”. It uses the AI model that already describes your images. You get a short answer, along with the passage it comes from and the image.]]</p>
+      <p>[[Während du wartest, siehst du jeden Suchschritt. Zu jedem Bild steht, warum es passen könnte. Alles bleibt auf deinem Mac. Die KI kann sich irren, vergleiche die Antwort deshalb mit dem Bild.||While you wait, you see each step of the search. Every image comes with a note on why it might match. Everything stays on your Mac. The AI can make mistakes, so compare the answer with the image.]]</p>
+      <p><a href="@REPO@/blob/main/docs/[[anleitung||guide]].md#ask">[[So funktionieren KI-Abfragen||How AI queries work]]</a></p></article>
+    <article class="card"><h3>[[Eigene KI-Agenten anbinden||Connect your own AI agents]]</h3>
+      <p>[[screentool-indexer (sti) bringt einen MCP-Server mit. Über diese offene Schnittstelle können KI-Programme in deinen Screenshots suchen, zum Beispiel ein eigener Agent mit lokalem Modell oder Claude.||screentool-indexer (sti) includes an MCP server. Through this open interface, AI programs can search your screenshots, for example your own agent with a local model, or Claude.]]</p>
+      <p>[[Der Zugang liest nur und ist ab Werk aus. Du legst fest, was sichtbar ist. Mit einem lokalen Modell bleibt alles auf deinem Mac. Ein Online-Dienst wie Claude erhält dagegen die Inhalte, die er liest.||Access is read only and off by default. You decide what is visible. With a local model, everything stays on your Mac. An online service such as Claude, however, receives the content it reads.]]</p>
+      <p><a href="@REPO@/blob/main/docs/[[anleitung||guide]].md#agents">[[So bindest du ein KI-Programm an||How to connect an AI program]]</a></p></article>
+  </div>
 </div></section>
 </main>
 

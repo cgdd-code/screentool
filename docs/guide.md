@@ -132,10 +132,14 @@ The last two buttons are only available in stv for the Mac and in sti. If the im
 In the **AI Queries** area of sti you ask in a whole sentence, for example: “When is my dentist appointment?” sti finds the matching screenshots and gives a short answer. Everything runs on your Mac, nothing is sent anywhere.
 
 1. Click **AI Queries** on the left.
-2. Type your question and click **Ask**. This usually takes a few seconds, a little longer the first time.
+2. Type your question and click **Ask**. This usually takes a few seconds, a little longer the first time. Meanwhile you see what sti is searching for and which images it reads.
 3. Compare the answer with the image below it. Under **Source** you see the passage it comes from.
 
 **More results** lists other images that might match. If sti finds no clear answer, it says so and only shows the images.
+
+A few seconds after the answer, the AI writes a sentence for each image on why it matches or only might match. Below it are the search words that really appear in the image. Under **How sti searched** you can read the steps again.
+
+Use the eye symbol (**Show Details**) to open an image in a large view, with its description, recognized text and all file details. The arrows at the top or on the keyboard take you through the results.
 
 - Works well: finding something and short facts that are shown in one image, such as an appointment, a price or a number.
 - Does not work reliably: totals, comparisons and summaries of many images.

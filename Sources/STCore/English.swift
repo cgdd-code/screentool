@@ -1195,10 +1195,6 @@ let english: [String: String] = [
         "AI queries need the same model as the image descriptions. You download it once in the settings.",
     "Zu den Einstellungen":
         "Go to Settings",
-    "sti sucht. Das dauert länger, weil gerade Bilder verarbeitet werden.":
-        "sti is searching. This takes longer because images are being processed.",
-    "sti sucht und liest die passenden Bilder. Die erste Frage dauert etwas länger.":
-        "sti is searching and reading the matching images. The first question takes a little longer.",
     "Das hat nicht geklappt":
         "That did not work",
     "Stelle eine Frage":
@@ -1217,4 +1213,100 @@ let english: [String: String] = [
         "“{0}”",
     "Achtung: Das Bild zeigt vielleicht nur etwas Ähnliches. Bitte prüfe, ob es zu deiner Frage passt.":
         "Caution: the image may only show something similar. Please check that it matches your question.",
+    "KI-Modell bereitstellen":
+        "Get the AI model ready",
+    "Frage lesen und Suchbegriffe bilden":
+        "Read the question and choose search terms",
+    "Suche nach: {0}":
+        "Search for: {0}",
+    "Suche nach: {0} (Zeitraum {1} bis {2})":
+        "Search for: {0} (period {1} to {2})",
+    "Im Zeitraum nichts gefunden, Suche ohne Zeitraum":
+        "Nothing found in that period, searching without it",
+    "Text der besten Treffer lesen: {0}":
+        "Read the text of the best results: {0}",
+    "Mögliche Stelle prüfen: „{0}“":
+        "Check a possible passage: “{0}”",
+    "Vergleichen, ob Bild und Frage dieselbe Sache meinen":
+        "Compare whether image and question are about the same thing",
+    "Das dauert länger, weil gerade Bilder verarbeitet werden.":
+        "This takes longer because images are being processed.",
+    "Die erste Frage dauert etwas länger.":
+        "The first question takes a little longer.",
+    "Die KI begründet noch die Auswahl der Bilder …":
+        "The AI is still explaining the choice of images …",
+    "Die Sätze mit dem Funkeln hat die KI im Nachhinein geschrieben. Sie können falsch sein.":
+        "The AI wrote the sentences marked with sparkles afterwards. They may be wrong.",
+    "So hat sti gesucht":
+        "How sti searched",
+    "Details zeigen":
+        "Show Details",
+    "Gefundene Suchwörter: {0}":
+        "Search words found: {0}",
+    "Warum dieses Bild":
+        "Why this image",
+    "Vorheriges Bild (←)":
+        "Previous image (←)",
+    "Nächstes Bild (→)":
+        "Next image (→)",
+    "Schließen (Esc)":
+        "Close (Esc)",
+    "Verkleinern":
+        "Zoom out",
+    "Vergrößern":
+        "Zoom in",
+    "Einpassen":
+        "Fit",
+    "Keine Vorschau gespeichert":
+        "No preview stored",
+    "Dieses Bild ist nicht mehr in der Datenbank.":
+        "This image is no longer in the database.",
+    "Beschreibung":
+        "Description",
+    "Noch keine KI-Beschreibung.":
+        "No AI description yet.",
+    "Kategorie: {0} · Modell {1}":
+        "Category: {0} · Model {1}",
+    "Tags":
+        "Tags",
+    "Aufnahme":
+        "Captured",
+    "Pfad":
+        "Path",
+    "– nicht mehr vorhanden":
+        "– no longer present",
+    "Original öffnen":
+        "Open original",
+    "Größe":
+        "Size",
+    "Indiziert":
+        "Indexed",
+    "unbekannt":
+        "unknown",
+    "Erkannt":
+        "Detected",
+    "System":
+        "System",
+    "(aus Dateiname/Metadaten)":
+        "(from file name/metadata)",
+    "Domains":
+        "Domains",
+    "E-Mail":
+        "Email",
+    "Text (OCR)":
+        "Text (OCR)",
+    "kein Text erkannt":
+        "no text detected",
+    " · Ø Konfidenz {0} %":
+        " · average confidence {0} %",
+    "Dateihistorie ({0})":
+        "File history ({0})",
+    "(weg seit {0})":
+        "(gone since {0})",
+    "Bild-Labels (Apple Vision)":
+        "Image labels (Apple Vision)",
+    "Metadaten ({0})":
+        "Metadata ({0})",
+    "Verarbeitungsstatus":
+        "Processing status",
 ]

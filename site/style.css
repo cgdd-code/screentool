@@ -41,6 +41,9 @@ section { padding: clamp(3rem, 7vw, 5.5rem) 0; } section.tint { background: var(
 .lead { font-size: 1.13rem; color: var(--muted); }
 .hero { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
+.star { position: relative; display: grid; place-items: center; width: 10.5rem; height: 10.5rem; margin: -2.5rem 0 .6rem -1.2rem; color: #fff; text-decoration: none; transform: rotate(-8deg); }
+.star svg { position: absolute; inset: 0; } .star path { fill: #c62828; stroke: #c62828; stroke-width: 5; stroke-linejoin: round; } .star:hover path { fill: #a31f1f; stroke: #a31f1f; }
+.star span { position: relative; width: 4.6rem; text-align: center; font-size: .8rem; font-weight: 650; line-height: 1.2; } .star b { display: block; font-size: 1rem; }
 .shot { margin: 0; } .shot img { border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); } .shot figcaption { color: var(--muted); font-size: .88rem; margin-top: .8rem; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.3rem; margin-top: 2rem; }

@@ -31,6 +31,8 @@
   `scripts/check-texts.py` prüft das und die Version im Kopf bei jedem `web/build.sh`; ohne Durchsicht kein neues Release.
 - **README und Projektseite** (`README.md`, `site/template.html`) sind zweisprachig und inhaltlich gleich; dort immer „screentool-indexer (sti)“ und „screentool-viewer (stv)“
   schreiben. Technisches steht in `docs/referenz.md` und `docs/reference.md`. Die Seite wird nur von Hand veröffentlicht.
+  Bei jeder größeren Version den Bereich „Neue Version“ (roter Stern oben, Abschnitt vor dem Footer bzw. am Ende jeder README-Sprache) mit den neuen Funktionen neu schreiben;
+  `scripts/check-texts.py` vergleicht ihn mit der Programmversion.
 - Fehler nie verschlucken: pro Bild in `pipeline_state.last_error` bzw. `index_run.notes` speichern.
 - Build/Test: `swift build`, `swift run st-selftest`, Web: `web/build.sh` und `web/test`, Windows: `dotnet run --project windows/stv-test` und Workflow „Windows“.
 - Jedes Programm führt sichtbar zur Anleitung und zur Projektseite auf GitHub.

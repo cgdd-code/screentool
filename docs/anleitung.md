@@ -132,10 +132,14 @@ Die beiden letzten Knöpfe gibt es nur in stv für den Mac und in sti. Liegen di
 Im Bereich **KI-Abfragen** von sti fragst du in einem ganzen Satz, zum Beispiel: „Wann ist mein Termin beim Zahnarzt?“ sti sucht die passenden Screenshots und antwortet kurz. Alles läuft auf deinem Mac, nichts wird verschickt.
 
 1. Klicke links auf **KI-Abfragen**.
-2. Tippe deine Frage ein und klicke auf **Fragen**. Das dauert meist einige Sekunden, beim ersten Mal etwas länger.
+2. Tippe deine Frage ein und klicke auf **Fragen**. Das dauert meist einige Sekunden, beim ersten Mal etwas länger. Währenddessen siehst du, wonach sti sucht und welche Bilder es liest.
 3. Vergleiche die Antwort mit dem Bild darunter. Unter **Beleg** steht die Stelle, aus der sie stammt.
 
 Unter **Weitere Treffer** stehen andere Bilder, die passen könnten. Findet sti keine eindeutige Antwort, sagt es das und zeigt nur die Bilder.
+
+Ein paar Sekunden nach der Antwort schreibt die KI zu jedem Bild einen Satz, warum es passt oder nur vielleicht passt. Darunter stehen die Suchwörter, die wirklich im Bild vorkommen. Bei **So hat sti gesucht** kannst du die Schritte noch einmal nachlesen.
+
+Mit dem Augensymbol (**Details zeigen**) öffnest du ein Bild groß, mit Beschreibung, erkanntem Text und allen Angaben zur Datei. Mit den Pfeilen oben oder auf der Tastatur blätterst du durch die Treffer.
 
 - Das geht gut: etwas finden und kurze Auskünfte, die in einem Bild stehen, etwa ein Termin, ein Preis oder eine Nummer.
 - Das geht nicht zuverlässig: Summen, Vergleiche und Zusammenfassungen vieler Bilder.

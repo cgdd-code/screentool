@@ -1298,6 +1298,11 @@ func mcpTests(base: URL) async throws {
     check(AnswerCheck.sharesWord("Wann ist mein Termin beim Zahnarzt?", "Zahnarztpraxis") && !AnswerCheck.sharesWord("When is my dentist appointment?", "Ihr Termin beim Zahnarzt"), "Frage und Bild in verschiedenen Sprachen erkannt")
     let haystack = String(repeating: "Zahnarzt Lorem ", count: 300) + "TERMIN beim Zähnärzt am 14.10." + String(repeating: " ipsum", count: 300), cut = AnswerCheck.excerpt(haystack, words: ["termin", "zahnarzt"], length: 200)
     check(cut.count == 200 && cut.contains("14.10.") && AnswerCheck.excerpt("kurz", words: [], length: 200) == "kurz" && AnswerCheck.excerpt(haystack, words: ["fehlt"], length: 200).count == 200, "Ausschnitt trifft die Stelle mit den meisten Suchwörtern")
+    check(AnswerCheck.matches(["Zahnarzt", "termin", "ZAHNARZT", "praxis", "am"], in: "Zähnarzt-Termin am Montag") == ["Zahnarzt", "termin"], "gefundene Suchwörter: nur wirklich vorhandene, ohne Dubletten")
+    let full = try await store.details(imageID: 1), raw = try await store.details(imageID: 4), none = try await store.details(imageID: 99)
+    check(full?.filename == "kopie.png" && full?.descriptions.map(\.long) == ["Rechnung einer Praxis ausführlich"] && full?.tags == ["rechnung"] && full?.categoryDE != nil && full?.text.contains("129,95") == true && full?.textConfidence == 1
+          && full?.width == 100 && full?.capturedAtSource == "exif" && full?.stages.contains { $0.name == "ocr" && $0.status == "done" } == true && full?.isPresent == true, "Einzelansicht: Beschreibung, Tags, Text, Datei und Status vollständig")
+    check(full?.locations.count == 2 && full?.locations.allSatisfy { $0.path.hasPrefix("/q/") } == true && raw?.descriptions.isEmpty == true && raw?.categoryDE == nil && none == nil, "Einzelansicht: alle Fundorte, Bild ohne Beschreibung, unbekannte Nummer")
 
     // neben dem laufenden sti, ohne Spuren in der Datenbank
     let revision = try await store.revision(), stats = try await store.stats()

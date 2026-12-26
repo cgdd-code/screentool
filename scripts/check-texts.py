@@ -133,10 +133,15 @@ viewer = json.loads(re.search(r"STV_ENGLISH = (\{.*\});", (src / "english.js").r
 compare("Viewer", web, viewer)
 if "--missing" in sys.argv: print(json.dumps([k for k in dict.fromkeys(web) if k not in viewer] + [k for k in dict.fromkeys(swift) if k not in native], ensure_ascii=False)); sys.exit()
 
-# Anleitungen
+# Anleitungen, README und Projektseite
 version = re.search(r'appVersion = "(.*?)"', (ROOT / "Sources/STIndexer/Indexer.swift").read_text(encoding="utf-8"))[1]
 plain = lambda t: re.sub(r"\s+", " ", re.sub(r"\{\d+\}", "", t.replace("…", "").replace("\\n", " "))).strip(" :.·–")
 labels = {"de": {plain(k) for k in [*native, *viewer]}, "en": {plain(v) for v in [*native.values(), *viewer.values()]}}
+if f'data-version="{version.rsplit(".", 1)[0]}"' not in (ROOT / "site/template.html").read_text(encoding="utf-8"):
+    problems.append(f"site/template.html: Der Bereich „Neue Version“ gehört zu einer anderen Version als {version} – neue Funktionen eintragen, dann data-version anpassen")
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+for t in ("New version", "Neue Version"):
+    if re.findall(t + r" (\d[\d.]*\d)", readme) != [version] * 2: problems.append(f"README.md: „{t} {version}“ muss oben beim Stern und im Abschnitt am Ende stehen")
 shape = {}
 for lang, f, stamp in (("de", "docs/anleitung.md", "Stand: Version "), ("en", "docs/guide.md", "As of version ")):
     if not (ROOT / f).exists(): problems.append(f"{f} fehlt"); continue

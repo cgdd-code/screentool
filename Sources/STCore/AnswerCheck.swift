@@ -21,9 +21,9 @@ public enum AnswerCheck {
     }
 
     private static let filler = Set("""
-        wann was wer wo wie viel viele hoch lange welche welcher welches welchen welchem warum wem wen ist war sind hat habe hatte hatten wird wurde muss kann soll ich mein meine meinen meiner meinem unser unsere der die das den dem des \
+        wann was wer wo wie viel viele hoch lange welche welcher welches welchen welchem warum wem wen ist war sind hat habe hatte hatten wird wurde muss kann soll ich mein meine meinen meiner meinem wir uns unser unsere der die das den dem des \
         ein eine einen einer einem für beim von vom zum zur mit auf im in am an bei und oder es steht lautet kostet kosten laut mir mich \
-        when what who where how much many long which why whom is was are has have had will must can should do does did my our the a an for of to with on in at by and or it i me cost costs
+        when what who where how much many long which why whom is was are has have had will must can should do does did my our we us the a an for of to with on in at by and or it i me cost costs
         """.split(whereSeparator: \.isWhitespace).map(String.init))
     /// Bedeutungstragende Wörter der Frage.
     public static func words(_ question: String) -> [String] {
@@ -33,6 +33,15 @@ public enum AnswerCheck {
     /// Kommt ein bedeutungstragendes Wort der Frage im Text vor? Wenn nicht, sprechen beide vermutlich verschiedene Sprachen.
     public static func sharesWord(_ question: String, _ text: String) -> Bool {
         words(question).contains { $0.count > 3 && text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+
+    /// Suchwörter, die im Text vorkommen, in der Reihenfolge der Suche und ohne Dubletten: der nachprüfbare Teil der Begründung.
+    public static func matches(_ words: [String], in text: String) -> [String] {
+        var seen = Set<String>()
+        return words.filter { w in
+            w.count > 2 && seen.insert(w.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)).inserted
+                && text.range(of: w, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }
     }
 
     /// Ausschnitt mit den meisten verschiedenen Suchwörtern, seltene zählen mehr; lange Bildtexte passen nicht vollständig in die Anfrage an das Modell.

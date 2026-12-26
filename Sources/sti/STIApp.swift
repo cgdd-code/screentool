@@ -252,6 +252,8 @@ final class IndexerModel: ObservableObject {
         catch { lastError = tr("Duplikatsuche fehlgeschlagen: \(error)") }
     }
 
+    func details(_ imageID: Int64) async -> ImageDetails? { try? await store?.details(imageID: imageID) }
+
     func thumbnail(_ imageID: Int64, readable: Bool = false) async -> NSImage? {
         guard let store, let data = try? await readable ? store.readablePreview(imageID: imageID) : store.thumbnail(imageID: imageID) else { return nil }
         return NSImage(data: data)

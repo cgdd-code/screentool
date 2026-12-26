@@ -515,9 +515,11 @@ func publishAll(_ store: IndexStore, _ c: Config) async throws -> Bool {
         guard !args.isEmpty else { throw CLIError(description: tr("Bitte eine Frage eingeben.")) }
         let q = ArchiveQuestion(engine: try MLXDescriber(config: c), config: c)
         for question in json ? args : [args.joined(separator: " ")] {
-            let start = Date(), a = try await q.ask(question)
+            let start = Date(), a = try await q.ask(question, progress: { if isTTY, !json { FileHandle.standardError.write(Data("  \($0.line)\n".utf8)) } })
+            let answered = -start.timeIntervalSinceNow, reasons = json ? try await q.reasons(question, for: a) : [:]
             if json {
-                let v: [String: Any] = ["question": question, "answer": a.text ?? "", "source": a.source?.id ?? 0, "evidence": a.evidence, "doubtful": a.doubtful, "unsure": a.unsure, "keywords": a.keywords, "hits": a.hits.map(\.id), "seconds": -start.timeIntervalSinceNow]
+                let v: [String: Any] = ["question": question, "answer": a.text ?? "", "source": a.source?.id ?? 0, "evidence": a.evidence, "doubtful": a.doubtful, "unsure": a.unsure, "keywords": a.keywords, "hits": a.hits.map(\.id), "seconds": answered,
+                                        "reasons": Dictionary(uniqueKeysWithValues: reasons.map { ("\($0.key)", $0.value) }), "reason_seconds": -start.timeIntervalSinceNow - answered]
                 print(String(decoding: try JSONSerialization.data(withJSONObject: v, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)); fflush(stdout)
                 continue
             }

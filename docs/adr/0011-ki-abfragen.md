@@ -18,6 +18,15 @@ Das Modell für die Bildbeschreibungen (ADR 0003) ist ohnehin vorhanden.
 - Teilen Frage und Bild kein Wort, vergleicht ein zweiter, kurzer Modellaufruf, ob beide dieselbe Sache meinen. Bei Zweifel zeigt sti die Antwort mit Warnung.
   Für alle Fragen eingeschaltet, warnte die Prüfung bei 12 von 35 richtigen Antworten; so begrenzt bei 3.
 
+- Während der Wartezeit zeigt sti die wirklich ausgeführten Schritte: Suchbegriffe, Zeitraum, gelesene Bilder, geprüfte Stelle. Einen inneren Gedankengang hat das Modell nicht,
+  deshalb stellt sti keinen nach.
+- Nach der Antwort schreibt ein eigener Modellaufruf je Treffer einen Satz, warum das Bild passt oder passen könnte. Er kostet rund 4 s und verzögert die Antwort nicht.
+  Die Auswahl selbst trifft die Suche, nicht das Modell; der Satz ist eine nachträgliche Lesehilfe. Sätze mit Zahlen, die weder im Bild noch in der Frage stehen, fallen weg.
+  Daneben stehen immer die Suchwörter, die im Bild vorkommen. Diese Angabe entsteht ohne Modell.
+  Im Test befolgte das Modell hier zunächst eine Anweisung aus einem Screenshot. Seitdem stehen die Regeln hinter dem Material. Ganz ausschließen lässt sich das nicht;
+  die Folge wäre ein falscher Satz, denn Werkzeuge hat das Modell nicht.
+- Die Einzelansicht in sti ist nativ gebaut (`ImageDetails`, `HitDetail`) und zeigt dieselben Angaben wie stv. Änderungen an der Detailansicht betreffen beide.
+
 ## Messung (Dezember 2026, 300 künstliche Bilder, Qwen3-VL-4B, Release-Build)
 | | Deutsche Fragen | Englische Fragen, deutsche Bilder |
 |---|---|---|
