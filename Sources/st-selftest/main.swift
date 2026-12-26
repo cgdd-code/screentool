@@ -546,7 +546,7 @@ func main() async throws {
     for _ in 0..<3 { _ = try await Publisher.backup(store: store, to: backups.path, keep: 2); try await Task.sleep(nanoseconds: 1_100_000_000) }
     try await powerTests(base: base, store: store, config: ac)
     try await sealAndWebDAVTests(base: base, store: store)
-    if CommandLine.arguments.contains("--keep") { try await s3Fixture(base: base, store: store) }
+    if CommandLine.arguments.contains("--keep") { try await s3Fixture(base: base, store: store); try await macFixture(base: base, store: store) }
     try await modelTests(base: base)
     try await remoteTests(base: base)
     try await originalsTests(base: base)

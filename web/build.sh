@@ -26,7 +26,7 @@ for lang, name in (("de", "anleitung.md"), ("en", "guide.md")):
 html = (src / "index.html").read_text(encoding="utf-8")
 def safe(js):  # </script> darf im Inline-Skript nicht vorkommen
     return js.replace("</script", "<\\/script")
-app = "\n".join((src / f).read_text(encoding="utf-8") for f in ["english.js", "i18n.js", "search.js", "crypt.js", "s3.js", "packs.js", "webapp.js", "unlock.js", "db.js", "app.js"])
+app = "\n".join((src / f).read_text(encoding="utf-8") for f in ["english.js", "i18n.js", "search.js", "crypt.js", "s3.js", "packs.js", "webapp.js", "unlock.js", "db.js", "macs.js", "app.js"])
 # Migrationen aus docs/schema.sql (st-selftest prüft, dass sie Schema.swift entsprechen)
 steps = pathlib.Path("../docs/schema.sql").read_text(encoding="utf-8").split("\n-- next migration --\n")
 assert app.count("/*@@MIGRATIONS@@*/") == 1

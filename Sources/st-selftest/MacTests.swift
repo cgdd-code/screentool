@@ -174,3 +174,31 @@ func macTests(base: URL) async throws {
     check(try backups().contains(foreign), "altes Backup des anderen Macs bleibt liegen")
     for s in [a, b, copy] { await s.close() }
 }
+
+/// Für den Browser-Test (web/test/test_macs.py): drei Macs am selben S3-Ziel, die ersten beiden auch in einem Ordner.
+/// Mac B hat drei Bilder mit Mac A gemeinsam (eines davon dort gelöscht) und drei eigene; Mac C hat ein anderes Passwort.
+func macFixture(base: URL, store: IndexStore) async throws {
+    let fm = FileManager.default, dir = base.appendingPathComponent("macs-web").path, root = dir + "/s3"
+    try fm.createDirectory(atPath: root + "/test-bucket", withIntermediateDirectories: true)
+    let (server, port) = try s3Server(root); defer { server.terminate() }
+    func copy(_ name: String, _ sql: String) async throws -> IndexStore {
+        try await store.snapshot(to: "\(dir)/\(name)")
+        let db = try Database(path: "\(dir)/\(name)"); defer { db.close() }
+        try db.execute("DELETE FROM meta WHERE key IN ('publish_state', 'variant'); DELETE FROM pack; " + sql)
+        return try IndexStore(path: "\(dir)/\(name)")
+    }
+    let own = "UPDATE image SET sha256 = substr(sha256, 1, 56) || '%@' WHERE id %@;"
+    let b = try await copy("b.sqlite", String(format: own, "bbbbbbbb", "> 3") + """
+        UPDATE file_location SET abs_path = '/Users/zwei/' || rel_path, source_root = '/Users/zwei';
+        UPDATE file_location SET is_current = 0, gone_at = '2026-02-01T00:00:00Z' WHERE image_id = 2;
+        """)
+    let c = try await copy("c.sqlite", "DELETE FROM image WHERE id > 1;" + String(format: own, "cccccccc", "= 1"))
+    for (s, id, name, pw) in [(store, "aaaaaaaaaaaaaaaa", "Mac im Büro", "Grün-Käse-42-tüv"), (b, "bbbbbbbbbbbbbbbb", "Laptop <img src=x onerror=\"window.__xss=1\">", "Grün-Käse-42-tüv"), (c, "cccccccccccccccc", "Dritter", "anderes-Passwort-für-C")] {
+        var x = Config(); x.macID = id; x.macName = name
+        x.s3Endpoint = "http://127.0.0.1:\(port)"; x.s3Bucket = "test-bucket"; x.s3Prefix = "ab lage"; x.s3KeyID = "schreiber"
+        if id.first != "c" { x.publishDirectory = dir + "/ordner" }
+        let r = try await Publisher.publishAll(store: s, config: x, secrets: PublishSecrets(publishPassword: pw, s3Secret: "geheim-schreiben-für-test"), choices: [.s3: .join, .folder: .join])
+        check(r.errors.isEmpty && r.conflicts.isEmpty, "Mehrere Macs für den Browser-Test: \(r.errors)")
+    }
+    await b.close(); await c.close()
+}

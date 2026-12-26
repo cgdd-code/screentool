@@ -27,7 +27,7 @@
       <svg viewBox="0 0 24 24"><path d="M3 5h18v2l-7 7v5l-4 2v-7L3 7z"/></svg>
     </button>
     <label class="button primary" title="Datenbank öffnen (screentool.sqlite oder screentool-lite.sqlite)">
-      Öffnen…<input id="file" type="file" accept=".sqlite,.db,.enc,application/x-sqlite3,application/vnd.sqlite3" hidden>
+      Öffnen…<input id="file" type="file" multiple accept=".sqlite,.db,.enc,application/x-sqlite3,application/vnd.sqlite3" hidden>
     </label>
     <button id="help-btn" class="icon" title="Anleitung (F1)" aria-label="Anleitung">?</button>
   </div>
@@ -47,6 +47,10 @@
         <button data-days="7">7 Tage</button><button data-days="30">30 Tage</button>
         <button data-days="365">1 Jahr</button><button data-days="0">alle</button>
       </div>
+    </section>
+    <section id="f-macs-box" hidden>
+      <h3>Mac</h3>
+      <div id="f-macs" class="checklist"></div>
     </section>
     <section>
       <h3>Kategorie</h3>
@@ -106,6 +110,7 @@
       <span id="remote-text"></span><button id="remote-load" class="primary" hidden>Jetzt anzeigen</button><progress id="remote-progress" max="1" value="0" hidden></progress>
     </div>
 
+    <div id="macs-note" class="remote" role="status" hidden></div>
     <div id="app-update" class="remote new" role="status" hidden><span>Eine neue Version von stv ist da.</span><button id="app-update-go" class="primary">Neu starten</button></div>
     <div id="unlock-offer" class="remote" role="status" hidden><span id="unlock-text"></span><button id="unlock-go" class="primary">Einrichten</button><button id="unlock-no">Nicht jetzt</button></div>
 

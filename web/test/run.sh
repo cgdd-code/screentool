@@ -9,5 +9,6 @@ web/.venv/bin/python -I web/test/test_stv.py --db "$OUT/sync/screentool.sqlite" 
 for b in chromium firefox webkit; do web/.venv/bin/python -I web/test/test_stv.py --db "$OUT/sync/screentool.sqlite" --layout --browser $b
   web/.venv/bin/python -I web/test/test_stv.py --db "$OUT/sync/screentool.sqlite" --layout --locale en-GB --browser $b
   web/.venv/bin/python -I web/test/test_stv.py --s3 "$OUT" --browser $b ${1:+--shots "$1"}; done
+for b in chromium firefox webkit; do web/.venv/bin/python -I web/test/test_macs.py --data "$OUT" --browser $b ${1:+--shots "$1"}; done
 for b in chromium webkit; do web/.venv/bin/python -I web/test/test_webapp.py --s3 "$OUT" --browser $b ${1:+--shots "$1"}; done
 rm -rf "$OUT"

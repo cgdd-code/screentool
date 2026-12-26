@@ -70,7 +70,8 @@ const STVSearch = (() => {
     const orderParams = [];
     if (f.sort === "relevance") {
       if (fts) {
-        order = "coalesce((SELECT bm25(search_fts, 2.0, 1.0, 1.0, 3.0, 1.5, 2.0, 2.0) FROM search_fts WHERE rowid = v.id AND search_fts MATCH ?), 0) ASC, "
+        // MATERIALIZED: einmal bewerten statt für jeden Treffer neu (sonst Sekunden bei vielen Treffern)
+        order = "coalesce((WITH s AS MATERIALIZED (SELECT rowid AS r, bm25(search_fts, 2.0, 1.0, 1.0, 3.0, 1.5, 2.0, 2.0) AS score FROM search_fts WHERE search_fts MATCH ?) SELECT score FROM s WHERE r = v.id), 0) ASC, "
           + SORTS.date_desc;
         orderParams.push(fts);
       } else {

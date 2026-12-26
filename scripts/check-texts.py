@@ -126,7 +126,7 @@ native = dict(zip(english[::2], english[1::2]))
 compare("App", swift, native)
 
 src = ROOT / "web/stv/src"
-web = [k for f in ("crypt.js", "s3.js", "packs.js", "webapp.js", "unlock.js", "db.js", "app.js") for k in js_keys((src / f).read_text(encoding="utf-8"))]
+web = [k for f in ("crypt.js", "s3.js", "packs.js", "webapp.js", "unlock.js", "db.js", "macs.js", "app.js") for k in js_keys((src / f).read_text(encoding="utf-8"))]
 web += re.findall(r'\blabel: "([^"]+)"', (src / "app.js").read_text(encoding="utf-8"))
 page = Page(); page.feed((src / "index.html").read_text(encoding="utf-8")); web += page.keys
 viewer = json.loads(re.search(r"STV_ENGLISH = (\{.*\});", (src / "english.js").read_text(encoding="utf-8"), re.S)[1])

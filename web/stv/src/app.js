@@ -11,6 +11,7 @@
     { key: "thumb", label: "Vorschau", cls: "thumb", fixed: false, render: (r) => `<img data-thumb="${esc(r.id)}" alt="">` },
     { key: "date", label: "Datum", cls: "wrap", sort: ["date_desc", "date_asc"], render: (r) => esc(fmtDate(r.captured_at || r.first_indexed_at)) },
     { key: "filename", label: "Dateiname", cls: "name", sort: ["name_asc", "name_desc"], render: (r) => `<span class="${r.is_present ? "" : "gone"}" title="${r.is_present ? "" : T`Datei nicht mehr am letzten Ort`}">${hl(r.filename)}</span>` },
+    { key: "mac", label: "Mac", cls: "wrap", render: (r) => macNames(r) },
     { key: "category", label: "Kategorie", cls: "wrap", sort: ["category_asc"], render: (r) => esc(catLabel(r.category_key)) },
     { key: "short", label: "Kurzbeschreibung", cls: "desc", render: (r) => hl(shortDesc(r)) },
     { key: "tags", label: "Tags", cls: "clip", render: (r) => esc(r.tags || "") },
@@ -28,9 +29,11 @@
 
   const settings = Object.assign({ view: "list", cols: DEFAULT_COLS, sort: "date_desc", card: 220, filtersHidden: false, longClosed: [], lang: "both", tagsOpen: false, filterTagsOpen: false },
     safeJSON(localStorage.getItem(LS)));
-  const filters = { text: "", filename: "", from: "", to: "", categories: [], tags: [], presentOnly: false, sort: settings.sort };
+  const filters = { text: "", filename: "", from: "", to: "", categories: [], tags: [], macs: [], presentOnly: false, sort: settings.sort };
   let categories = {};
   let meta = {};
+  let macs = [];      // je offener Datenbank { id, name, meta, area, version }; mehr als eine nur bei mehreren Macs
+  let merged = null;  // Treffer über alle Macs als Bildnummern
   let results = [];
   let total = 0;
   let detailIndex = -1;
@@ -80,7 +83,7 @@
   function previewURL(id, kind) {
     const key = id + ":" + kind;
     if (urlCache.has(key)) { const u = urlCache.get(key); urlCache.delete(key); urlCache.set(key, u); return u; }
-    const r = STVDB.rows("SELECT mime, data FROM preview WHERE image_id = ? AND kind = ?", [id, kind])[0];
+    const [n, own] = STVMacs.split(id), r = STVDB.rows("SELECT mime, data FROM preview WHERE image_id = ? AND kind = ?", [own, kind], n)[0];
     if (!r) return null;
     return keepURL(key, new Blob([r.data], { type: r.mime }));
   }
@@ -92,11 +95,12 @@
   }
   /** Vorschau aus den Paketen auf S3. @returns {Promise<string|null>} null = gibt es nicht */
   async function packURL(id, kind) {
-    if (meta.variant !== "text") return null;
-    const row = STVDB.rows("SELECT i.kind, i.position, i.offset, i.length, i.mime, p.name, p.key, b.sha256 FROM pack_item i JOIN pack p ON p.id = i.pack_id JOIN image b ON b.id = i.image_id WHERE i.image_id = ? AND i.kind = ?", [id, kind])[0];
+    const [n, own] = STVMacs.split(id), mac = macs[n];
+    if (mac?.meta.variant !== "text") return null;
+    const row = STVDB.rows("SELECT i.kind, i.position, i.offset, i.length, i.mime, p.name, p.key, b.sha256 FROM pack_item i JOIN pack p ON p.id = i.pack_id JOIN image b ON b.id = i.image_id WHERE i.image_id = ? AND i.kind = ?", [own, kind], n)[0];
     if (!row) return null;
-    const from = meta, blob = await STVPacks.load(row), key = id + ":" + kind;
-    if (from !== meta) return null;   // inzwischen ist eine andere Datenbank offen
+    const from = meta, blob = await STVPacks.load(row, mac.area), key = id + ":" + kind;
+    if (from !== meta || macs[n]?.meta !== mac.meta) return null;   // inzwischen ist eine andere Datenbank offen
     return urlCache.get(key) || keepURL(key, blob);
   }
   const io = new IntersectionObserver((entries) => {
@@ -120,11 +124,21 @@
     if (r?.error) throw new Error(r.error);
     return r || {};
   }
-  function filesFor(where = "", params = []) {
-    const byId = new Map();
-    for (const r of STVDB.rows(`SELECT i.id, i.sha256, i.byte_size, f.source_root, f.rel_path FROM image i JOIN file_location f ON f.image_id = i.id ${where} ORDER BY i.id, f.is_current DESC, f.last_seen_at DESC`, params)) {
-      if (!byId.has(r.id)) byId.set(r.id, { sha256: r.sha256, size: Number(r.byte_size), places: [] });
-      byId.get(r.id).places.push([r.source_root, r.rel_path]);
+  /** Quellordner, wie ihn die Hülle zugeordnet speichert. Haben zwei Macs denselben Pfad, bekommt der weitere den Namen seines Macs dazu. */
+  function rootNames() {
+    const seen = new Set();
+    return macs.map((m, n) => new Map(STVDB.rows("SELECT DISTINCT source_root AS root FROM file_location", [], n).map(({ root }) => {
+      const label = seen.has(root) ? `${root} (${m.name})` : root;
+      seen.add(root); return [root, label];
+    })));
+  }
+  /** Ohne `id` alle Bilder; dasselbe Bild von mehreren Macs einmal mit allen Orten. */
+  function filesFor(id = null) {
+    const byId = new Map(), names = rootNames(), one = id === null ? null : STVDB.rows("SELECT sha256 FROM image WHERE id = ?", [STVMacs.split(id)[1]], STVMacs.split(id)[0])[0].sha256;
+    const where = one ? "WHERE i.sha256 = ?" : "", params = one ? [one] : [];
+    for (let n = 0; n < macs.length; n++) for (const r of STVDB.rows(`SELECT i.id, i.sha256, i.byte_size, f.source_root, f.rel_path FROM image i JOIN file_location f ON f.image_id = i.id ${where} ORDER BY i.id, f.is_current DESC, f.last_seen_at DESC`, params, n)) {
+      if (!byId.has(r.sha256)) byId.set(r.sha256, { sha256: r.sha256, size: Number(r.byte_size), places: [] });
+      byId.get(r.sha256).places.push([names[n].get(r.source_root), r.rel_path]);
     }
     return [...byId.values()];
   }
@@ -135,7 +149,7 @@
     const say = (text, error = false) => { note.textContent = text; note.className = error ? "error" : "muted"; };
     buttons.forEach((b) => (b.disabled = true)); say(T`Suche Original …`);
     try {
-      const r = await native(cmd, { file: filesFor("WHERE i.id = ?", [id])[0] });
+      const r = await native(cmd, { file: filesFor(id)[0] });
       if (r.status === "ok") say(r.path);
       else if (r.status === "changed") say(T`Die Datei wurde seit der Indizierung verändert${cmd === "open" ? T` und wird nicht geöffnet. „${revealLabel()}“ geht weiterhin` : ""}: ${r.path}`, true);
       else if (r.status === "missing") { say(T`Am zugeordneten Ort nicht gefunden. Ein erneuter Abgleich findet auch verschobene Dateien.`, true); note.insertAdjacentHTML("beforeend", ` <button id="d-rescan">${T`Abgleichen …`}</button>`); $("#d-rescan").onclick = () => origins.show(); }
@@ -148,7 +162,7 @@
     const note = (text, error = false) => { $("#or-note").textContent = text; $("#or-note").className = error ? "error" : ""; };
     async function roots() {
       const { folders } = await native("folders");
-      const list = STVDB.rows("SELECT source_root AS root, count(DISTINCT image_id) AS n FROM file_location GROUP BY 1 ORDER BY n DESC");
+      const names = rootNames(), list = macs.flatMap((_, i) => STVDB.rows("SELECT source_root AS root, count(DISTINCT image_id) AS n FROM file_location GROUP BY 1", [], i).map((r) => ({ root: names[i].get(r.root), n: r.n }))).sort((a, b) => b.n - a.n);
       $("#or-roots").innerHTML = `<tr><th>${T`Laut Datenbank`}</th><th>${T`Auf diesem Gerät`}</th></tr>` + list.map((r) => `<tr><td>${esc(r.root)} <span class="muted">(${r.n})</span></td><td>${folders[r.root] ? esc(folders[r.root]) : `<span class="muted">${T`noch nicht zugeordnet`}</span>`}</td></tr>`).join("");
     }
     function busy(on) {
@@ -185,10 +199,14 @@
   let encrypted = false;
   let sessionPassword = null;   // nur im Speicher, damit voll/lite nacheinander ohne erneute Eingabe aufgehen
   let unlockRun = 0;
+  const macPasswords = new Map();
 
   /** Fragt das Passwort ab, bis es passt. Liefert die entschlüsselten Bytes oder null bei Abbruch. */
-  async function unlock(bytes, name, shell = true, saved = false) {
+  async function unlock(bytes, name, shell = true, saved = false, mac = null) {
     const run = ++unlockRun;
+    // Weitere Macs: Ein anderes Passwort gilt nur für deren Datenbank.
+    const accept = (p) => { if (mac) macPasswords.set(mac, p); else sessionPassword = p; };
+    if (macPasswords.has(mac)) { try { return await STVCrypt.decrypt(bytes, macPasswords.get(mac)); } catch (e) { if (!e.wrongPassword) throw e; } }
     if (sessionPassword) { try { return await STVCrypt.decrypt(bytes, sessionPassword); } catch (e) { if (!e.wrongPassword) throw e; } }
     const dlg = $("#pw"), input = $("#pw-input"), err = $("#pw-error"), bar = $("#pw-progress"), keep = $("#pw-keep");
     let hint = "";
@@ -196,7 +214,7 @@
     if (vault) {
         const { password } = await native("password").catch((e) => { hint = e.message; return {}; });
         if (password) {
-          try { const plain = await STVCrypt.decrypt(bytes, password); sessionPassword = password; return plain; } catch (e) { if (!e.wrongPassword) throw e; hint = T`Das gespeicherte Passwort passt nicht mehr.`; }
+          try { const plain = await STVCrypt.decrypt(bytes, password); accept(password); return plain; } catch (e) { if (!e.wrongPassword) throw e; hint = T`Das gespeicherte Passwort passt nicht mehr.`; }
         }
     }
     const bio = saved && !!await STVUnlock.stored();   // Face ID/Fingerabdruck gilt nur für die gemerkte Datenbank
@@ -222,7 +240,7 @@
           const password = byDevice ? await STVUnlock.open() : input.value;
           typeIt = true;
           const plain = await STVCrypt.decrypt(bytes, password, (x) => { bar.value = x; });
-          sessionPassword = password;
+          accept(password);
           if (vault && keep.checked) await native("rememberPassword", { password }).catch((e) => { $("#load-error").textContent = e.message; $("#load-error").hidden = false; });
           finish(resolve, plain);
         } catch (x) {
@@ -269,23 +287,92 @@
       return false;
     }
     if (!source) remote.leave();
+    if (!keep) { STVDB.dropOthers(); macs = []; noteMacs([]); }
+    macs[0] = { ...macs[0], id: meta.mac_id || "", name: macName(meta, name), meta, area: "" };
     encrypted = sealed;
     if ($("#detail").open) $("#detail").close();
     detailIndex = -1;
-    const kept = { categories: filters.categories, tags: filters.tags };
+    const kept = { categories: filters.categories, tags: filters.tags, macs: filters.macs };
     for (const u of urlCache.values()) URL.revokeObjectURL(u);
     urlCache.clear();
-    categories = Object.fromEntries(STVDB.rows("SELECT key, label_de, label_en FROM category ORDER BY sort_order").map((c) => [c.key, c]));
-    filters.categories = []; filters.tags = [];
+    readCategories();
+    filters.categories = []; filters.tags = []; filters.macs = [];
     if (keep) Object.assign(filters, kept);
     document.querySelectorAll("input, select, button").forEach((el) => (el.disabled = false));
     $("#origins-row").hidden = !NATIVE;
     $("#dropzone").hidden = true; $("#results").hidden = false;
-    buildCategoryFilter(); buildTagFilter(); dbInfo(name, bytes.byteLength);
+    buildMacFilter(); buildCategoryFilter(); buildTagFilter(); dbInfo(name, bytes.byteLength);
     document.title = `stv – ${name}`;
     search();
     if (shell && NATIVE?.remote) checkSeen();
     return true;
+  }
+
+  // ---------- Weitere Macs ----------
+  const macName = (m, fallback) => m.mac_name || fallback || T`ohne Namen`;
+  function readCategories() {
+    const all = macs.length ? macs.flatMap((_, n) => STVDB.rows("SELECT key, label_de, label_en FROM category ORDER BY sort_order", [], n)) : [];
+    categories = Object.fromEntries(all.reverse().map((c) => [c.key, c]));
+  }
+  function noteMacs(notes) { $("#macs-note").textContent = notes.join(" "); $("#macs-note").hidden = !notes.length; }
+
+  /**
+   * Öffnet die Datenbank eines weiteren Macs neben der schon offenen. Fehler werden geworfen, das Vorhandene bleibt.
+   * `id`: erwartete Kennung (aus macs.json), leer bei selbst gewählten Dateien. @returns {Promise<boolean>} false = Passwort nicht eingegeben
+   */
+  async function addMac(bytes, { id = "", name = "", source = null, area = "", version = null, newerThan = null } = {}) {
+    if (source && !STVCrypt.isEncrypted(bytes)) throw new Error(T`Der Speicher liefert eine unverschlüsselte Datenbank. Sie stammt nicht von sti und wird nicht geöffnet.`);
+    const from = meta;
+    if (STVCrypt.isEncrypted(bytes)) { bytes = await unlock(bytes, name || T`Datenbank eines weiteren Macs`, false, false, id || name); if (!bytes) return false; }
+    bytes = await STVCrypt.unzip(bytes);
+    if (from !== meta) return false;   // inzwischen ist eine andere Datenbank offen
+    const at = id ? macs.findIndex((m, n) => n && m.id === id) : -1;
+    const [n, m] = await STVDB.add(bytes, (m) => {
+      if (id && m.mac_id !== id) throw new Error(T`Die Datenbank gehört zu einem anderen Mac als angegeben.`);
+      if (macs.some((x, k) => k !== at && (m.mac_id ? x.id === m.mac_id : x.meta.db_uuid === m.db_uuid))) throw new Error(T`Diese Datenbank ist schon geöffnet.`);
+      if (isOlder(m, newerThan)) throw new Error(T`Der Speicher liefert eine ältere Fassung (${fmtDate(m.published_at)}) als die schon bekannte (${fmtDate(newerThan.at)}).`);
+    }, Math.max(at, 0));
+    macs[n] = { id: m.mac_id || "", name: macName(m, name), meta: m, area, version };
+    for (const [k, u] of urlCache) if (STVMacs.split(k.split(":")[0])[0] === n) { URL.revokeObjectURL(u); urlCache.delete(k); }
+    return true;
+  }
+  /** Nach dem Öffnen weiterer Datenbanken Filter und Treffer neu aufbauen; eine offene Einzelansicht wird dabei nicht gestört. */
+  function macsChanged() {
+    const go = () => { readCategories(); buildMacFilter(); buildCategoryFilter(); buildTagFilter(); dbInfo(...infoArgs); search(); };
+    if ($("#detail").open) $("#detail").addEventListener("close", go, { once: true }); else go();
+  }
+
+  /** Mehrere selbst gewählte Dateien */
+  async function openFiles(files) {
+    files = [...files]; if (!files.length) return;
+    if (!await loadBytes(new Uint8Array(await files[0].arrayBuffer()), files[0].name)) return;
+    const notes = [];
+    for (const f of files.slice(1)) {
+      try { if (!await addMac(new Uint8Array(await f.arrayBuffer()), { name: f.name })) notes.push(T`Nicht geöffnet: ${f.name}.`); }
+      catch (e) { notes.push(T`Nicht geöffnet: ${f.name} (${e.message})`); }
+    }
+    if (files.length > 1) macsChanged();
+    noteMacs(notes);
+  }
+
+  /** Weitere Macs aus der nativen Hülle; sie hat deren Datenbanken schon neben der ersten gefunden. */
+  async function openShellMacs(url) {
+    let list;
+    try { const r = await fetch(url + "/macs"); if (!r.ok) return; list = await r.json(); } catch { return; }   // ältere Hülle oder nur ein Mac
+    const from = meta, notes = [...(list.notes || [])];
+    let any = false;
+    for (const id of (list.macs || []).filter(STVMacs.isID)) {
+      try {
+        const r = await fetch(url + "/" + id);
+        if (!r.ok) throw new Error("Status " + r.status);
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        if (from !== meta) return;
+        if (await addMac(bytes, { id })) any = true; else throw new Error(T`Passwort nicht eingegeben.`);
+      } catch (e) { notes.push(T`Ein weiterer Mac fehlt in der Suche: ${e.message}`); }
+    }
+    if (from !== meta) return;
+    if (any) macsChanged();
+    noteMacs(notes);
   }
 
   // ---------- Untergeschobene ältere Fassungen erkennen ----------
@@ -315,7 +402,7 @@
       $("#remote-text").textContent = text; $("#remote-load").hidden = !fresh;
     }
     /** Eine andere Datenbank wurde geöffnet. */
-    function leave() { conn = version = null; STVPacks.use(null); $("#remote").hidden = true; $("#unlock-offer").hidden = true; }
+    function leave() { conn = version = null; rest = []; skipped.clear(); STVPacks.use(null); $("#remote").hidden = true; $("#unlock-offer").hidden = true; }
 
     function enter(c, v, k) {
       conn = c; version = v; kept = k; blocked = false; asked = Date.now();
@@ -326,9 +413,63 @@
     /** Hinweis ohne S3-Verbindung, z. B. zur Kopie vom WebDAV-Server. */
     function warn(text) { say(text); }
 
+    let rest = [];   // Fassungen der weiteren Macs: { id, sealed (nur wenn gemerkt), version, seen }
+    const skipped = new Map();   // Kennung → { version, note }: nicht geöffnet, erst bei neuer Fassung oder neuem Verbinden wieder versuchen
+    const inside = (c, id) => ({ ...c, prefix: (c.prefix ? c.prefix + "/" : "") + STVMacs.area(id) });
+    const keepRest = () => rest.filter((x) => x.sealed);
+
+    /**
+     * Lädt die Datenbanken der weiteren Macs, soweit neu. Was nicht geht, steht als Hinweis da; der Rest bleibt nutzbar.
+     * `peek`: nur nachsehen und auf Neues hinweisen, damit die Trefferliste nicht von selbst springt.
+     */
+    async function loadOthers(c, peek = false) {
+      const notes = [], from = meta;
+      let list = { root: "", macs: [] }, changed = false, fresh = false;
+      try { list = STVMacs.parse((await STVS3.get(c, STVMacs.FILE)).bytes); }
+      catch (x) { if (![403, 404].includes(x.status)) notes.push(x.offline ? T`Weitere Macs konnten nicht geprüft werden (keine Verbindung).` : x.message); }   // 403: S3 meldet Fehlendes ohne Recht zum Auflisten so
+      if (list.root && list.root !== meta.mac_id) notes.push(T`Achtung: Die Hauptdatenbank gehört zu einem anderen Mac als in der Liste der Macs angegeben.`);
+      for (const id of list.macs.filter((x) => x !== macs[0]?.id)) {
+        const n = macs.findIndex((m, k) => k && m.id === id), at = inside(c, id);
+        let v = null;
+        try {
+          const h = await STVS3.head(at, FILE);
+          if (!h) { notes.push(T`Ein weiterer Mac hat noch nichts veröffentlicht oder wurde entfernt.`); continue; }
+          v = h.version;
+          if (n > 0 && macs[n].version === v) continue;
+          if (peek) { if (skipped.get(id)?.version === v) notes.push(skipped.get(id).note); else fresh = true; continue; }
+          const r = await STVS3.get(at, FILE), known = rest.find((x) => x.id === id);
+          if (from !== meta || c !== conn) return;
+          if (!await addMac(r.bytes, { id, source: at, area: STVMacs.area(id), version: r.version, newerThan: known?.seen })) throw new Error(T`Passwort nicht eingegeben.`);
+          const m = macs.find((x, k) => k && x.id === id).meta;
+          rest = rest.filter((x) => x.id !== id).concat({ id, sealed: kept ? r.bytes : null, version: r.version, seen: { uuid: m.db_uuid, at: m.published_at } });
+          skipped.delete(id); changed = true;
+        } catch (x) {
+          const note = T`Ein weiterer Mac fehlt in der Suche oder ist nicht aktuell: ${x.message}`;
+          notes.push(note); if (v) skipped.set(id, { version: v, note });
+        }
+      }
+      if (from !== meta || c !== conn) return;
+      const gone = macs.slice(1).filter((m) => m.id && !list.macs.includes(m.id));
+      if (gone.length && !notes.length) notes.push(T`Nicht mehr in der Liste der Macs: ${gone.map((m) => m.name).join(", ")}. Angezeigt wird die letzte geladene Fassung.`);
+      if (fresh) say(T`Im S3-Speicher liegt eine neue Fassung. Suche und Filter bleiben erhalten.`, { fresh: true });
+      if (changed) { macsChanged(); if (kept) await STVCache.set({ others: keepRest() }).catch((x) => notes.push(T`Weitere Macs konnten nicht gemerkt werden (${x.message || x.name}).`)); }
+      noteMacs(notes);
+    }
+    /** Gemerkte Fassungen der weiteren Macs öffnen, auch ohne Netz. */
+    async function openRest() {
+      rest = await STVCache.get("others").catch(() => null) || [];
+      const notes = [];
+      for (const x of rest) {
+        try { if (!await addMac(x.sealed, { id: x.id, source: true, area: STVMacs.area(x.id), version: x.version })) throw new Error(T`Passwort nicht eingegeben.`); }
+        catch (e) { notes.push(T`Ein weiterer Mac fehlt in der Suche: ${e.message}`); }
+      }
+      if (macs.length > 1) macsChanged();
+      noteMacs(notes);
+    }
+
     async function remember(c, sealed, v) {
       const secret = await STVCrypt.encrypt(new TextEncoder().encode(JSON.stringify(c)), sessionPassword);
-      await STVCache.set({ connection: { sealed: secret, label: label(c) }, database: { sealed, version: v, seen: edition() } });
+      await STVCache.set({ connection: { sealed: secret, label: label(c) }, database: { sealed, version: v, seen: edition() }, others: keepRest() });
       if (keptWith !== sessionPassword) await STVUnlock.forget().catch(() => {});   // hinterlegt wäre ein altes Passwort
       keptWith = sessionPassword;
       navigator.storage?.persist?.().catch(() => {});
@@ -352,7 +493,10 @@
         $("#s3").close();
         let known = conn && label(conn) === label(c) ? edition() : null;
         if (!known && saved?.label === label(c)) known = (await STVCache.get("database").catch(() => null))?.seen || null;
+        // Weitere Macs nur vom selben Ziel übernehmen; ihre bekannte Fassung schützt vor untergeschobenen älteren.
+        const others = conn && label(conn) === label(c) ? rest : saved?.label === label(c) ? await STVCache.get("others").catch(() => null) || [] : [];
         if (!await loadBytes(r.bytes, label(c), { source: c })) return;
+        rest = others; skipped.clear();
         enter(c, r.version, keep);
         const old = isOlder(meta, known);
         if (old) say(T`S3: Achtung, der Speicher liefert eine ältere Fassung (${fmtDate(meta.published_at)}) als die schon bekannte (${fmtDate(known.at)}).`);
@@ -361,6 +505,7 @@
           try { await remember(c, r.bytes, r.version); saved = { label: label(c) }; offerUnlock(); }
           catch (x) { kept = false; STVPacks.use(c); say(T`S3: ${label(c)} · konnte nicht gemerkt werden (${x.message || x.name})`); }
         }
+        await loadOthers(c);
       } catch (x) { err.textContent = x.message; err.hidden = false; } finally { busy = false; $("#s3-ok").disabled = false; }
     }
 
@@ -378,6 +523,7 @@
         enter(STVS3.normalize(plain), d.version, true);
         keptWith = sessionPassword; offerUnlock();
         retryImages();
+        await openRest();
         say(T`S3: ${c.label} · gespeicherte Fassung, suche nach einer neuen …`);
       } catch (x) { say(T`S3: Zugang nicht lesbar (${x.message}). Bitte neu verbinden.`); return; } finally { busy = false; }
       await check(true);
@@ -393,7 +539,7 @@
         STVPacks.resume(); retryImages();
         if (!h) say(T`S3: ${label(c)} · dort liegt keine Datenbank mehr, angezeigt wird die geladene Fassung`);
         else if (h.version !== version) say(T`Im S3-Speicher liegt eine neue Fassung. Suche und Filter bleiben erhalten.`, { fresh: true });
-        else say(T`S3: ${label(c)} · aktuell`);
+        else { say(T`S3: ${label(c)} · aktuell`); busy = true; try { await loadOthers(c, true); } finally { busy = false; } }
       } catch (x) {
         if (c !== conn) return;
         if (x.status === 403) blocked = true;   // nicht weiter anklopfen; „S3-Speicher …“ verbindet neu
@@ -415,6 +561,7 @@
         enter(c, r.version, kept);
         // Zugang mitschreiben: Das Datenbank-Passwort kann sich geändert haben.
         if (kept) await remember(c, r.bytes, r.version).catch((x) => say(T`S3: ${label(c)} · aktuell, aber nicht gespeichert (${x.message || x.name})`));
+        await loadOthers(c);
       } catch (x) { say(T`S3: ${x.message} Angezeigt wird die bisherige Fassung.`, { fresh: true }); } finally { busy = false; $("#remote-load").disabled = false; }
     }
 
@@ -484,14 +631,32 @@
   let infoArgs = null;
   function dbInfo(name, size) {
     infoArgs = [name, size];
-    const n = STVDB.value("SELECT count(*) FROM image");
+    const n = macs.length > 1 ? new Set(macs.flatMap((_, i) => STVDB.rows("SELECT sha256 FROM image", [], i).map((r) => r.sha256))).size : STVDB.value("SELECT count(*) FROM image");
     const lite = meta.variant === "lite";
     $("#dbinfo").innerHTML = `<b>${esc(name)}</b><br>${T`${n} Screenshots`} · ${fmtBytes(size)}${lite ? T` · lite (nur Thumbnails)` : ""}${meta.variant === "text" ? T` · Vorschauen nach Bedarf` : ""}${encrypted ? T` · verschlüsselt` : ""}<br>
-      Schema v${esc(meta.schema_version)}${meta.upgradedFrom ? T` (Datei: v${esc(meta.upgradedFrom)}, zur Anzeige angepasst)` : ""} · ${T`veröffentlicht ${esc(fmtDate(meta.published_at || meta.updated_at))}`}`;
+      Schema v${esc(meta.schema_version)}${meta.upgradedFrom ? T` (Datei: v${esc(meta.upgradedFrom)}, zur Anzeige angepasst)` : ""} · ${T`veröffentlicht ${esc(fmtDate(meta.published_at || meta.updated_at))}`}`
+      + (macs.length > 1 ? macs.map((m, i) => `<br><b>${esc(m.name)}</b>: ${T`${STVDB.value("SELECT count(*) FROM image", [], i)} Screenshots`} · ${esc(fmtDate(m.meta.published_at || m.meta.updated_at))}`).join("") : "");
+  }
+
+  function buildMacFilter() {
+    const box = $("#f-macs");
+    $("#f-macs-box").hidden = macs.length < 2;
+    box.innerHTML = macs.length < 2 ? "" : macs.map((m, n) => `<label><input type="checkbox" value="${n}"> ${esc(m.name)}<span class="n">${STVDB.value("SELECT count(*) FROM image", [], n)}</span></label>`).join("");
+    filters.macs = filters.macs.filter((n) => n < macs.length);
+    box.querySelectorAll("input").forEach((i) => (i.checked = filters.macs.includes(Number(i.value))));
+    box.onchange = () => { filters.macs = [...box.querySelectorAll("input:checked")].map((i) => Number(i.value)); search(); };
+  }
+
+  /** Bilder je Kategorie; dasselbe Bild auf mehreren Macs zählt je Kategorie einmal. */
+  function categoryCounts() {
+    if (macs.length < 2) return STVDB.rows("SELECT coalesce(category_key, '') AS k, count(*) AS n FROM v_image GROUP BY 1 ORDER BY n DESC");
+    const by = new Map();
+    macs.forEach((_, n) => { for (const r of STVDB.rows("SELECT coalesce(category_key, '') AS k, sha256 FROM v_image", [], n)) { if (!by.has(r.k)) by.set(r.k, new Set()); by.get(r.k).add(r.sha256); } });
+    return [...by].map(([k, s]) => ({ k, n: s.size })).sort((a, b) => b.n - a.n);
   }
 
   function buildCategoryFilter() {
-    const counts = STVDB.rows("SELECT coalesce(category_key, '') AS k, count(*) AS n FROM v_image GROUP BY 1 ORDER BY n DESC");
+    const counts = categoryCounts();
     const box = $("#f-categories");
     box.innerHTML = counts.map((c) => `<label><input type="checkbox" value="${esc(c.k)}"> ${esc(c.k ? catLabel(c.k) : T`ohne Kategorie`)}<span class="n">${c.n}</span></label>`).join("")
       || `<span class="muted">${T`keine`}</span>`;
@@ -502,7 +667,9 @@
   }
 
   function buildTagFilter() {
-    const tags = STVDB.rows("SELECT t.name, count(*) AS n FROM image_tag it JOIN tag t ON t.id = it.tag_id GROUP BY t.id ORDER BY n DESC LIMIT 400");
+    const sums = new Map();
+    macs.forEach((_, n) => { for (const t of STVDB.rows("SELECT t.name, count(*) AS n FROM image_tag it JOIN tag t ON t.id = it.tag_id GROUP BY t.id ORDER BY n DESC LIMIT 400", [], n)) sums.set(t.name, (sums.get(t.name) || 0) + t.n); });
+    const tags = [...sums].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n).slice(0, 400);
     const box = $("#f-tags");
     filters.tags = filters.tags.filter((n) => tags.some((t) => t.name === n));
     const render = () => {
@@ -530,7 +697,8 @@
     const t0 = performance.now();
     const q = STVSearch.build(filters);
     try {
-      total = STVDB.value(`SELECT count(*) FROM v_image v ${q.where}`, q.params);
+      merged = macs.length > 1 ? STVMacs.search(filters, q, macs.map((_, n) => n).filter((n) => !filters.macs.length || filters.macs.includes(n))) : null;
+      total = merged ? merged.length : STVDB.value(`SELECT count(*) FROM v_image v ${q.where}`, q.params);
       results = [];
       fetchPage(q);
     } catch (e) {
@@ -542,7 +710,32 @@
     $("#count").textContent = T`${total.toLocaleString(STVText.locale)} Treffer · ${Math.round(performance.now() - t0)} ms`;
   }
 
+  /** Seite aus den gemischten Treffern: Zeilen je Datenbank holen, dann in die gemeinsame Reihenfolge bringen. */
+  function fetchMerged() {
+    const want = merged.slice(results.length, results.length + PAGE), rows = new Map();
+    macs.forEach((_, n) => {
+      const ids = want.filter((g) => STVMacs.split(g)[0] === n).map((g) => STVMacs.split(g)[1]), marks = ids.map(() => "?").join(",");
+      if (!ids.length) return;
+      for (const r of STVDB.rows(`SELECT * FROM v_image WHERE id IN (${marks})`, ids, n)) { r.id = STVMacs.gid(n, r.id); rows.set(r.id, r); }
+      if (settings.lang === "en") for (const a of STVDB.rows(`SELECT image_id, short_desc FROM ai_result WHERE kind = 'vlm' AND is_primary = 1 AND language = 'en' AND image_id IN (${marks})`, ids, n)) rows.get(STVMacs.gid(n, a.image_id)).short_en = a.short_desc;
+    });
+    const page = want.map((g) => rows.get(g)), copies = page.length ? STVMacs.copies(page.map((r) => r.sha256)) : null;
+    for (const r of page) {
+      r.copies = copies.get(r.sha256);
+      const here = r.copies.find((c) => c.here);
+      if (here && !r.is_present) { r.is_present = 1; r.abs_path = here.path; }
+    }
+    results.push(...page);
+    return page;
+  }
+
+  /** Auf welchen Macs das Bild liegt bzw. gefunden wurde */
+  function macNames(r) {
+    return (r.copies || []).map((c) => `<span class="${c.here ? "" : "gone"}" title="${c.here ? T`liegt dort` : T`Datei dort nicht mehr vorhanden`}">${esc(macs[c.n]?.name)}</span>`).join(", ");
+  }
+
   function fetchPage(q = STVSearch.build(filters)) {
+    if (merged) return fetchMerged();
     const ids = STVDB.rows(`SELECT v.id FROM v_image v ${q.where} ORDER BY ${q.order} LIMIT ? OFFSET ?`,
       [...q.params, ...q.orderParams, PAGE, results.length]).map((r) => r.id);
     if (!ids.length) return [];
@@ -571,7 +764,9 @@
     $("#more").textContent = T`Weitere laden (${(total - results.length).toLocaleString(STVText.locale)} übrig)`;
   }
 
-  function visibleCols() { return COLUMNS.filter((c) => settings.cols.includes(c.key)); }
+  // Die Spalte „Mac“ gibt es nur bei mehreren Macs, dann aber von selbst.
+  const colShown = (k) => (k === "mac" ? macs.length > 1 && !settings.macOff : settings.cols.includes(k));
+  function visibleCols() { return COLUMNS.filter((c) => colShown(c.key)); }
 
   function renderList(reset, from = 0) {
     const cols = visibleCols();
@@ -596,7 +791,7 @@
         <div class="img"><img data-thumb="${esc(r.id)}" alt=""></div>
         <div class="body">
           <div class="name ${r.is_present ? "" : "gone"}" title="${esc(r.filename)}">${hl(r.filename)}</div>
-          <div class="meta">${esc(fmtDate(r.captured_at || r.first_indexed_at))}${r.category_key ? ` <span class="chip">${esc(catLabel(r.category_key))}</span>` : ""}</div>
+          <div class="meta">${esc(fmtDate(r.captured_at || r.first_indexed_at))}${r.category_key ? ` <span class="chip">${esc(catLabel(r.category_key))}</span>` : ""}${r.copies ? ` <span class="chip mac">${macNames(r)}</span>` : ""}</div>
           ${shortDesc(r) ? `<div class="desc">${hl(shortDesc(r))}</div>` : r.ocr_text ? `<div class="desc muted">${hl(snippet(r.ocr_text))}</div>` : ""}
         </div>
       </article>`).join("");
@@ -615,7 +810,7 @@
   }
 
   function buildColumnMenu() {
-    $("#columns-menu").innerHTML = COLUMNS.map((c) => `<label><input type="checkbox" value="${c.key}" ${settings.cols.includes(c.key) ? "checked" : ""}> ${T(c.label)}</label>`).join("")
+    $("#columns-menu").innerHTML = COLUMNS.filter((c) => c.key !== "mac" || macs.length > 1).map((c) => `<label><input type="checkbox" value="${c.key}" ${colShown(c.key) ? "checked" : ""}> ${T(c.label)}</label>`).join("")
       + `<div style="margin-top:.4em"><button id="cols-reset">${T`Standard`}</button></div>`;
   }
 
@@ -726,13 +921,14 @@
     const same = detailIndex === i && $("#detail").open;
     detailIndex = i;
     const r = results[i];
+    const [place, own] = STVMacs.split(r.id), rows = (sql) => STVDB.rows(sql, [own], place);
     $("#d-title").textContent = r.filename || `#${r.id}`;
     const readable = previewURL(r.id, "readable");
     const url = readable || previewURL(r.id, "thumb");
     if (!same) zoomer.show(url);
-    const text = meta.variant === "text";
-    const pv = STVDB.rows(text ? "SELECT kind, width, height, length - 16 AS byte_size FROM pack_item WHERE image_id = ? ORDER BY kind = 'readable' DESC LIMIT 1"
-      : "SELECT kind, width, height, byte_size FROM preview WHERE image_id = ? ORDER BY kind = 'readable' DESC LIMIT 1", [r.id])[0];
+    const text = macs[place].meta.variant === "text";
+    const pv = rows(text ? "SELECT kind, width, height, length - 16 AS byte_size FROM pack_item WHERE image_id = ? ORDER BY kind = 'readable' DESC LIMIT 1"
+      : "SELECT kind, width, height, byte_size FROM preview WHERE image_id = ? ORDER BY kind = 'readable' DESC LIMIT 1")[0];
     const caption = (note) => { $("#d-imgcap").textContent = `${note} · ${T`Original`} ${r.width}×${r.height}`; }, size = pv && T`Vorschau ${pv.width}×${pv.height}, ${fmtBytes(pv.byte_size)}`;
     if (text) {
       const here = () => $("#detail").open && results[detailIndex]?.id === r.id;
@@ -746,13 +942,14 @@
       }
     } else $("#d-imgcap").textContent = pv ? `${T`Vorschau ${pv.width}×${pv.height}, ${fmtBytes(pv.byte_size)}`}${readable ? "" : T` (lite-Datenbank: nur Thumbnail)`} · ${T`Original`} ${r.width}×${r.height}` : "";
 
-    const locs = STVDB.rows("SELECT abs_path, filename, first_seen_at, last_seen_at, is_current, gone_at FROM file_location WHERE image_id = ? ORDER BY first_seen_at, id", [r.id]);
-    const ocr = STVDB.rows("SELECT engine, engine_version, text, mean_confidence FROM ocr_result WHERE image_id = ? ORDER BY is_primary DESC", [r.id]);
-    const ai = STVDB.rows("SELECT kind, model, language, short_desc, long_desc, category_key, raw_json, created_at FROM ai_result WHERE image_id = ? ORDER BY kind, is_primary DESC, language", [r.id]);
-    const tags = STVDB.rows("SELECT t.name, it.source, it.confidence FROM image_tag it JOIN tag t ON t.id = it.tag_id WHERE it.image_id = ? ORDER BY it.source, it.confidence DESC", [r.id]);
-    const md = STVDB.rows("SELECT namespace, key, value FROM image_meta WHERE image_id = ? ORDER BY namespace, key", [r.id]);
-    const img2 = STVDB.rows("SELECT captured_at_source, dhash, uti FROM image WHERE id = ?", [r.id])[0] || {};
-    const stages = STVDB.rows("SELECT stage, status, last_error, updated_at FROM pipeline_state WHERE image_id = ? ORDER BY stage", [r.id]);
+    const locs = (r.copies || [{ n: place, id: own }]).flatMap((c) => STVDB.rows("SELECT abs_path, filename, first_seen_at, last_seen_at, is_current, gone_at FROM file_location WHERE image_id = ? ORDER BY first_seen_at, id", [c.id], c.n).map((l) => ({ ...l, mac: r.copies ? macs[c.n].name : "" })))
+      .sort((a, b) => (a.first_seen_at < b.first_seen_at ? -1 : a.first_seen_at > b.first_seen_at ? 1 : 0));
+    const ocr = rows("SELECT engine, engine_version, text, mean_confidence FROM ocr_result WHERE image_id = ? ORDER BY is_primary DESC");
+    const ai = rows("SELECT kind, model, language, short_desc, long_desc, category_key, raw_json, created_at FROM ai_result WHERE image_id = ? ORDER BY kind, is_primary DESC, language");
+    const tags = rows("SELECT t.name, it.source, it.confidence FROM image_tag it JOIN tag t ON t.id = it.tag_id WHERE it.image_id = ? ORDER BY it.source, it.confidence DESC");
+    const md = rows("SELECT namespace, key, value FROM image_meta WHERE image_id = ? ORDER BY namespace, key");
+    const img2 = rows("SELECT captured_at_source, dhash, uti FROM image WHERE id = ?")[0] || {};
+    const stages = rows("SELECT stage, status, last_error, updated_at FROM pipeline_state WHERE image_id = ? ORDER BY stage");
 
     const all = ai.filter((a) => a.kind === "vlm").sort((a, b) => (b.language === "de") - (a.language === "de"));
     // Eine Sprache gewählt: nur diese zeigen; fehlt sie, die vorhandene. Der Knopf wechselt zur jeweils anderen.
@@ -779,6 +976,7 @@
     h += `<h4>${T`Datei`}</h4><table>
       <tr><td>${T`Aufnahme`}</td><td>${esc(fmtDate(r.captured_at))} <span class="muted">(${esc(img2.captured_at_source || T`unbekannt`)})</span></td></tr>
       <tr><td>${T`Pfad`}</td><td>${esc(r.abs_path)} ${r.is_present ? "" : `<span class="error">${T`– nicht mehr vorhanden`}</span>`} <button id="d-copy">${T`kopieren`}</button>${NATIVE ? `<div class="d-file"><button id="d-open">${T`Original öffnen`}</button><button id="d-reveal">${revealLabel()}</button></div><span id="d-file-note" role="status"></span>` : ""}</td></tr>
+      ${r.copies ? `<tr><td>Mac</td><td>${r.copies.map((c) => `<b>${esc(macs[c.n].name)}</b> <span class="${c.here ? "muted" : "error"}">${c.here ? T`liegt dort` : T`Datei dort nicht mehr vorhanden`}</span>`).join("<br>")}</td></tr>` : ""}
       <tr><td>${T`Größe`}</td><td>${fmtBytes(r.byte_size)} · ${esc(r.width)}×${esc(r.height)} · ${esc(img2.uti || r.uti || "")}</td></tr>
       <tr><td>${T`Indiziert`}</td><td>${esc(fmtDate(r.first_indexed_at))}</td></tr>
       <tr><td>SHA-256</td><td><code>${esc(r.sha256)}</code></td></tr></table>`;
@@ -789,7 +987,7 @@
         ${r.fqdns ? `<tr><td>${T`Domains`}</td><td>${chips(r.fqdns)}</td></tr>` : ""}
         ${r.emails ? `<tr><td>${T`E-Mail`}</td><td>${chips(r.emails)}</td></tr>` : ""}</table>`;
     }
-    h += `<h4>${T`Dateihistorie (${locs.length})`}</h4><table>${locs.map((l) => `<tr><td>${esc(fmtDate(l.first_seen_at))}</td><td class="${l.is_current ? "" : "gone"}">${esc(l.abs_path)}${l.is_current ? "" : ` <span class="muted">${T`(weg seit ${esc(fmtDate(l.gone_at))})`}</span>`}</td></tr>`).join("")}</table>`;
+    h += `<h4>${T`Dateihistorie (${locs.length})`}</h4><table>${locs.map((l) => `<tr><td>${esc(fmtDate(l.first_seen_at))}</td><td class="${l.is_current ? "" : "gone"}">${l.mac ? `<b>${esc(l.mac)}</b>: ` : ""}${esc(l.abs_path)}${l.is_current ? "" : ` <span class="muted">${T`(weg seit ${esc(fmtDate(l.gone_at))})`}</span>`}</td></tr>`).join("")}</table>`;
     h += `<h4>${T`Text (OCR)`}</h4>` + (ocr.length && ocr[0].text ? `<pre>${hl(ocr[0].text)}</pre><p class="muted">${esc(ocr[0].engine)} ${esc(ocr[0].engine_version)}${ocr[0].mean_confidence ? T` · Ø Konfidenz ${Math.round(ocr[0].mean_confidence * 100)} %` : ""}</p>` : `<p class="muted">${T`kein Text erkannt`}</p>`);
     if (labels) h += `<details><summary>${T`Bild-Labels (Apple Vision)`}</summary><p>${esc(safeLabels(labels.raw_json))}</p></details>`;
     h += `<details><summary>${T`Metadaten (${md.length})`}</summary><table>${md.map((m) => `<tr><td>${esc(m.namespace)}:${esc(m.key)}</td><td>${esc(m.value)}</td></tr>`).join("")}</table></details>`;
@@ -846,10 +1044,12 @@
   $("#columns-menu").addEventListener("click", (e) => e.stopPropagation());
   $("#columns-menu").addEventListener("change", () => {
     settings.cols = [...$("#columns-menu").querySelectorAll("input:checked")].map((i) => i.value);
+    if (macs.length > 1) settings.macOff = !settings.cols.includes("mac");
+    settings.cols = settings.cols.filter((k) => k !== "mac");
     if (!settings.cols.length) settings.cols = ["filename"];
     save(); render(true);
   });
-  $("#columns-menu").addEventListener("click", (e) => { if (e.target.id === "cols-reset") { settings.cols = DEFAULT_COLS; save(); buildColumnMenu(); render(true); } });
+  $("#columns-menu").addEventListener("click", (e) => { if (e.target.id === "cols-reset") { settings.cols = DEFAULT_COLS; settings.macOff = false; save(); buildColumnMenu(); render(true); } });
   document.addEventListener("click", () => ($("#columns-menu").hidden = true));
   // Android: Die Zurück-Geste schließt den Filter statt der App (bei Dialogen macht das der Browser selbst).
   let backWatch = null;
@@ -894,15 +1094,13 @@
 
   // Datei öffnen, Drag & Drop
   $("#file").addEventListener("change", async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    await loadBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+    await openFiles(e.target.files);
     e.target.value = "";
   });
   for (const ev of ["dragenter", "dragover"]) document.addEventListener(ev, (e) => { e.preventDefault(); $("#dropzone").classList.add("drag"); });
   for (const ev of ["dragleave", "drop"]) document.addEventListener(ev, (e) => { e.preventDefault(); $("#dropzone").classList.remove("drag"); });
   document.addEventListener("drop", async (e) => {
-    const f = e.dataTransfer.files[0]; if (!f) return;
-    await loadBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+    await openFiles(e.dataTransfer.files);
   });
 
   // Schnittstelle für native Hüllen (WKWebView/WebView2): Bytes übergeben oder Hüllen-URL (Schema stv:) laden.
@@ -923,7 +1121,7 @@
         if (STVDB.isOpen()) $("#count").textContent = err.textContent;
         return;
       }
-      await loadBytes(bytes, label, { ...options, shell: true });
+      if (await loadBytes(bytes, label, { ...options, shell: true })) await openShellMacs(url);
     },
   };
   // ---------- Sprache der Oberfläche und Anleitung ----------
@@ -932,7 +1130,7 @@
   $("#ui-lang").addEventListener("change", (e) => {
     STVText.choose(e.target.value);
     if (!STVDB.isOpen()) return;
-    buildCategoryFilter(); buildTagFilter(); buildColumnMenu(); dbInfo(...infoArgs); search();
+    buildMacFilter(); buildCategoryFilter(); buildTagFilter(); buildColumnMenu(); dbInfo(...infoArgs); search();
     remote.check(true);
   });
   /** `section`: Sprungmarke der Anleitung, in beiden Sprachen gleich. */

@@ -648,6 +648,10 @@ def run(db, shots, sealed=None):
         page.fill("#q", ""); page.select_option("#sort", "name_asc"); settle(page); count(page)
         ms = int(page.text_content("#count").split("·")[1].strip().split(" ")[0])
         check(ms < 800, f"Sortierung nach Dateiname über 10.000: {ms} ms")
+        page.select_option("#sort", "relevance"); page.fill("#q", "rechnung"); settle(page); count(page)
+        ms = int(page.text_content("#count").split("·")[1].strip().split(" ")[0].replace(".", ""))
+        check(ms < 800, f"Sortierung nach Relevanz bei vielen Treffern: {ms} ms")
+        page.fill("#q", ""); page.select_option("#sort", "name_asc"); settle(page); count(page)
         page.evaluate("() => document.querySelector('#results').scrollTo(0, 1e9)"); page.wait_for_timeout(500)
         check(page.locator("#list tbody tr").count() > 120, "Nachladen beim Scrollen")
 

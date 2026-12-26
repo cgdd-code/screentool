@@ -67,7 +67,8 @@ const STVPacks = (() => {
   function use(c, keep = false) { connection = c; cached = keep; pausedUntil = 0; memory.clear(); }
   function resume() { pausedUntil = 0; }
 
-  async function part(name, range) {
+  /** `area`: Bereich eines weiteren Macs unterhalb des eingetragenen Ordners */
+  async function part(name, range, area) {
     const key = name + (range ? "#" + range[0] : "");
     const hit = memory.get(key);
     if (hit) { memory.delete(key); memory.set(key, hit); return hit; }
@@ -77,8 +78,8 @@ const STVPacks = (() => {
       if (!data) {
         // Nach einem Netzfehler kurz warten, statt für jedes Bild der Liste erneut anzufragen.
         if (!connection || Date.now() < pausedUntil) throw Object.assign(new Error(T`Vorschau nicht geladen (keine Verbindung).`), { offline: true });
-        const c = connection;
-        try { data = (await STVS3.get(c, name, { range })).bytes; } catch (e) { if (e.offline && c === connection) pausedUntil = Date.now() + 10_000; throw e; }
+        const c = connection, at = area ? { ...c, prefix: (c.prefix ? c.prefix + "/" : "") + area } : c;
+        try { data = (await STVS3.get(at, name, { range })).bytes; } catch (e) { if (e.offline && c === connection) pausedUntil = Date.now() + 10_000; throw e; }
         if (range) data = data.slice();
         if (cached && c === connection) await STVCache.keep(key, data);
       }
@@ -90,9 +91,9 @@ const STVPacks = (() => {
   }
 
   /** Kleine Vorschauen paketweise (die Nachbarn folgen meist gleich), große einzeln. */
-  async function load(row) {
+  async function load(row, area = "") {
     const whole = row.kind === "thumb", at = [Number(row.offset), Number(row.length)];
-    const data = await part(row.name, whole ? null : at);
+    const data = await part(row.name, whole ? null : at, area);
     const sealed = whole ? data.subarray(at[0], at[0] + at[1]) : data;
     const iv = new Uint8Array(12); new DataView(iv.buffer).setUint32(8, Number(row.position));
     const key = await crypto.subtle.importKey("raw", row.key, "AES-GCM", false, ["decrypt"]);
