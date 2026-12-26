@@ -75,7 +75,7 @@ def setup_pages(lang, group, folder, header, footer):
                        f'<p><a class="button plain" href="{n}/" aria-label="{word} {i}: {more}">{more}</a></p></article>\n' for i, n in enumerate(SETUP, 1))
     for n in ("index", *SETUP):
         sub = "setup/" if n == "index" else f"setup/{n}/"
-        body = re.sub(r"<!-- (title|description|summary|images): .*? -->\n?", "", raw[n], flags=re.S)
+        body = re.sub(r"<!-- (title|seo|description|summary|images): .*? -->\n?", "", raw[n], flags=re.S)
         trail = [("screentool", BASE + folder), (here, BASE + folder + "setup/")]
         if n == "index": content = body.replace("@OVERVIEW@", overview)
         else:
@@ -88,7 +88,7 @@ def setup_pages(lang, group, folder, header, footer):
                        f'<nav class="card others" aria-label="{rest[0]}"><h2>{rest[0]}</h2><ul>{links}</ul><p><a href="../">{rest[1]}</a></p></nav>\n</div></section>')
         data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": p, "name": t, "item": u} for p, (t, u) in enumerate(trail, 1)]}
         ld = '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "\n</script>"
-        yield sub, layout, {"@CONTENT@": content, "@TITLE@": html.escape(field(n, "title")), "@DESCRIPTION@": html.escape(field(n, "description")), "@SCHEMA@": ld, "@HEADER@": header, "@FOOTER@": footer}
+        yield sub, layout, {"@CONTENT@": content, "@TITLE@": html.escape(field(n, "title")), "@SEO@": html.escape(field(n, "seo")), "@DESCRIPTION@": html.escape(field(n, "description")), "@SCHEMA@": ld, "@HEADER@": header, "@FOOTER@": footer}
 
 
 for lang, group, folder, up in (("de", 1, "de/", "../"), ("en", 2, "", "./")):
