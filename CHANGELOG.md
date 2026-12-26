@@ -2,6 +2,28 @@
 
 Versionen nach dem Muster Haupt.Neben.Fehlerbehebung. Pakete baut `scripts/release.sh`.
 
+## 0.13.0 (2026-12-26)
+
+### Neu
+- KI-Abfragen suchen mit Synonymen und Oberbegriffen auf Deutsch und Englisch und führen mehrere Suchen zusammen.
+- Ohne sichere Antwort folgt von selbst eine gründliche Suche. sti zeigt dabei das schon Gefundene und den Grund für jeden Schritt; „Das genügt mir“ beendet sie und behält das Ergebnis.
+- Weitere belegte Antworten stehen unter „Auch möglich“.
+- Ein genannter Zeitraum gibt nur noch Vorrang. Liegt der Screenshot außerhalb, sagt sti das.
+- Steht im Bild kein Datum, nennt sti den Tag der Aufnahme und kennzeichnet ihn so.
+- Kommandozeile: `ask --quick` ohne gründliche Suche; `ask --json` mit `alternatives`, `captured`, `outside`.
+
+### Geändert
+- Misslingt der KI ein Zwischenschritt, bricht die Abfrage nicht mehr ab.
+
+### English
+- AI queries now search with synonyms and broader terms in German and English and combine several searches.
+- Without a certain answer, a thorough search follows by itself. sti shows what it has found so far and the reason for each step; “That Is Enough” ends it and keeps the result.
+- Further proven answers are listed under “Also possible”.
+- A period you name now only gives priority. If the screenshot is from another time, sti says so.
+- If the image shows no date, sti gives the day the screenshot was taken and marks it as such.
+- Command line: `ask --quick` without the thorough search; `ask --json` with `alternatives`, `captured`, `outside`.
+- Changed: a failed intermediate step of the AI no longer ends the query.
+
 ## 0.12.0 (2026-12-26)
 
 ### Neu

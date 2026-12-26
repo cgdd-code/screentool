@@ -76,10 +76,32 @@ public final class Archive {
     static func matchExpression(_ q: String, config: Config) -> String? {
         let words = SearchQuery.tokens(q).filter { $0.range(of: #"[\p{L}\p{N}\p{Co}]"#, options: .regularExpression) != nil }
         guard !words.isEmpty else { return nil }
-        var columns = ["filename", "short_desc", "long_desc", "tags", "category"]
-        if config.mcpText { columns.append("ocr") }
-        if config.mcpPaths { columns.append("paths") }
-        return "{\(columns.joined(separator: " "))} : (" + words.map { "\"\($0)\"*" }.joined(separator: " OR ") + ")"
+        return columns(config) + "(" + words.map { "\"\($0)\"*" }.joined(separator: " OR ") + ")"
+    }
+
+    private static func columns(_ config: Config) -> String {
+        "{" + (["filename", "short_desc", "long_desc", "tags", "category"] + (config.mcpText ? ["ocr"] : []) + (config.mcpPaths ? ["paths"] : [])).joined(separator: " ") + "} : "
+    }
+
+    /// Kandidaten für KI-Abfragen: mehrere Suchen, zu einer Rangliste vereint. Der Zeitraum gibt nur Vorrang und schließt nichts aus, denn beim Jahr irrt man sich leicht.
+    /// `unsure`: Der Fragende ist beim Zeitraum selbst unsicher, der Vorrang ist dann kleiner.
+    public func candidates(_ terms: QueryTerms, from: String? = nil, to: String? = nil, unsure: Bool = false, limit: Int) throws -> [Int] {
+        // Ein unbrauchbarer Zeitraum vom Modell darf die Suche nicht verhindern.
+        let start = from.flatMap { try? Self.day($0).start }, end = to.flatMap { try? Self.day($0).end }, dated = start != nil || end != nil
+        var lists: [(ids: [Int], weight: Double)] = []
+        for (expression, weight) in terms.searches {
+            // Beschreibung und Tags zählen mehr als beiläufiger Text im Bild. Reihenfolge der Spalten wie in search_fts.
+            let base = "SELECT i.id AS id FROM search_fts JOIN image i ON i.id = search_fts.rowid WHERE search_fts MATCH ? AND \(visible.sql)"
+            let order = " ORDER BY bm25(search_fts, 1, 1, 1, 4, 2, 3, 1), i.id DESC LIMIT \(max(limit, 30))"
+            let match: [SQLBindable] = [Self.columns(config) + expression] + visible.params
+            lists.append((try db.query(base + order, match).compactMap { $0["id"].int.map(Int.init) }, weight))
+            guard dated else { continue }
+            var sql = base, params = match
+            if let start { sql += " AND coalesce(i.captured_at, i.first_indexed_at) >= ?"; params.append(ISOTime.string(start)) }
+            if let end { sql += " AND coalesce(i.captured_at, i.first_indexed_at) < ?"; params.append(ISOTime.string(end)) }
+            lists.append((try db.query(sql + order, params).compactMap { $0["id"].int.map(Int.init) }, weight * (unsure ? 0.5 : 1.5)))
+        }
+        return QueryTerms.fuse(lists, limit: limit)
     }
 
     public func search(_ q: Query) throws -> [String: Any] {

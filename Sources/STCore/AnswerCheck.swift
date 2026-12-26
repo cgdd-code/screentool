@@ -7,6 +7,16 @@ public enum AnswerCheck {
         let q = flat(quote)
         return !q.isEmpty && flat(text).contains(q)
     }
+    /// Enthält die Stelle ein richtiges Wort, nicht nur Zahlen, Datum oder Währung?
+    public static func hasWord(_ s: String) -> Bool { s.split { !$0.isLetter }.contains { $0.count >= 4 } }
+    /// Der Beleg, wie er im Bild steht. Hat das Modell drumherum etwas verändert, zählt nur die echte Zeile mit derselben Kennung (mindestens vier Zeichen, mit Ziffern),
+    /// sofern auch die Antwort diese Kennung nennt. Ein Datum oder Betrag genügt dafür nicht, die stehen oft mehrfach da.
+    public static func passage(_ quote: String, answer: String, in text: String) -> String? {
+        if quoted(quote, in: text) { return quote }
+        let codes = quote.split { !($0.isLetter || $0.isNumber || $0 == "-") }.map(String.init).filter { $0.count >= 4 && $0.contains(where: \.isNumber) && $0.contains(where: \.isLetter) && answer.contains($0) }
+        for code in codes { if let line = text.split(whereSeparator: \.isNewline).first(where: { $0.contains(code) }) { return String(line.trimmingCharacters(in: .whitespaces).prefix(200)) } }
+        return nil
+    }
     private static func flat(_ s: String) -> String { String(s.lowercased().filter { $0.isLetter || $0.isNumber }) }
 
     /// Jede Zahl der Antwort muss mindestens so oft in Text oder Frage vorkommen: aus „06/2026“ darf nicht „06.06.2026“ werden.
@@ -32,6 +42,11 @@ public enum AnswerCheck {
         let useful = unique.filter { !filler.contains($0.lowercased()) }
         return useful.isEmpty ? unique : useful
     }
+    /// Fragt der Satz nach einem Zeitpunkt? Nur dann darf das Aufnahmedatum als Antwort dienen.
+    public static func asksWhen(_ question: String) -> Bool {
+        question.range(of: #"\b(wann|when|an welchem tag|welches datum|in welchem (jahr|monat)|(on )?(what|which) (day|date|year|month))\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
     /// Bedeutungstragende Wörter der Frage.
     public static func words(_ question: String) -> [String] {
         question.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count > 1 && !filler.contains($0) }

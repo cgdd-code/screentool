@@ -1,6 +1,6 @@
 # Anleitung zu screentool
 
-Stand: Version 0.12.0 · [English version](guide.md)
+Stand: Version 0.13.0 · [English version](guide.md)
 
 Diese Anleitung ist für alle gedacht, die screentool einfach benutzen möchten. Technische Vorkenntnisse brauchst du nicht. Du findest sie jederzeit im Menü „Hilfe“ von sti und stv, über den Knopf „?“ in der Suche und dort auch mit der Taste F1. Fachwörter erklärt das [kleine Wörterbuch](#words) am Ende. Fett gedruckt sind immer Beschriftungen, die du genau so im Programm findest.
 
@@ -139,7 +139,11 @@ Im Bereich **KI-Abfragen** von sti fragst du in einem ganzen Satz, zum Beispiel:
 2. Tippe deine Frage ein und klicke auf **Fragen**. Das dauert meist einige Sekunden, beim ersten Mal etwas länger. Währenddessen siehst du, wonach sti sucht und welche Bilder es liest.
 3. Vergleiche die Antwort mit dem Bild darunter. Unter **Beleg** steht die Stelle, aus der sie stammt.
 
-Unter **Weitere Treffer** stehen andere Bilder, die passen könnten. Findet sti keine eindeutige Antwort, sagt es das und zeigt nur die Bilder.
+Unter **Auch möglich** stehen weitere Antworten mit Beleg, zum Beispiel wenn du zweimal schwarze Sneaker gekauft hast. Unter **Weitere Treffer** stehen andere Bilder, die passen könnten. Findet sti keine eindeutige Antwort, sagt es das und zeigt nur die Bilder.
+
+Wenn die erste Suche nicht reicht: Findet sti keine sichere Antwort, sucht es von selbst gründlicher, mit weiteren Wörtern und in mehr Bildern. Das kann eine halbe Minute dauern. Oben steht, was sti gerade tut und warum. Darunter siehst du bei **Bisher gefunden**, was schon da ist, und kannst jedes Bild öffnen. Ist das Richtige dabei, klicke auf **Das genügt mir**. sti hört dann auf und behält das Ergebnis. **Abbrechen** verwirft die Frage dagegen ganz.
+
+Wenn du das Jahr nicht genau weißt: Frag ruhig „Ich habe schwarze Sneaker gekauft, ich glaube 2019. Wann war das?“ sti schaut zuerst in diesem Jahr, lässt die anderen aber nicht aus. Stammt der Screenshot aus einer anderen Zeit, steht das bei der Antwort. Zeigt das Bild gar kein Datum, nennt sti den Tag der Aufnahme und sagt das dazu.
 
 Ein paar Sekunden nach der Antwort schreibt die KI zu jedem Bild einen Satz, warum es passt oder nur vielleicht passt. Darunter stehen die Suchwörter, die wirklich im Bild vorkommen. Bei **So hat sti gesucht** kannst du die Schritte noch einmal nachlesen.
 
@@ -376,7 +380,7 @@ Manchmal braucht eine neue Version ein neues Datenbankformat. Dann fragt sti: **
 | Face ID oder Fingerabdruck geht nicht | Das Passwort eingeben. Danach im Fenster **S3-Speicher …** ausschalten und neu einrichten |
 | Der Mac ist während der KI langsam | Unter **KI-Beschreibungen pro Lauf** eine kleinere Zahl wählen oder nachts laufen lassen |
 | Das KI-Programm findet nichts | Prüfen, ob **KI-Programme dürfen in den Screenshots suchen** an ist. Hast du sti verschoben, die **Einrichtung kopieren** und neu eintragen |
-| **KI-Abfragen** finden nichts | Andere Wörter probieren, am besten solche, die auf dem Bild stehen. Prüfen, ob das Bild schon indiziert ist |
+| **KI-Abfragen** finden nichts | Die Sache genauer oder mit anderen Wörtern nennen, am besten mit solchen, die auf dem Bild stehen. Prüfen, ob das Bild schon indiziert ist |
 | Es bleiben Fehler übrig | Im Bereich **Fehler** steht bei jedem Bild der Grund. Lässt er sich nicht beheben, akzeptiere ihn dort |
 
 <a id="words"></a>

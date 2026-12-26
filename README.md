@@ -3,7 +3,7 @@
 [English](#english) · [Deutsch](#deutsch)
 
 <a id="english"></a>
-<a href="#new"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>New version 0.12.0</b></a>
+<a href="#new"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>New version 0.13.0</b></a>
 
 ## Find every screenshot again
 
@@ -58,13 +58,15 @@ screentool was vibe-coded: an AI wrote the program code following a human's inst
 The software is provided free of charge and without any warranty. You use it at your own risk. To the extent permitted by law, all liability for damages is excluded, for example from data loss, wrong results or errors in the encryption. Please keep your own backups. The [Apache License 2.0](LICENSE), sections 7 and 8, is authoritative.
 
 <a id="new"></a>
-### New version 0.12.0
+### New version 0.13.0
 
-- **Search several Macs together.** Do you take screenshots on more than one Mac? screentool-indexer (sti) can now publish from each of them to the same place, whether that is a folder, a WebDAV server or S3 storage. screentool-viewer (stv) searches them all at once and shows which Mac each image is on. No Mac overwrites another one's database without asking any more. [How to combine several Macs](docs/guide.md#macs)
-- **Choose what to search.** Does your search word turn up in countless file names? Now you can leave out individual areas, for example file names, and search only the text in the image, descriptions or tags. By default, everything is searched. [How to narrow down the results](docs/guide.md#search)
+- **More thorough answers.** The AI queries in screentool-indexer (sti) now also search with similar words and broader terms, in German and English. Ask about sneakers and it finds running shoes too. If that is not enough, it searches more thoroughly by itself. You see what it has found so far and why it keeps going, and you can say at any time: that is enough. If there are several matching answers, they are listed below. [How AI queries work](docs/guide.md#ask)
+- **The year can be wrong.** “I think it was 2019” no longer limits the search. That year comes first, the others stay in. If the image shows no date, sti gives you the day the screenshot was taken and tells you so. [How to ask without knowing the year](docs/guide.md#ask)
 
 New since version 0.10:
 
+- **Search several Macs together.** Do you take screenshots on more than one Mac? screentool-indexer (sti) can now publish from each of them to the same place, whether that is a folder, a WebDAV server or S3 storage. screentool-viewer (stv) searches them all at once and shows which Mac each image is on. No Mac overwrites another one's database without asking any more. [How to combine several Macs](docs/guide.md#macs)
+- **Choose what to search.** Does your search word turn up in countless file names? Now you can leave out individual areas, for example file names, and search only the text in the image, descriptions or tags. By default, everything is searched. [How to narrow down the results](docs/guide.md#search)
 - **Clear out deleted screenshots.** screentool-indexer (sti) now shows you every screenshot whose file no longer exists. You can take another look at each one and then remove it from the database for good, one by one or all together. sti always asks first. [How to clean up](docs/guide.md#sti)
 - **Ask your screenshots.** Ask screentool-indexer (sti) a question in a whole sentence, such as “When is my dentist appointment?”. It uses the AI model that already describes your images. You get a short answer, along with the passage it comes from and the image. You can follow each step of the search, and every image comes with a note on why it might match. Everything stays on your Mac. The AI can make mistakes, so compare the answer with the image. [How AI queries work](docs/guide.md#ask)
 - **Connect your own AI agents.** screentool-indexer (sti) includes an MCP server. Through this open interface, AI programs can search your screenshots, for example your own agent with a local model, or Claude. Access is read only and off by default, and you decide what is visible. With a local model, everything stays on your Mac. An online service such as Claude, however, receives the content it reads. [How to connect an AI program](docs/guide.md#agents)
@@ -72,7 +74,7 @@ New since version 0.10:
 ---
 
 <a id="deutsch"></a>
-<a href="#neu"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>Neue Version 0.12.0</b></a>
+<a href="#neu"><img src="docs/bilder/stern.svg" width="28" alt=""> <b>Neue Version 0.13.0</b></a>
 
 ## Finde jeden Screenshot wieder
 
@@ -127,13 +129,15 @@ screentool ist per Vibe-Coding entstanden: Eine KI hat den Programmcode nach Vor
 Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Soweit gesetzlich zulässig, ist jede Haftung für Schäden ausgeschlossen, etwa durch Datenverlust, falsche Ergebnisse oder Fehler in der Verschlüsselung. Bitte sichere deine Daten selbst. Maßgeblich ist die [Apache-Lizenz 2.0](LICENSE), Abschnitte 7 und 8.
 
 <a id="neu"></a>
-### Neue Version 0.12.0
+### Neue Version 0.13.0
 
-- **Mehrere Macs gemeinsam durchsuchen.** Du machst Screenshots auf mehr als einem Mac? Der screentool-indexer (sti) kann jetzt von jedem aus an dasselbe Ziel veröffentlichen, ob Ordner, WebDAV-Server oder S3-Speicher. Der screentool-viewer (stv) durchsucht alle auf einmal und zeigt, auf welchem Mac ein Bild liegt. Kein Mac überschreibt mehr ungefragt die Datenbank eines anderen. [So legst du mehrere Macs zusammen](docs/anleitung.md#macs)
-- **Suchbereiche abwählen.** Dein Suchwort steht in unzähligen Dateinamen? Jetzt kannst du einzelne Bereiche auslassen, etwa die Dateinamen, und nur im Text der Bilder, in Beschreibungen oder Tags suchen. Ab Werk wird alles durchsucht. [So grenzt du Treffer ein](docs/anleitung.md#search)
+- **Fragen gründlicher beantworten.** Die KI-Abfragen im screentool-indexer (sti) suchen jetzt auch mit ähnlichen Wörtern und Oberbegriffen, auf Deutsch und Englisch. Fragst du nach Sneakern, findet er auch Sportschuhe. Reicht das nicht, sucht er von selbst gründlicher. Du siehst dabei, was schon gefunden ist und warum er weitersucht, und kannst jederzeit sagen: Das genügt mir. Gibt es mehrere passende Antworten, stehen sie darunter. [So funktionieren KI-Abfragen](docs/anleitung.md#ask)
+- **Das Jahr darf falsch sein.** „Ich glaube, das war 2019“ engt die Suche nicht mehr ein. Dieses Jahr hat Vorrang, die anderen bleiben dabei. Steht im Bild kein Datum, nennt dir sti den Tag der Aufnahme und sagt das dazu. [So fragst du ohne genaues Jahr](docs/anleitung.md#ask)
 
 Seit Version 0.10 neu:
 
+- **Mehrere Macs gemeinsam durchsuchen.** Du machst Screenshots auf mehr als einem Mac? Der screentool-indexer (sti) kann jetzt von jedem aus an dasselbe Ziel veröffentlichen, ob Ordner, WebDAV-Server oder S3-Speicher. Der screentool-viewer (stv) durchsucht alle auf einmal und zeigt, auf welchem Mac ein Bild liegt. Kein Mac überschreibt mehr ungefragt die Datenbank eines anderen. [So legst du mehrere Macs zusammen](docs/anleitung.md#macs)
+- **Suchbereiche abwählen.** Dein Suchwort steht in unzähligen Dateinamen? Jetzt kannst du einzelne Bereiche auslassen, etwa die Dateinamen, und nur im Text der Bilder, in Beschreibungen oder Tags suchen. Ab Werk wird alles durchsucht. [So grenzt du Treffer ein](docs/anleitung.md#search)
 - **Gelöschte Screenshots aufräumen.** Der screentool-indexer (sti) zeigt dir jetzt alle Screenshots, deren Datei es nicht mehr gibt. Du kannst jeden noch einmal ansehen und dann endgültig aus der Datenbank entfernen, einzeln oder gesammelt. sti fragt vorher immer nach. [So räumst du auf](docs/anleitung.md#sti)
 - **Frag deine Screenshots.** Stell screentool-indexer (sti) eine Frage in ganzen Sätzen, etwa „Wann ist mein Termin beim Zahnarzt?“. Dafür nutzt er das KI-Modell, das schon deine Bilder beschreibt. Du bekommst eine kurze Antwort mit der passenden Stelle und dem Bild dazu. Jeden Suchschritt kannst du mitlesen, und zu jedem Bild steht, warum es passen könnte. Alles bleibt auf deinem Mac. Die KI kann sich irren, vergleiche die Antwort deshalb mit dem Bild. [So funktionieren KI-Abfragen](docs/anleitung.md#ask)
 - **Eigene KI-Agenten anbinden.** screentool-indexer (sti) bringt einen MCP-Server mit. Über diese offene Schnittstelle können KI-Programme in deinen Screenshots suchen, zum Beispiel ein eigener Agent mit lokalem Modell oder Claude. Der Zugang liest nur und ist ab Werk aus, und du legst fest, was sichtbar ist. Mit einem lokalen Modell bleibt alles auf deinem Mac. Ein Online-Dienst wie Claude erhält dagegen die Inhalte, die er liest. [So bindest du ein KI-Programm an](docs/anleitung.md#agents)

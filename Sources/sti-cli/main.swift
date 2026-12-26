@@ -49,8 +49,9 @@ Befehle:
   verify               Integritäts- und Konsistenzprüfung
   search [--without BEREICH …] TEXT
                        Testsuche in allen Bereichen; --without lässt einen aus: name, text, description, tags, category
-  ask [--json] [--reasons] FRAGE …
+  ask [--json] [--reasons] [--quick] FRAGE …
                        Fragen zu den Screenshots mit dem lokalen KI-Modell beantworten (alles bleibt auf dem Mac)
+                       --quick lässt die gründliche Suche weg
   mcp                  MCP-Server für KI-Programme (nur lesend, über stdio; das KI-Programm startet ihn selbst)
   mcp --setup          Angaben zum Einrichten im KI-Programm ausgeben
   reset-stage ocr|labels|os|vlm
@@ -107,8 +108,9 @@ Commands:
   verify               Integrity and consistency check
   search [--without AREA …] TEXT
                        Test search in all areas; --without leaves one out: name, text, description, tags, category
-  ask [--json] [--reasons] QUESTION …
+  ask [--json] [--reasons] [--quick] QUESTION …
                        Answer questions about the screenshots with the local AI model (everything stays on the Mac)
+                       --quick skips the thorough search
   mcp                  MCP server for AI programs (read only, via stdio; the AI program starts it itself)
   mcp --setup          Print the details for setting it up in the AI program
   reset-stage ocr|labels|os|vlm
@@ -529,14 +531,17 @@ func publishAll(_ store: IndexStore, _ c: Config, _ choice: MacChoice? = nil) as
         let (path, db) = (configPath, dbOverride)
         MCPServer(version: Indexer.appVersion) { var c = try Config.load(path: path); if let db { c.workDatabase = db }; return c }.run()
     case "ask":
-        let json = has("--json"), withReasons = has("--reasons"), c = try loadConfig()
+        let json = has("--json"), withReasons = has("--reasons"), quick = has("--quick"), c = try loadConfig()
         guard !args.isEmpty else { throw CLIError(description: tr("Bitte eine Frage eingeben.")) }
         let q = ArchiveQuestion(engine: try MLXDescriber(config: c), config: c)
         for question in json ? args : [args.joined(separator: " ")] {
-            let start = Date(), a = try await q.ask(question, progress: { if isTTY, !json { FileHandle.standardError.write(Data("  \($0.line)\n".utf8)) } })
-            let answered = -start.timeIntervalSinceNow, reasons = withReasons ? try await q.reasons(question, for: a) : [:]
+            let start = Date(), show: ArchiveQuestion.Progress = { if isTTY, !json { FileHandle.standardError.write(Data("  \($0.line)\n".utf8)) } }
+            var a = quick ? try await q.quick(question, progress: show).answer : try await q.ask(question, progress: show)
+            let answered = -start.timeIntervalSinceNow
+            if !quick { a.alternatives = (try? await q.alternatives(question, for: a)) ?? a.alternatives }
+            let reasons = withReasons ? try await q.reasons(question, for: a) : [:]
             if json {
-                let v: [String: Any] = ["question": question, "answer": a.text ?? "", "source": a.source?.id ?? 0, "evidence": a.evidence, "doubtful": a.doubtful, "unsure": a.unsure, "keywords": a.keywords, "hits": a.hits.map(\.id), "seconds": answered,
+                let v: [String: Any] = ["question": question, "answer": a.text ?? "", "source": a.source?.id ?? 0, "evidence": a.evidence, "doubtful": a.doubtful, "unsure": a.unsure, "captured": a.captured, "outside": a.outside, "alternatives": a.alternatives.map { ["answer": $0.text, "source": $0.id, "evidence": $0.evidence] as [String: Any] }, "keywords": a.keywords, "hits": a.hits.map(\.id), "seconds": answered,
                                         "reasons": Dictionary(uniqueKeysWithValues: reasons.map { ("\($0.key)", $0.value) }), "reason_seconds": -start.timeIntervalSinceNow - answered]
                 print(String(decoding: try JSONSerialization.data(withJSONObject: v, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)); fflush(stdout)
                 continue
@@ -545,7 +550,10 @@ func publishAll(_ store: IndexStore, _ c: Config, _ choice: MacChoice? = nil) as
             if a.doubtful { print(tr("Achtung: Die Zahlen stehen so nicht im Bild. Bitte dort nachsehen.")) }
             if a.unsure { print(tr("Achtung: Das Bild zeigt vielleicht nur etwas Ähnliches. Bitte prüfe, ob es zu deiner Frage passt.")) }
             if let s = a.source { print("\n„\(a.evidence)“\n\(s.path ?? s.filename)" + (reasons[s.id].map { "\n" + $0 } ?? "")) }
-            let rest = a.hits.filter { $0.id != a.source?.id }
+            if a.captured { print(tr("Das ist der Tag der Aufnahme. Das Ereignis selbst kann an einem anderen Tag gewesen sein.")) }
+            if a.outside { print(tr("Der Screenshot stammt nicht aus dem Zeitraum in deiner Frage.")) }
+            if !a.alternatives.isEmpty { print("\n" + tr("Auch möglich") + ":"); a.alternatives.forEach { print("  \($0.text)\n    „\($0.evidence)“  \($0.source.path ?? $0.source.filename)") } }
+            let used = [a.source?.id].compactMap { $0 } + a.alternatives.map(\.id), rest = a.hits.filter { !used.contains($0.id) }
             if !rest.isEmpty { print("\n" + tr("Weitere Treffer") + ":"); rest.forEach { print("  \($0.date.prefix(10))  \($0.path ?? $0.filename)  \(reasons[$0.id] ?? $0.description)") } }
         }
     case "reset-stage":

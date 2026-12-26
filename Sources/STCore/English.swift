@@ -1219,8 +1219,50 @@ let english: [String: String] = [
         "Search for: {0}",
     "Suche nach: {0} (Zeitraum {1} bis {2})":
         "Search for: {0} (period {1} to {2})",
-    "Im Zeitraum nichts gefunden, Suche ohne Zeitraum":
-        "Nothing found in that period, searching without it",
+    "Im Bild steht kein Datum. Der Screenshot ist vom {0}.":
+        "There is no date in the image. The screenshot was taken on {0}.",
+    "Noch kein passendes Bild gefunden. sti sucht jetzt gründlicher.":
+        "No matching image found yet. sti is now searching more thoroughly.",
+    "In diesen Bildern steht keine belegte Antwort. sti sucht jetzt gründlicher.":
+        "These images contain no proven answer. sti is now searching more thoroughly.",
+    "Die Antwort ist noch unsicher. sti sucht jetzt gründlicher.":
+        "The answer is still uncertain. sti is now searching more thoroughly.",
+    "Beschreibungen von {0} weiteren Bildern überfliegen und die aussichtsreichen auswählen":
+        "Skim the descriptions of {0} more images and pick the promising ones",
+    "Dieses Bild noch einmal ganz lesen: {0}":
+        "Read this image again in full: {0}",
+    "Auch ähnliche Wörter und Oberbegriffe zählen. Ein Zeitraum gibt nur Vorrang, denn beim Jahr irrt man sich leicht.":
+        "Similar words and broader terms count too. A period only gives priority, because it is easy to get the year wrong.",
+    "Die Antwort muss wörtlich in einem dieser Bilder stehen.":
+        "The answer must appear word for word in one of these images.",
+    "Es passt zur Frage, aber im gelesenen Ausschnitt fehlte die Antwort.":
+        "It fits the question, but the part read so far did not contain the answer.",
+    "Dafür sucht sti mit weiteren Wörtern und prüft mehr Bilder. Das dauert etwas länger.":
+        "For this, sti searches with more words and checks more images. This takes a little longer.",
+    "Erst nur kurz ansehen, dann die besten genau lesen: So bleibt keine Zeit an unpassenden Bildern hängen.":
+        "A quick look first, then a close read of the best ones: that way no time is lost on unsuitable images.",
+    "Steht das wirklich so im Bild?":
+        "Does the image really say this?",
+    "Etwas nur Ähnliches soll nicht als Antwort gelten.":
+        "Something merely similar should not count as an answer.",
+    "Das genügt mir":
+        "That Is Enough",
+    "Beendet die gründliche Suche und behält, was unten steht.":
+        "Ends the thorough search and keeps what is shown below.",
+    "Die KI sucht noch nach weiteren passenden Funden …":
+        "The AI is still looking for further matches …",
+    "Bisher gefunden":
+        "Found so far",
+    "Noch kein passendes Bild.":
+        "No matching image yet.",
+    "Noch keine belegte Antwort. Vielleicht ist das Bild schon dabei:":
+        "No proven answer yet. Perhaps the image is already here:",
+    "Auch möglich":
+        "Also possible",
+    "Das ist der Tag der Aufnahme. Das Ereignis selbst kann an einem anderen Tag gewesen sein.":
+        "This is the day the screenshot was taken. The event itself may have been on another day.",
+    "Der Screenshot stammt nicht aus dem Zeitraum in deiner Frage.":
+        "The screenshot is not from the period in your question.",
     "Text der besten Treffer lesen: {0}":
         "Read the text of the best results: {0}",
     "Mögliche Stelle prüfen: „{0}“":

@@ -117,7 +117,8 @@ weiterlaufen, bei der Anmeldung starten. Automatische Läufe laden nur hoch, wen
 
 ### KI-Abfragen
 `sti-cli ask Wann ist mein Termin beim Zahnarzt?` beantwortet kurze Fragen mit dem lokalen Modell ([ADR 0011](adr/0011-ki-abfragen.md)); `--json` nimmt mehrere Fragen
-in Anführungszeichen und gibt je Zeile ein Ergebnis aus, `--reasons` ergänzt eine Begründung je Treffer. In sti steht das im Bereich „KI-Abfragen“. Braucht das KI-Modell und rund 4 GB Arbeitsspeicher.
+in Anführungszeichen und gibt je Zeile ein Ergebnis aus, `--reasons` ergänzt eine Begründung je Treffer, `--quick` lässt die gründliche Suche weg, die sonst ohne sichere Antwort folgt.
+Im JSON stehen auch `alternatives` (weitere belegte Funde), `captured` (Datum der Aufnahme statt aus dem Bild) und `outside` (Bild außerhalb des genannten Zeitraums). In sti steht das im Bereich „KI-Abfragen“. Braucht das KI-Modell und rund 4 GB Arbeitsspeicher.
 
 ### Zugang für KI-Programme (MCP)
 `sti-cli mcp` ist ein nur lesender [MCP](https://modelcontextprotocol.io)-Server über stdio ([ADR 0010](adr/0010-mcp-zugang.md)). Das KI-Programm startet ihn selbst;

@@ -1,6 +1,6 @@
 # screentool User Guide
 
-As of version 0.12.0 · [Deutsche Fassung](anleitung.md)
+As of version 0.13.0 · [Deutsche Fassung](anleitung.md)
 
 This guide is for everyone who simply wants to use screentool. You do not need any technical knowledge. You can open it at any time from the “Help” menu of sti and stv, with the “?” button in the search, and there also with the F1 key. The [short glossary](#words) at the end explains special terms. Words in bold are always labels that you will find in the program exactly as written.
 
@@ -139,7 +139,11 @@ In the **AI Queries** area of sti you ask in a whole sentence, for example: “W
 2. Type your question and click **Ask**. This usually takes a few seconds, a little longer the first time. Meanwhile you see what sti is searching for and which images it reads.
 3. Compare the answer with the image below it. Under **Source** you see the passage it comes from.
 
-**More results** lists other images that might match. If sti finds no clear answer, it says so and only shows the images.
+**Also possible** lists further answers with their source, for example if you bought black sneakers twice. **More results** lists other images that might match. If sti finds no clear answer, it says so and only shows the images.
+
+If the first search is not enough: When sti finds no certain answer, it searches more thoroughly by itself, with more words and in more images. This can take half a minute. At the top you see what sti is doing and why. Below, under **Found so far**, you see what is already there and can open every image. If the right one is among them, click **That Is Enough**. sti then stops and keeps the result. **Cancel**, on the other hand, discards the question altogether.
+
+If you are not sure about the year: Feel free to ask “I bought black sneakers, I think in 2019. When was that?” sti looks in that year first, but does not leave out the others. If the screenshot is from another time, the answer says so. If the image shows no date at all, sti gives the day the screenshot was taken and tells you so.
 
 A few seconds after the answer, the AI writes a sentence for each image on why it matches or only might match. Below it are the search words that really appear in the image. Under **How sti searched** you can read the steps again.
 
@@ -376,7 +380,7 @@ Sometimes a new version needs a new database format. sti then asks: **Upgrade da
 | Face ID or fingerprint does not work | Enter the password. Then turn it off in the **S3 storage …** window and set it up again |
 | The Mac is slow while the AI is working | Choose a smaller number under **AI descriptions per run** or let it run at night |
 | The AI program finds nothing | Check that **AI programs may search the screenshots** is on. If you moved sti, use **Copy Setup** and enter it again |
-| **AI Queries** find nothing | Try other words, ideally ones that appear in the image. Check that the image has already been indexed |
+| **AI Queries** find nothing | Name the thing more precisely or in other words, ideally ones that appear in the image. Check that the image has already been indexed |
 | Some errors remain | The **Errors** area shows the reason for each image. If it cannot be fixed, accept it there |
 
 <a id="words"></a>
