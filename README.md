@@ -58,7 +58,7 @@ The software is provided free of charge and without any warranty. You use it at 
 <a id="new"></a>
 ### New version 0.12.0
 
-- **Search several Macs together.** Do you take screenshots on more than one Mac? screentool-indexer (sti) can now publish from each of them to the same place, whether that is a folder, a WebDAV server or S3 storage. screentool-viewer (stv) searches them all at once and shows which Mac each image is on. No Mac overwrites another one's database any more. [How to combine several Macs](docs/guide.md#macs)
+- **Search several Macs together.** Do you take screenshots on more than one Mac? screentool-indexer (sti) can now publish from each of them to the same place, whether that is a folder, a WebDAV server or S3 storage. screentool-viewer (stv) searches them all at once and shows which Mac each image is on. No Mac overwrites another one's database without asking any more. [How to combine several Macs](docs/guide.md#macs)
 
 New since version 0.10:
 
@@ -124,7 +124,7 @@ Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt. Die Nu
 <a id="neu"></a>
 ### Neue Version 0.12.0
 
-- **Mehrere Macs gemeinsam durchsuchen.** Du machst Screenshots auf mehr als einem Mac? Der screentool-indexer (sti) kann jetzt von jedem aus an dasselbe Ziel veröffentlichen, ob Ordner, WebDAV-Server oder S3-Speicher. Der screentool-viewer (stv) durchsucht alle auf einmal und zeigt, auf welchem Mac ein Bild liegt. Kein Mac überschreibt mehr die Datenbank eines anderen. [So legst du mehrere Macs zusammen](docs/anleitung.md#macs)
+- **Mehrere Macs gemeinsam durchsuchen.** Du machst Screenshots auf mehr als einem Mac? Der screentool-indexer (sti) kann jetzt von jedem aus an dasselbe Ziel veröffentlichen, ob Ordner, WebDAV-Server oder S3-Speicher. Der screentool-viewer (stv) durchsucht alle auf einmal und zeigt, auf welchem Mac ein Bild liegt. Kein Mac überschreibt mehr ungefragt die Datenbank eines anderen. [So legst du mehrere Macs zusammen](docs/anleitung.md#macs)
 
 Seit Version 0.10 neu:
 
